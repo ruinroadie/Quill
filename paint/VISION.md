@@ -28,6 +28,7 @@ Was etablierte Programme heute bieten und wo sie hakeln:
 - ✅ **Stufe 2 – Referenzfenster 2D** (Dez. 2026): laden/einfügen/ziehen, spiegeln, Schwarz/Weiß, Pipette, mehrere Bilder.
 - ✅ **Transformieren** und **Viewer-LUT** (Dez. 2026).
 - ✅ **Ebenenmasken, signierter Export, Studio-Leiste oben** (Dez. 2026).
+- ✅ **Umgebungslicht** (Dez. 2026): weiches, langsam waberndes Leuchten hinter der Leinwand in der Komplementärfarbe des Bild-Durchschnitts; bei Schwarz/Weiß wechselt es zwischen Mintgrün und Orange. Abschaltbar im Zahnrad-Menü, ruht bei „Bewegung reduzieren“.
 - ✅ **Oberfläche im Nuke-Stil** (Dez. 2026): Regler-Leiste, einklappbares Panel mit Farbrad, Linkshänder-Layout, Zentimeter-Raster.
 
 ## 2. Leitprinzipien (gelten für jede Entscheidung)

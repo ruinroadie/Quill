@@ -12,7 +12,7 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 - Farbrad mit HSB-, RGB- oder Hex-Eingabe; zuletzt benutzte Farben; Farbe aufnehmen per Alt+Klick oder Farbfläche
 - **Studio-Leiste** (nur Ansicht, verändert nie das Bild): Werte-Check, Spiegeln, Kompositions-Raster (dreh-, skalier- und verschiebbar), Unschärfe-Check, Viewer-LUT (Exposure, Gamma, Saturation wie in Nuke), Navigator- und Referenzfenster
 - Referenzfenster: Bilder laden, einfügen oder hineinziehen, spiegeln, Schwarz/Weiß, Farbe aufnehmen
-- PNG-Export so, wie die Ansicht gespiegelt ist, **immer signiert** (Signatur unten rechts); helles/dunkles Design; Linkshänder-Layout; kalibrierbares Zentimeter-Raster
+- PNG-Export so, wie die Ansicht gespiegelt ist, **immer signiert** (Signatur unten rechts); helles/dunkles Design; Linkshänder-Layout; kalibrierbares Zentimeter-Raster; wabernes Umgebungslicht hinter der Leinwand (Komplementärfarbe des Bildes)
 
 ## Starten
 
