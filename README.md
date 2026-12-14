@@ -27,3 +27,12 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 | Mausrad / Alt+Mausrad | Zoomen / Drehen |
 | [ und ] | Pinselgröße |
 | 0 | Ansicht einpassen |
+
+## Branches & Freigabe
+
+- `paint_main` / `paint_dev` – Painting-Tool (stabil / Entwicklung)
+- `social_main` / `social_dev` – Social Hub (stabil / Entwicklung)
+
+Entwickelt wird auf den `_dev`-Branches. Freigabe per GitHub → Actions → „Freigabe (dev -> main)“
+oder `scripts/promote.sh paint|social`. Vor jeder Freigabe wird der bisherige main-Stand
+nach `backups/YYMMDD/` gesichert. Details in `CLAUDE.md`.
