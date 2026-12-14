@@ -1,18 +1,24 @@
 # Quill
 
-Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HTML-Datei ohne Abhängigkeiten.
+Digitale Zeichen-App (Bleistift, Kohle, Feder) für Grafiktabletts, Touchscreens und Maus – eine einzelne HTML-Datei ohne Abhängigkeiten.
 
 **Stand:** erster Work-in-Progress.
 
 ## Funktionen
 
-- Zeichnen mit **Bleistift, Kohle und Feder** auf einer **Papier-Grundebene** (Strich greift die Papierkörnung), Format **4:5**; bis zu 12 Ebenen mit Miniatur, Deckkraft, Alpha-Lock, **Ebenenmaske** und den Mischmodi Normal / Add / Multiply
-- Ebenen duplizieren und löschen mit Sicherheitsabfrage
-- **Transformieren:** Ebeneninhalt verschieben, skalieren, drehen
-- Farbrad mit HSB-, RGB- oder Hex-Eingabe; zuletzt benutzte Farben; Farbe aufnehmen per Alt+Klick oder Farbfläche
-- **Studio-Leiste** (nur Ansicht, verändert nie das Bild): Werte-Check, Spiegeln, Kompositions-Raster (dreh-, skalier- und verschiebbar), Unschärfe-Check, Viewer-LUT (Exposure, Gamma, Saturation wie in Nuke), Navigator- und Referenzfenster
-- Referenzfenster: Bilder laden, einfügen oder hineinziehen, spiegeln, Schwarz/Weiß, Farbe aufnehmen
-- PNG-Export so, wie die Ansicht gespiegelt ist, **immer signiert** (Signatur unten rechts); helles/dunkles Design; Linkshänder-Layout; kalibrierbares Zentimeter-Raster; wabernes Umgebungslicht hinter der Leinwand (Komplementärfarbe des Bildes)
+Quill führt durch drei Schritte wie auf echtem Papier – jeder Schritt hat sein eigenes Medium und seine eigene Ebene:
+
+1. **Sketch – Bleistift:** leicht vorzeichnen. Der einzige Schritt, der radiert werden kann.
+2. **Shade – Kohle:** Werte aufbauen, von hell nach dunkel. Nicht radierbar.
+3. **Ink – Feder & Tusche:** fein ausarbeiten. Beim ersten Wechsel wird die Skizze etwas blasser; am Ende kann die Bleistiftskizze wie auf Papier wegradiert werden.
+
+- Vorwärts geht es Schritt für Schritt (der nächste Schritt öffnet sich erst, wenn der vorige begonnen ist), zurück jederzeit.
+- **Papier-Grundebene** mit Körnung, die Bleistift und Kohle aufnehmen; Format **4:5**. Keine Farben – Graphit, Kohle und Tusche haben feste Töne.
+- Lasso-Auswahl und Transformieren für den aktuellen Schritt
+- **Studio-Leiste** (nur Ansicht, verändert nie das Bild): Werte-Check, Spiegeln, Kompositions-Raster, Unschärfe-Check, Viewer (Exposure, Gamma), Navigator- und Referenzfenster
+- PNG-Export so, wie die Ansicht gespiegelt ist, **immer signiert**; helles/dunkles Design; Linkshänder-Layout; Zentimeter-Raster; waberndes Umgebungslicht; Handy-Layout
+
+Die frühere Vollversion (Farben, freie Ebenen, Masken, Text, 8 Pinsel) ist im Branch `backup/261214-vollversion` gesichert.
 
 ## Starten
 
@@ -22,13 +28,11 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 
 | Taste | Aktion |
 |---|---|
-| B / E / I | Pinsel / Radierer / Pipette (einmalig) |
+| 1 / 2 / 3 | Schritt: Skizze (Bleistift) / Schattieren (Kohle) / Tusche (Feder) |
+| B / E | Zeichnen / Radierer (nur in Schritt 1) |
 | L | Lasso-Auswahl (Shift + Ziehen fügt hinzu) |
-| W | Text (klicken = schreiben, Text anklicken = bearbeiten, ziehen = verschieben, Esc = fertig) |
 | Strg/Cmd+D, Strg/Cmd+A, Esc | Auswahl aufheben / alles auswählen / aufheben |
-| Entf | Inhalt der Auswahl löschen |
-| Strg/Cmd+I | Invertieren (Ebene oder Maske, ggf. nur in der Auswahl) |
-| Alt + Klick | Farbe aufnehmen (Leinwand oder Referenz) |
+| Entf | Skizze in der Auswahl wegradieren (Schritt 1) |
 | T, Enter, Esc | Transformieren, übernehmen, abbrechen |
 | Strg/Cmd+Z, Strg/Cmd+Shift+Z, Strg+Y | Rückgängig / Wiederholen |
 | Leertaste + Ziehen | Ansicht verschieben |
@@ -42,7 +46,7 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 | M oder Strg/Cmd+F | Ansicht spiegeln |
 | O | Kompositions-Raster |
 | Q | Unschärfe-Check |
-| V | Viewer-LUT (Exposure, Gamma, Saturation) |
+| V | Viewer (Exposure, Gamma) |
 | N / P | Navigator / Referenzfenster |
 | Tab | Oberfläche aus-/einblenden |
 
