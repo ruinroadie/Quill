@@ -1,23 +1,23 @@
 # Quill – Arbeitsweise
 
+Der Nutzer ist Einsteiger: Erklärungen auf Deutsch, kurz und ohne Fachjargon.
+
+## Aufbau
+- `paint/` – Atelier Paint, die Mal-App (`paint/index.html`)
+- `social/` – Social Hub, soll später das Paint-Tool beeinflussen (noch Platzhalter)
+- `shared/` – Code, den beide Teile nutzen
+- `index.html` – Startseite mit Links zu beiden Teilen
+- Ziel: zuerst Web, später als App auf mehreren Geräten (geplanter Weg: PWA, dann Capacitor/Tauri). Deshalb nur Web-Standards, keine Abhängigkeiten ohne Rücksprache.
+
 ## Branches
-| Bereich | Stabil (main) | Entwicklung (dev) |
-|---|---|---|
-| Painting-Tool (`atelier-paint.html`) | `paint_main` | `paint_dev` |
-| Social Hub (`social-hub.html`) | `social_main` | `social_dev` |
+- `dev` – hier wird **immer** gearbeitet (Paint und Social).
+- `main` – Release-Stand. Nie direkt darauf committen.
+- Größere Experimente/Proofs of Concept: eigener Branch `poc/<name>` von `dev`; danach in `dev` mergen oder verwerfen – nur nach Rückfrage.
 
-- Entwickelt, iteriert und Proofs of Concept gebaut wird **nur** auf `paint_dev` bzw. `social_dev`.
-- Auf `paint_main` / `social_main` wird nie direkt committet.
-- Proofs of Concept kommen nach `poc/` auf dem jeweiligen dev-Branch.
+## Release (nur wenn der Nutzer ausdrücklich freigibt)
+`scripts/release.sh` – main wird exakt zu dev, Tag `release-YYMMDD` (mehrere am Tag: `_2`, …).
 
-## Freigabe
-Erst wenn der Nutzer ausdrücklich freigibt („freigeben“, „übernehmen“, „release“):
-`scripts/promote.sh paint` bzw. `scripts/promote.sh social` ausführen
-(oder in GitHub: Actions → „Freigabe (dev -> main)“ → Run workflow).
-
-Das Skript sichert zuerst alle App-Dateien des main-Branches nach `backups/YYMMDD/`
-(bei mehreren Freigaben am selben Tag `YYMMDD_2`, …), committet das und merged dann dev in main.
-
-## Zurückkehren
-Eine gesicherte Version wiederherstellen, z. B.:
-`git checkout paint_main && cp backups/261214/atelier-paint.html . && git commit -am "Zurück auf Stand 261214"`
+## Zurücksetzen (nur auf Wunsch)
+`scripts/rollback.sh release-YYMMDD` – main bekommt den alten Stand als neuen Commit. Nichts wird gelöscht.
+Releases auflisten: `git tag -l 'release-*'`. Einzelne Datei aus einem Release holen:
+`git checkout release-YYMMDD -- paint/index.html`.

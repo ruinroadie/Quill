@@ -1,0 +1,25 @@
+# Veröffentlicht main unter <pages-url>/ und dev unter <pages-url>/dev/
+name: Vorschau-Seite
+on:
+  push: { branches: [main, dev] }
+  workflow_run:
+    workflows: ["Release (dev -> main)", "Zurücksetzen (main auf früheres Release)"]
+    types: [completed]
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: site }
+      - uses: actions/checkout@v4
+        with: { ref: dev, path: site/dev }
+      - run: rm -rf site/.git site/dev/.git
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: d
+        uses: actions/deploy-pages@v4

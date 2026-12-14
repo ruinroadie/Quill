@@ -14,7 +14,7 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 
 ## Starten
 
-`atelier-paint.html` im Browser öffnen.
+`paint/index.html` im Browser öffnen – oder die Vorschau-Seite nutzen (siehe unten).
 
 ## Tastenkürzel
 
@@ -28,11 +28,19 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 | [ und ] | Pinselgröße |
 | 0 | Ansicht einpassen |
 
-## Branches & Freigabe
+## Projekt-Aufbau
 
-- `paint_main` / `paint_dev` – Painting-Tool (stabil / Entwicklung)
-- `social_main` / `social_dev` – Social Hub (stabil / Entwicklung)
+| Ordner | Inhalt |
+|---|---|
+| `paint/` | Atelier Paint |
+| `social/` | Social Hub (in Planung) |
+| `shared/` | Gemeinsamer Code |
 
-Entwickelt wird auf den `_dev`-Branches. Freigabe per GitHub → Actions → „Freigabe (dev -> main)“
-oder `scripts/promote.sh paint|social`. Vor jeder Freigabe wird der bisherige main-Stand
-nach `backups/YYMMDD/` gesichert. Details in `CLAUDE.md`.
+## So wird gearbeitet
+
+1. **Entwickeln** auf dem Branch `dev`.
+2. **Ausprobieren** auf der Vorschau-Seite: `…/dev/` zeigt den Entwicklungsstand, `…/` den Release.
+3. **Freigeben:** GitHub → Actions → „Release (dev -> main)“ → *Run workflow*.
+   `main` wird dann zur exakten Kopie von `dev` und bekommt ein Release-Etikett `release-YYMMDD`.
+4. **Zurück:** GitHub → Actions → „Zurücksetzen“ → Release-Namen eintragen.
+   Alle Releases stehen unter Code → Tags. Es wird nie etwas gelöscht.
