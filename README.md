@@ -9,7 +9,8 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 - 8 Pinsel (Hard Round, Soft Airbrush, Textured Pencil, Charcoal, Flat Painterly, Ink Pen, Smudge/Blend, Soft Eraser)
 - Bis zu 12 Ebenen mit Deckkraft, Alpha-Lock und den Mischmodi Normal / Add / Multiply
 - Farbwahl per HSB, RGB, Hex oder Farbrad; zuletzt benutzte Farben
-- Rückgängig/Wiederholen, Pipette, Leinwand spiegeln, drehen, zoomen und verschieben
+- Rückgängig/Wiederholen, Pipette, Leinwand drehen, zoomen und verschieben
+- **Studio-Leiste:** Werte-Check (Graustufen, 3 oder 5 Werte), Spiegeln (horizontal/vertikal), Kompositions-Raster (Drittel, Goldener Schnitt, Goldene Spirale, Diagonalen, Mitte), Unschärfe-Check, Navigator – nur Ansicht, verändert nie das Bild
 - PNG-Export, helles und dunkles Design
 
 ## Starten
@@ -22,7 +23,11 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 |---|---|
 | B / I | Pinsel / Pipette |
 | Strg/Cmd+Z, Strg/Cmd+Shift+Z, Strg+Y | Rückgängig / Wiederholen |
-| Strg/Cmd+F | Leinwand spiegeln |
+| M oder Strg/Cmd+F | Ansicht spiegeln |
+| G | Werte-Check Schwarz/Weiß (antippen = an/aus, halten = kurz ansehen) |
+| R | Kompositions-Raster |
+| Q | Unschärfe-Check (antippen/halten) |
+| N | Navigator |
 | Leertaste + Ziehen | Verschieben |
 | Mausrad / Alt+Mausrad | Zoomen / Drehen |
 | [ und ] | Pinselgröße |

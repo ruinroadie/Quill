@@ -17,6 +17,13 @@ Was etablierte Programme heute bieten und wo sie hakeln:
 
 **Unser Platz:** Diese vier Dinge in einer App, sofort sichtbar, ohne Einrichtung, im Browser und später auf jedem Gerät.
 
+## Entscheidungen
+- **Desktop zuerst**, Tablet immer mitgedacht: Bedienelemente mindestens 40 px hoch, damit sie mit Maus und Finger gleich gut funktionieren.
+- **Oberfläche auf Englisch.**
+
+## Stand
+- ✅ **Stufe 1 – Studio-Leiste** (Dez. 2026): Values, Flip, Guides, Blur, Navigator.
+
 ## 2. Leitprinzipien (gelten für jede Entscheidung)
 
 1. **Leinwand zuerst.** Die Oberfläche tritt zurück. Ein Tastendruck (Tab) blendet alles außer der Leinwand aus.
@@ -49,10 +56,10 @@ getrennt von den Malwerkzeugen, und zeigen deutlich, ob sie an sind.
 | Schalter | Kürzel | Verhalten |
 |---|---|---|
 | **Werte (S/W)** | `G` | Zeigt Leinwand in Graustufen (wahrgenommene Helligkeit). Gedrückt halten = kurz prüfen, antippen = umschalten. Einstellung: **Werte-Stufen** (3 / 5 Töne, „Notan“) für Kompositionsprüfung. |
-| **Spiegeln** | `H` (vorhanden: Strg+F) | Horizontal; vertikal in der Einstellung. |
-| **Raster** | `R` | Drittel, Goldener Schnitt, Goldene Spirale (drehbar in 4 Richtungen), Diagonalen, Mitte. Deckkraft und Farbe einstellbar. Nur Ansicht. |
+| **Spiegeln** | `M` oder Strg/Cmd+F | Horizontal; vertikal in der Einstellung. |
+| **Raster** | `R` | Drittel, Goldener Schnitt, Goldene Spirale (drehbar in 4 Richtungen), Diagonalen, Mitte. Deckkraft und Linienfarbe (Auto/Hell/Dunkel/Akzent) einstellbar. Nur Ansicht. |
 | **Unschärfe-Check** | `Q` | Leinwand kurz weichzeichnen („Augen zukneifen“): zeigt, ob die großen Formen funktionieren. |
-| **Navigator** | – | Kleines Vorschaubild der ganzen Leinwand (zeigt Gesamtwirkung beim Detailmalen). |
+| **Navigator** | `N` | Kleines Vorschaubild der ganzen Leinwand (zeigt Gesamtwirkung beim Detailmalen). |
 
 ### Stufe 2 – Referenzfenster 2D
 - Bilder per Ziehen, Einfügen (Strg+V) oder Datei laden; mehrere Bilder als Reiter.
@@ -82,8 +89,6 @@ getrennt von den Malwerkzeugen, und zeigen deutlich, ob sie an sind.
 - Ziel Mehrplattform: zuerst **PWA** (installierbar, offline), später Capacitor (iOS/Android) bzw. Tauri (Desktop).
 
 ## 6. Offene Entscheidungen
-- Soll die App zuerst für **Tablet** (Finger + Stift, große Bedienelemente) oder **Desktop** (Maus + Grafiktablett, Tastenkürzel) optimiert werden?
-- Oberflächen-Sprache: Deutsch, Englisch oder beides?
 - Dateiformat zum Speichern mit Ebenen + Referenzen (eigenes Format; Export PSD später?).
 
 ## Quellen der Recherche (Dez. 2026)

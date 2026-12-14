@@ -18,6 +18,17 @@ h4{margin:6px 0 0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;c
 #cur{height:26px;border-radius:6px;border:1px solid var(--bd)}.sw{display:flex;flex-wrap:wrap;gap:4px}.sw i{width:20px;height:20px;border-radius:4px;border:1px solid var(--bd);cursor:pointer}
 #wh{position:relative;width:128px;height:128px;margin:auto;touch-action:none}#wh canvas{border-radius:50%}#mk{position:absolute;width:10px;height:10px;margin:-6px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 2px #000;pointer-events:none}
 #ll{display:flex;flex-direction:column;gap:3px;max-height:220px;overflow:auto}.ly{display:flex;align-items:center;gap:4px;padding:3px;border:1px solid var(--bd);border-radius:6px;cursor:pointer}.ly.on{border-color:var(--ac);background:var(--el)}.ly .nm{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ly button{padding:1px 5px}
+#studio{display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 8px;background:var(--pn);border-top:1px solid var(--bd);flex-wrap:wrap}
+.sg{position:relative}.sb{display:flex;border:1px solid var(--bd);border-radius:9px;overflow:hidden;background:var(--el)}
+.sb button{border:0;border-radius:0;min-height:40px;min-width:40px;display:flex;align-items:center;gap:8px;padding:0 13px;background:transparent;transition:background .12s}
+.sb button:hover{background:color-mix(in srgb,var(--tx) 8%,transparent)}.sb button.on{background:var(--ac);color:#fff}
+.sb .more{padding:0;min-width:30px;justify-content:center;border-left:1px solid var(--bd);color:var(--mu)}.sb .more:after{content:"";border:4px solid transparent;border-top-color:currentColor;margin-top:4px}
+.sb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sb kbd{font:11px ui-monospace,Menlo,monospace;color:var(--mu);border:1px solid var(--bd);border-radius:4px;padding:0 4px}.sb .on kbd{color:#fff;border-color:#fff8}
+.pop{position:absolute;bottom:calc(100% + 8px);left:0;background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:12px;box-shadow:0 10px 30px #0006;display:flex;flex-direction:column;gap:9px;min-width:230px;z-index:5}.pop[hidden]{display:none}
+.pop h4{margin:0}.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:34px;flex:1}
+#ov{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;overflow:visible}#ov path{fill:none;stroke:currentColor;stroke-width:1.25;vector-effect:non-scaling-stroke}#ov .thin{stroke-width:.75;stroke-dasharray:4 4}#ov .halo path{stroke:#000;stroke-opacity:.45;stroke-width:3}#ov .halo .thin{stroke-width:2.5}
+#nav{position:absolute;right:12px;bottom:12px;padding:5px;background:var(--pn);border:1px solid var(--bd);border-radius:9px;box-shadow:0 6px 20px #0005;touch-action:none;cursor:pointer;line-height:0}#nav[hidden]{display:none}#nav canvas{border-radius:4px}
 dialog{background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:18px;max-width:340px}dialog::backdrop{background:#0008}
 @media(max-width:820px){.side{width:150px}#R{width:190px}}
 </style></head><body>
@@ -25,17 +36,16 @@ dialog{background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-ra
 <b>Atelier Paint</b>
 <button id="tB" class="on" title="Brush (B)">Brush</button><button id="tE" title="Eyedropper (I)">Eyedropper</button>
 <button id="un" title="Undo (Ctrl/Cmd+Z)">Undo</button><button id="re" title="Redo (Ctrl/Cmd+Shift+Z or Ctrl+Y)">Redo</button>
-<button id="fl" title="Flip canvas horizontally (Ctrl/Cmd+F)">Flip: Off</button>
 <button id="rv" title="Fit canvas to view (0)">Fit view</button><span id="zl"></span>
 <button id="cl" title="Clear canvas or start a new one">Clear Canvas</button>
 <button id="sv" title="Save flattened PNG">Save PNG</button>
-<label title="Off: PNG is exported as the unflipped document"><input type="checkbox" id="xf"> Export flipped view</label>
+<label title="On: the PNG is saved mirrored, the way you currently see it"><input type="checkbox" id="xf"> Export as flipped</label>
 <button id="th" title="Switch between dark and light UI">Theme: Dark</button><span id="st" style="color:var(--mu)"></span>
 </div>
 <div id="main">
 <div id="L" class="side"><h4>Brushes</h4><div id="bl"></div><h4>Brush settings</h4><div id="bs"></div>
 <small>Hold Space and drag to pan. Mouse wheel or pinch to zoom, Alt + wheel to rotate. Two fingers pan, zoom and rotate. [ and ] change brush size.</small></div>
-<div id="vw"><canvas id="cv"></canvas></div>
+<div id="vw"><canvas id="cv"></canvas><svg id="ov"></svg><div id="nav" hidden title="Navigator – click or drag to move the view"><canvas></canvas></div></div>
 <div id="R" class="side"><h4>Color</h4><div id="cur"></div>
 <select id="cmode" title="Color representation"><option>HSB</option><option>RGB</option><option>Hex</option><option>Wheel</option></select>
 <div id="cm"></div><h4>Recent colors</h4><div class="sw" id="rc"></div>
@@ -45,6 +55,11 @@ dialog{background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-ra
 <label title="Lock transparent pixels of the active layer"><input type="checkbox" id="la"> Alpha Lock</label>
 <div class="row"><button id="ad" title="Add layer">Add layer</button><button id="dl" title="Delete active layer">Delete</button></div></div>
 </div>
+<div id="studio"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="nt3" color-interpolation-filters="sRGB"><feColorMatrix values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="discrete" tableValues="0 .5 1"/><feFuncG type="discrete" tableValues="0 .5 1"/><feFuncB type="discrete" tableValues="0 .5 1"/></feComponentTransfer></filter>
+<filter id="nt5" color-interpolation-filters="sRGB"><feColorMatrix values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="discrete" tableValues="0 .25 .5 .75 1"/><feFuncG type="discrete" tableValues="0 .25 .5 .75 1"/><feFuncB type="discrete" tableValues="0 .25 .5 .75 1"/></feComponentTransfer></filter>
+</svg>
 <dialog id="dg"><h3 style="margin-top:0">Are you sure?</h3><p>This erases artwork and cannot be undone for a new canvas.</p>
 <select id="sc" style="width:100%"><option value="layer">Clear active layer</option><option value="all">Clear all layers</option><option value="new2048x2048">New canvas 2048×2048</option><option value="new1600x2000">New canvas 1600×2000 (portrait)</option><option value="new2400x1600">New canvas 2400×1600 (landscape)</option></select>
 <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="dc">Cancel</button><button id="dk" class="on">Clear</button></div></dialog>
@@ -94,20 +109,20 @@ mv(d){const i=D.layers.indexOf(D.act),j=i+d;if(j>=0&&j<D.layers.length)struct(()
 clear(sc){if(sc.startsWith('new')){const[w,h]=sc.slice(3).split('x');reset(+w,+h);return}
 push((sc==='all'?D.layers:[D.act]).map(l=>{const o={k:'p',l,x:0,y:0,w:D.w,h:D.h,b:crop(l.c,0,0,D.w,D.h),a:null};l.x.clearRect(0,0,D.w,D.h);return o}))},
 undo(){if(hi>0)H[--hi].slice().reverse().forEach(o=>run(o,0))},redo(){if(hi<H.length)H[hi++].forEach(o=>run(o,1))},
-exportPNG(flip){return new Promise(r=>{const c=cv(D.w,D.h),x=c.getContext('2d');if(flip){x.translate(D.w,0);x.scale(-1,1)}render(x);c.toBlob(r,'image/png')})}}})();
+exportPNG(fx=1,fy=1){return new Promise(r=>{const c=cv(D.w,D.h),x=c.getContext('2d');x.translate(fx<0?D.w:0,fy<0?D.h:0);x.scale(fx,fy);render(x);c.toBlob(r,'image/png')})}}})();
 
 /* ================= input/ : pointer, stylus pressure, Space pan, Ctrl/Cmd+F flip, touch gestures, wheel ================= */
 const vw=$('#vw'),cvEl=$('#cv'),dx=cvEl.getContext('2d');
-const View={x:0,y:0,s:1,r:0,f:1,
-m(){const{w,h}=Engine.D;return new DOMMatrix().translate(this.x,this.y).rotate(this.r).scale(this.s).translate(w/2,h/2).scale(this.f,1).translate(-w/2,-h/2)},
-apply(){cvEl.style.transform=this.m().toString();$('#zl').textContent=Math.round(this.s*100)+'% · '+Math.round(((this.r%360)+360)%360)+'°'},
+const View={x:0,y:0,s:1,r:0,f:1,fy:1,on:[],
+m(){const{w,h}=Engine.D;return new DOMMatrix().translate(this.x,this.y).rotate(this.r).scale(this.s).translate(w/2,h/2).scale(this.f,this.fy).translate(-w/2,-h/2)},
+apply(){cvEl.style.transform=this.m().toString();$('#zl').textContent=Math.round(this.s*100)+'% · '+Math.round(((this.r%360)+360)%360)+'°';this.on.forEach(f=>f())},
 toDoc(cx,cy){const b=vw.getBoundingClientRect(),p=this.m().inverse().transformPoint({x:cx-b.left,y:cy-b.top});return[p.x,p.y]},
 set(ch,ax,ay,bx=ax,by=ay){const b=vw.getBoundingClientRect(),[px,py]=this.toDoc(ax,ay);Object.assign(this,ch);const q=this.m().transformPoint({x:px,y:py});this.x+=bx-b.left-q.x;this.y+=by-b.top-q.y;this.apply()},
 fit(){const b=vw.getBoundingClientRect(),{w,h}=Engine.D;Object.assign(this,{s:Math.min(b.width/w,b.height/h)*.9,r:0,x:0,y:0});const q=this.m().transformPoint({x:w/2,y:h/2});this.x=b.width/2-q.x;this.y=b.height/2-q.y;this.apply()}};
 const Input=(()=>{const P=new Map();let mode=null,pid=0,space=false,st,g;
 const pr=(e,x,y,t)=>{if(e.pointerType==='pen')return e.pressure||.5;const v=Math.hypot(x-st.x,y-st.y)/Math.max(1,t-st.t);st.p+=(cl(1.15-v*.4,.35,1)-st.p)*.25;st.x=x;st.y=y;st.t=t;return st.p};
 const tch=()=>[...P.values()].filter(q=>q.t==='touch'),gs=T=>{const[a,b]=T;return{cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1,a:Math.atan2(b.y-a.y,b.x-a.x)}};
-const flip=()=>{const b=vw.getBoundingClientRect();View.set({f:-View.f},b.left+b.width/2,b.top+b.height/2);UI.flipState()};
+const flip=(ax='f')=>{const b=vw.getBoundingClientRect();View.set({[ax]:-View[ax]},b.left+b.width/2,b.top+b.height/2);UI.flipState()};
 vw.onpointerdown=e=>{e.preventDefault();vw.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.pointerType});const T=tch();
 if(e.pointerType==='touch'&&T.length>=2){if(mode==='draw')Engine.cancel(),UI.dirty();mode='gest';g=gs(T);return}
 if(mode)return;pid=e.pointerId;if(space||e.button===1){mode='pan';return}if(e.button>0)return;
@@ -129,9 +144,80 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase(),mod=e.ctrlKey||e.meta
 if(mod&&k==='f'){e.preventDefault();flip();return}if(typing(e))return;
 if(mod&&k==='z'){e.preventDefault();e.shiftKey?UI.redo():UI.undo();return}if(mod&&k==='y'){e.preventDefault();UI.redo();return}
 if(e.code==='Space'){e.preventDefault();space=true;vw.classList.add('pan');return}if(mod)return;
-if(k==='b')UI.setTool('brush');else if(k==='i')UI.setTool('eye');else if(k==='0')View.fit();else if(k==='['||k===']')UI.size(k==='['?.85:1.18)});
-addEventListener('keyup',e=>{if(e.code==='Space'){e.preventDefault();space=false;vw.classList.remove('pan')}});
-addEventListener('blur',()=>{space=false;vw.classList.remove('pan')});return{flip}})();
+if(Studio.key(k,true,e))return;if(k==='b')UI.setTool('brush');else if(k==='i')UI.setTool('eye');else if(k==='0')View.fit();else if(k==='['||k===']')UI.size(k==='['?.85:1.18)});
+addEventListener('keyup',e=>{if(e.code==='Space'){e.preventDefault();space=false;vw.classList.remove('pan')}Studio.key(e.key.toLowerCase(),false,e)});
+addEventListener('blur',()=>{space=false;vw.classList.remove('pan');Studio.release()});return{flip}})();
+
+/* ================= studio/ : view-only painter checks – values, flip, guides, blur, navigator (never change the artwork) ================= */
+const Studio=(()=>{const E=Engine,ov=$('#ov'),nav=$('#nav'),nc=nav.querySelector('canvas'),nx=nc.getContext('2d'),KEY='atelier.studio';
+const T={val:false,blur:false};let P={valMode:'gray',guides:false,set:{thirds:true},gridOp:70,gridCol:'auto',spiral:0,blurAmt:6,nav:false};
+try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const IC={val:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',flip:'<path d="M12 3v18M9 7 4 17h5zM15 7l5 10h-5z"/>',
+guides:'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>',blur:'<circle cx="12" cy="12" r="8" stroke-dasharray="2.2 2.6"/><circle cx="12" cy="12" r="3.5"/>',
+nav:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><rect x="11" y="10" width="6.5" height="5.5"/>'};
+const GD=[['thirds','Rule of thirds'],['phi','Golden ratio'],['spiral','Golden spiral'],['diag','Diagonals'],['center','Center']];
+const el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k.startsWith('on')?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...c);return e};
+const seg=(opts,get,set,multi)=>{const w=el('div',{class:'seg'}),bs=opts.map(([v,l])=>el('button',{onclick:()=>{set(v);up()}},l));const up=()=>bs.forEach((b,i)=>b.classList.toggle('on',get(opts[i][0])));up();w.append(...bs);w.up=up;return w};
+const range=(lab,min,max,get,set)=>{const i=el('input',{type:'range',min,max}),o=el('output');i.value=get();o.textContent=get();i.oninput=()=>{set(+i.value);o.textContent=i.value};return el('div',{class:'row'},el('span',{},lab),i,o)};
+/* hold-to-peek: tap toggles, holding longer than 350 ms shows it only while held */
+const H={};const press=(k,down)=>{const h=H[k]||(H[k]={});if(down){if(h.t)return;h.t=performance.now();h.was=T[k];T[k]=!T[k]}else{if(!h.t)return;if(performance.now()-h.t>350)T[k]=h.was;h.t=0}sync()};
+const B={},pops=[];
+function tool(id,label,key,tip,popFn,{hold}={}){const b=el('button',{title:tip,'aria-label':label});b.innerHTML=`<svg viewBox="0 0 24 24">${IC[id]}</svg><span>${label}</span><kbd>${key}</kbd>`;
+if(hold){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(id,true)};b.onpointerup=b.onpointercancel=()=>press(id,false)}else b.onclick=()=>act(id);
+const sb=el('div',{class:'sb'},b),g=el('div',{class:'sg'},sb);B[id]=b;
+if(popFn){const p=el('div',{class:'pop',hidden:''},...popFn());const m=el('button',{class:'more',title:label+' options','aria-label':label+' options',onclick:()=>{const h=p.hidden;pops.forEach(q=>q.hidden=true);p.hidden=!h}});sb.append(m);g.append(p);pops.push(p)}
+$('#studio').append(g)}
+const act=id=>{if(id==='flip')Input.flip('f');else if(id==='guides'){P.guides=!P.guides;if(P.guides&&!GD.some(([k])=>P.set[k]))P.set.thirds=true;save();sync()}else if(id==='nav'){P.nav=!P.nav;save();sync()}};
+tool('val','Values','G','Values (G) – see your painting in black and white to judge light and dark without color. Tap to toggle, hold to peek.',
+()=>[el('h4',{},'Show as'),seg([['gray','Grayscale'],['3','3 values'],['5','5 values']],v=>P.valMode===v,v=>{P.valMode=v;T.val=true;save();sync()}),el('small',{},'3 or 5 values simplify your painting into big light and dark shapes (notan) – the quickest composition check.')],{hold:1});
+let flipSeg;tool('flip','Flip','M','Flip (M or Ctrl/Cmd+F) – mirror the view to spot drawing mistakes with fresh eyes. Your painting is not changed.',
+()=>[el('h4',{},'Mirror'),flipSeg=seg([['f','Horizontal'],['fy','Vertical']],a=>View[a]<0,a=>Input.flip(a),1)]);
+let gSeg,colSeg;tool('guides','Guides','R','Guides (R) – composition overlays like the rule of thirds and golden ratio. Only shown on screen, never painted or exported.',
+()=>[el('h4',{},'Show'),gSeg=seg(GD,k=>!!P.set[k],k=>{P.set[k]=!P.set[k];P.guides=GD.some(([q])=>P.set[q]);save();sync()}),
+el('button',{title:'Turn the golden spiral to start in another corner',onclick:()=>{P.spiral=(P.spiral+1)%4;P.set.spiral=P.guides=true;save();sync()}},'↻ Rotate spiral'),
+range('Opacity',10,100,()=>P.gridOp,v=>{P.gridOp=v;save();sync()}),el('h4',{},'Line color'),colSeg=seg([['auto','Auto'],['light','Light'],['dark','Dark'],['accent','Accent']],v=>P.gridCol===v,v=>{P.gridCol=v;save();sync()})]);
+tool('blur','Blur','Q','Blur check (Q) – like squinting at your painting: shows whether the big shapes still read. Tap to toggle, hold to peek.',
+()=>[range('Strength',2,20,()=>P.blurAmt,v=>{P.blurAmt=v;T.blur=true;sync()}),el('small',{},'Details disappear – what remains is your composition.')],{hold:1});
+tool('nav','Navigator','N','Navigator (N) – a small overview of the whole canvas while you work on details. Click or drag in it to move the view.');
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sg'))pops.forEach(p=>p.hidden=true)});
+/* golden spiral, built in a unit square from quarter arcs, then stretched/turned to the canvas */
+const spiralPath=()=>{const F=1.6180339887;let x=0,y=0,W=1,Hh=1,d='M0 1',l='';
+for(let i=0;i<12;i++){const k=i%4;if(k===0){const p=W/F;d+=`A${p} ${Hh} 0 0 1 ${x+p} ${y}`;l+=`M${x+p} ${y}V${y+Hh}`;x+=p;W-=p}
+else if(k===1){const p=Hh/F;d+=`A${W} ${p} 0 0 1 ${x+W} ${y+p}`;l+=`M${x} ${y+p}H${x+W}`;y+=p;Hh-=p}
+else if(k===2){const p=W/F;d+=`A${p} ${Hh} 0 0 1 ${x+W-p} ${y+Hh}`;l+=`M${x+W-p} ${y}V${y+Hh}`;W-=p}
+else{const p=Hh/F;d+=`A${W} ${p} 0 0 1 ${x} ${y+Hh-p}`;l+=`M${x} ${y+Hh-p}H${x+W}`;Hh-=p}}return[d,l]};const SP=spiralPath();
+function guides(){const{w,h}=E.D;ov.setAttribute('width',w);ov.setAttribute('height',h);ov.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ov.style.display=P.guides?'':'none';if(!P.guides)return;
+ov.style.color=P.gridCol==='accent'?'var(--ac)':P.gridCol==='dark'?'#000':'#fff';ov.style.opacity=P.gridOp/100;
+const v=x=>`M${x} 0V${h}`,hz=y=>`M0 ${y}H${w}`,g=.381966;let o='';
+if(P.set.thirds)o+=`<path d="${v(w/3)+v(2*w/3)+hz(h/3)+hz(2*h/3)}"/>`;
+if(P.set.phi)o+=`<path d="${v(w*g)+v(w*(1-g))+hz(h*g)+hz(h*(1-g))}"/>`;
+if(P.set.diag)o+=`<path d="M0 0L${w} ${h}M${w} 0L0 ${h}"/>`;
+if(P.set.center)o+=`<path d="${v(w/2)+hz(h/2)}"/>`;
+if(P.set.spiral){const fx=P.spiral&1?-1:1,fy=P.spiral&2?-1:1,pt=h>w,a=pt?0:w,b=pt?h:0,c=pt?w:0,d=pt?0:h;
+o+=`<g transform="matrix(${fx*a} ${fy*b} ${fx*c} ${fy*d} ${fx<0?w:0} ${fy<0?h:0})"><path d="${SP[0]}"/><path class="thin" d="${SP[1]}"/></g>`}
+ov.innerHTML=P.gridCol==='auto'?`<g class="halo">${o}</g>${o}`:o}
+/* filters on the displayed canvas only */
+function filters(){const f=[];if(T.val)f.push(P.valMode==='gray'?'grayscale(1)':`url(#nt${P.valMode})`);const nf=f.join(' ');
+if(T.blur)f.push(`blur(${(P.blurAmt/View.s).toFixed(2)}px)`);cvEl.style.filter=f.join(' ');nc.style.filter=nf}
+/* navigator */
+let nt=0;const SC=()=>Math.min(200/E.D.w,150/E.D.h);
+function paint(){if(!P.nav||nt)return;nt=setTimeout(()=>{nt=0;const{w,h}=E.D,s=SC(),W=Math.round(w*s),Hh=Math.round(h*s);
+if(nc.width!==W||nc.height!==Hh){nc.width=W;nc.height=Hh}nx.clearRect(0,0,W,Hh);nx.fillStyle='#fff';nx.fillRect(0,0,W,Hh);nx.drawImage(cvEl,0,0,W,Hh);
+const b=vw.getBoundingClientRect(),q=[[0,0],[b.width,0],[b.width,b.height],[0,b.height]].map(([x,y])=>View.toDoc(b.left+x,b.top+y));
+nx.save();nx.beginPath();q.forEach(([x,y],i)=>nx[i?'lineTo':'moveTo'](x*s,y*s));nx.closePath();nx.lineWidth=3;nx.strokeStyle='#0008';nx.stroke();nx.lineWidth=1.5;nx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ac');nx.stroke();nx.restore();
+nc.style.transform=`scale(${View.f},${View.fy})`},60)}
+const goNav=e=>{const r=nc.getBoundingClientRect(),s=SC();let u=(e.clientX-r.left)*nc.width/r.width,v=(e.clientY-r.top)*nc.height/r.height;
+if(View.f<0)u=nc.width-u;if(View.fy<0)v=nc.height-v;const b=vw.getBoundingClientRect(),p=View.m().transformPoint({x:u/s,y:v/s});View.x+=b.width/2-p.x;View.y+=b.height/2-p.y;View.apply()};
+nav.onpointerdown=e=>{e.stopPropagation();nav.setPointerCapture(e.pointerId);goNav(e)};nav.onpointermove=e=>{if(e.buttons)goNav(e)};nav.onpointerup=e=>e.stopPropagation();
+function sync(){B.val.classList.toggle('on',T.val);B.blur.classList.toggle('on',T.blur);B.flip.classList.toggle('on',View.f<0||View.fy<0);B.guides.classList.toggle('on',P.guides);B.nav.classList.toggle('on',P.nav);
+flipSeg?.up();gSeg?.up();colSeg?.up();nav.hidden=!P.nav;filters();guides();paint()}
+View.on.push(()=>{ov.style.transform=cvEl.style.transform;filters();paint()});
+const KEYS={g:'val',q:'blur'};
+return{sync,paint,release(){Object.keys(H).forEach(k=>press(k,false))},
+key(k,down,e){if(KEYS[k]){if(!(down&&e.repeat))press(KEYS[k],down);return true}if(!down)return false;
+if(k==='m'){Input.flip('f');return true}if(k==='r'){act('guides');return true}if(k==='n'){act('nav');return true}return false}}})();
 
 /* ================= ui/ : themeable English interface ================= */
 const UI=(()=>{const E=Engine,D=E.D,U={tool:'brush'},C={h:0,s:0,v:0},rec=[];let bi=0,dr=0,pend=null;
@@ -139,7 +225,7 @@ const h2r=(h,s,v)=>{s/=100;v/=100;const f=n=>{const k=(n+h/60)%6;return Math.rou
 const r2h=(r,g,b)=>{const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;if(d){h=M==r?((g-b)/d)%6:M==g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360}return[h,M?d/M*100:0,M/255*100]};
 const hex=()=>'#'+h2r(C.h,C.s,C.v).map(n=>n.toString(16).padStart(2,'0')).join('');
 const msg=t=>{$('#st').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('#st').textContent='',2500)};
-const dirty=U.dirty=()=>dr||(dr=requestAnimationFrame(()=>{dr=0;E.render(dx)}));
+const dirty=U.dirty=()=>dr||(dr=requestAnimationFrame(()=>{dr=0;E.render(dx);Studio.paint()}));
 function sl(label,min,max,fn){const r=document.createElement('div');r.className='row';r.innerHTML=`<span>${label}</span><input type="range" min="${min}" max="${max}"><output></output>`;const i=r.children[1],o=r.children[2];i.oninput=()=>fn(+i.value);r.set=v=>{i.value=v;o.textContent=Math.round(v)};return r}
 /* brushes */
 const BS=E.BR.map(b=>({size:b.sz,op:100,flow:Math.round((b.fl||1)*100)}));let bsl;
@@ -179,14 +265,14 @@ $('#lo').onpointerdown=$('#lo').onkeydown=()=>{pend=pend||E.snap()};$('#lo').oni
 $('#lb').onchange=()=>{E.struct(()=>D.act.bl=$('#lb').value);dirty()};$('#la').onchange=()=>E.struct(()=>D.act.lock=$('#la').checked);
 $('#ad').onclick=()=>{E.add();ref()};$('#dl').onclick=()=>{E.del();ref()};
 /* toolbar */
-U.undo=()=>{E.undo();ref()};U.redo=()=>{E.redo();ref()};U.flipState=()=>{$('#fl').textContent='Flip: '+(View.f<0?'On':'Off');$('#fl').classList.toggle('on',View.f<0)};
-$('#tB').onclick=()=>setTool('brush');$('#tE').onclick=()=>setTool('eye');$('#un').onclick=U.undo;$('#re').onclick=U.redo;$('#fl').onclick=Input.flip;$('#rv').onclick=()=>View.fit();
+U.undo=()=>{E.undo();ref()};U.redo=()=>{E.redo();ref()};U.flipState=()=>Studio.sync();
+$('#tB').onclick=()=>setTool('brush');$('#tE').onclick=()=>setTool('eye');$('#un').onclick=U.undo;$('#re').onclick=U.redo;$('#rv').onclick=()=>View.fit();
 $('#th').onclick=()=>{const r=document.documentElement,l=r.dataset.theme!=='light';r.dataset.theme=l?'light':'dark';$('#th').textContent='Theme: '+(l?'Light':'Dark')};
 $('#cl').onclick=()=>$('#dg').showModal();$('#dc').onclick=()=>$('#dg').close();
-$('#dk').onclick=()=>{const sc=$('#sc').value;$('#dg').close();E.clear(sc);if(sc.startsWith('new')){cvEl.width=D.w;cvEl.height=D.h;View.fit()}ref()};
+$('#dk').onclick=()=>{const sc=$('#sc').value;$('#dg').close();E.clear(sc);if(sc.startsWith('new')){cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync()}ref()};
 $('#cmode').onchange=modeUI;
-$('#sv').onclick=async()=>{const blob=await E.exportPNG($('#xf').checked),d=await claude?.use?.('downloads');
-if(!d){msg('Saving is not available in this view');return}try{await d.save({filename:'painting.png',data:await blob.arrayBuffer()});msg('PNG ready')}catch(e){msg(e&&e.code==='declined'?'Save cancelled':'Could not save PNG')}};
+$('#sv').onclick=async()=>{const xf=$('#xf').checked,blob=await E.exportPNG(xf?View.f:1,xf?View.fy:1),d=await claude?.use?.('downloads');
+if(!d){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='painting.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);msg('PNG saved');return}try{await d.save({filename:'painting.png',data:await blob.arrayBuffer()});msg('PNG ready')}catch(e){msg(e&&e.code==='declined'?'Save cancelled':'Could not save PNG')}};
 cvEl.width=D.w;cvEl.height=D.h;brushUI();modeUI();cu();layers();U.flipState();dirty();return U})();
 const claude=window.claude;
 addEventListener('resize',()=>View.apply());View.fit();
