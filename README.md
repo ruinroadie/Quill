@@ -1,4 +1,4 @@
-# Atelier Paint
+# Quill
 
 Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HTML-Datei ohne Abhängigkeiten.
 
@@ -6,13 +6,12 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 
 ## Funktionen
 
-- 8 Pinsel (Hard Round, Soft Airbrush, Textured Pencil, Charcoal, Flat Painterly, Ink Pen, Smudge/Blend, Soft Eraser)
-- Bis zu 12 Ebenen mit Deckkraft, Alpha-Lock und den Mischmodi Normal / Add / Multiply
-- Farbrad (Farbton-Ring + Sättigung/Helligkeit-Feld) mit HSB-, RGB- oder Hex-Eingabe; zuletzt benutzte Farben
-- Aufgeräumte Oberfläche im Nuke-Stil: senkrechte Regler für Größe und Deckkraft, einklappbares Panel, Linkshänder-Layout, kalibrierbares Zentimeter-Raster hinter der Leinwand
-- Rückgängig/Wiederholen, Pipette, Leinwand drehen, zoomen und verschieben
-- **Studio-Leiste:** Werte-Check (Graustufen, 3 oder 5 Werte), Spiegeln (horizontal/vertikal), Kompositions-Raster (Drittel, Goldener Schnitt, Goldene Spirale, Diagonalen, Mitte), Unschärfe-Check, Navigator – nur Ansicht, verändert nie das Bild
-- PNG-Export, helles und dunkles Design
+- 8 Pinsel mit Strich-Vorschau, bis zu 12 Ebenen mit Miniatur, Deckkraft, Alpha-Lock und den Mischmodi Normal / Add / Multiply
+- **Transformieren:** Ebeneninhalt verschieben, skalieren, drehen
+- Farbrad mit HSB-, RGB- oder Hex-Eingabe; zuletzt benutzte Farben; Farbe aufnehmen per Alt+Klick oder Farbfläche
+- **Studio-Leiste** (nur Ansicht, verändert nie das Bild): Werte-Check, Spiegeln, Kompositions-Raster (dreh-, skalier- und verschiebbar), Unschärfe-Check, Viewer-LUT (Exposure, Gamma, Saturation wie in Nuke), Navigator- und Referenzfenster
+- Referenzfenster: Bilder laden, einfügen oder hineinziehen, spiegeln, Schwarz/Weiß, Farbe aufnehmen
+- PNG-Export so, wie die Ansicht gespiegelt ist; helles/dunkles Design; Linkshänder-Layout; kalibrierbares Zentimeter-Raster
 
 ## Starten
 
@@ -23,24 +22,27 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 | Taste | Aktion |
 |---|---|
 | B / I | Pinsel / Pipette (einmalig) |
-| Alt + Klick | Farbe von der Leinwand aufnehmen |
-| Tab | Oberfläche aus-/einblenden |
+| Alt + Klick | Farbe aufnehmen (Leinwand oder Referenz) |
+| T, Enter, Esc | Transformieren, übernehmen, abbrechen |
 | Strg/Cmd+Z, Strg/Cmd+Shift+Z, Strg+Y | Rückgängig / Wiederholen |
-| M oder Strg/Cmd+F | Ansicht spiegeln |
-| G | Werte-Check Schwarz/Weiß (antippen = an/aus, halten = kurz ansehen) |
-| R | Kompositions-Raster |
-| Q | Unschärfe-Check (antippen/halten) |
-| N | Navigator |
-| Leertaste + Ziehen | Verschieben |
+| Leertaste + Ziehen | Ansicht verschieben |
+| R halten + Ziehen | Ansicht drehen |
 | Mausrad / Alt+Mausrad | Zoomen / Drehen |
 | [ und ] | Pinselgröße |
 | 0 | Ansicht einpassen |
+| G | Werte-Check (antippen = an/aus, halten = kurz ansehen) |
+| M oder Strg/Cmd+F | Ansicht spiegeln |
+| O | Kompositions-Raster |
+| Q | Unschärfe-Check |
+| E | Viewer-LUT (Exposure, Gamma, Saturation) |
+| N / P | Navigator / Referenzfenster |
+| Tab | Oberfläche aus-/einblenden |
 
 ## Projekt-Aufbau
 
 | Ordner | Inhalt |
 |---|---|
-| `paint/` | Atelier Paint |
+| `paint/` | Quill (Mal-App) |
 | `social/` | Social Hub (in Planung) |
 | `shared/` | Gemeinsamer Code |
 

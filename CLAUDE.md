@@ -3,7 +3,7 @@
 Der Nutzer ist Einsteiger: Erklärungen auf Deutsch, kurz und ohne Fachjargon.
 
 ## Aufbau
-- `paint/` – Atelier Paint, die Mal-App (`paint/index.html`). **Bauplan: `paint/VISION.md`** – vor jeder Paint-Arbeit lesen.
+- `paint/` – Quill, die Mal-App (`paint/index.html`). **Bauplan: `paint/VISION.md`** – vor jeder Paint-Arbeit lesen.
 - `social/` – Social Hub, soll später das Paint-Tool beeinflussen (noch Platzhalter)
 - `shared/` – Code, den beide Teile nutzen
 - `index.html` – Startseite mit Links zu beiden Teilen

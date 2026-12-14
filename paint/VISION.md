@@ -1,4 +1,4 @@
-# Atelier Paint – Vision & Bauplan
+# Quill – Vision & Bauplan
 
 > **In einem Satz:** Eine Mal-App für Digital Painting, Zeichnen, Skizzieren und Illustration, die die
 > Kontroll-Werkzeuge eines Maler-Ateliers (Werte-Check, Spiegeln, Kompositions-Raster, beleuchtbare
@@ -20,9 +20,13 @@ Was etablierte Programme heute bieten und wo sie hakeln:
 ## Entscheidungen
 - **Desktop zuerst**, Tablet immer mitgedacht: Bedienelemente mindestens 40 px hoch, damit sie mit Maus und Finger gleich gut funktionieren.
 - **Oberfläche auf Englisch.**
+- **Name:** Quill. **Akzentfarbe:** Grün `#4e9655`.
+- **Viewer-Regler** (Exposure/Gamma/Saturation) sind nur eine Vorschau wie eine LUT – sie verändern nie Pixel.
 
 ## Stand
 - ✅ **Stufe 1 – Studio-Leiste** (Dez. 2026): Values, Flip, Guides, Blur, Navigator.
+- ✅ **Stufe 2 – Referenzfenster 2D** (Dez. 2026): laden/einfügen/ziehen, spiegeln, Schwarz/Weiß, Pipette, mehrere Bilder.
+- ✅ **Transformieren** und **Viewer-LUT** (Dez. 2026).
 - ✅ **Oberfläche im Nuke-Stil** (Dez. 2026): Regler-Leiste, einklappbares Panel mit Farbrad, Linkshänder-Layout, Zentimeter-Raster.
 
 ## 2. Leitprinzipien (gelten für jede Entscheidung)
@@ -39,16 +43,15 @@ Stil: dunkles, sachliches Studio-Design angelehnt an Foundry Nuke (graue Fläche
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│ Atelier Paint  [Brush ▾] [↶][↷]          [Zoom] [New] [Save] [⫶][▯] │
+│ Quill [↶][↷][Transform]   [Zoom ±180°] [New] [Save] [☾][⇄] [⫶][▯]   │
 ├────┬──────────────────────────────────────────────┬─────────────────┤
-│SIZE│                                              │ ▾ COLOR         │
-│ ┃  │          LEINWAND                            │   Farbrad       │
-│ ┃  │   (dahinter Zentimeter-Raster,               │   HSB/RGB/Hex   │
-│ ■  │    kalibrierbar)                             │ ▾ LAYERS        │
-│ ┃  │                     ┌ Navigator ┐            │ ▾ SETTINGS      │
-│OPAC│                     └───────────┘            │                 │
+│SIZE│                                              │ ▾ BRUSH (+Vorsch.)│
+│ █  │          LEINWAND                            │ ▾ COLOR (Farbrad) │
+│ ■  │   (dahinter Zentimeter-Raster)               │ ▾ LAYERS (Miniat.)│
+│ █  │        ┌ Navigator ┐   ┌ Reference ┐         │ ▾ SETTINGS        │
+│OPAC│        └───────────┘   └───────────┘         │                 │
 ├────┴──────────────────────────────────────────────┴─────────────────┤
-│        STUDIO-LEISTE: Values · Flip · Guides · Blur · Navigator     │
+│ Values · Flip · Guides · Blur · Viewer · Navigator · Reference      │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -57,7 +60,8 @@ Stil: dunkles, sachliches Studio-Design angelehnt an Foundry Nuke (graue Fläche
 - **Rechtes Panel:** Farbrad (immer sichtbar) mit HSB-Reglern, Ebenen, Einstellungen. Abschnitte einzeln einklappbar,
   Panel und Leiste über die Knöpfe oben rechts ein-/ausblendbar.
 - **Linkshänder-Layout:** Leiste und Panel tauschen die Seiten (Settings → Layout).
-- **Pinselwahl:** oben in der Leiste als Menü.
+- **Pinselwahl:** oben im Panel – aktueller Pinsel mit Strich-Vorschau, die anderen als Liste darunter.
+- **Theme und Linkshänder-Layout:** Knöpfe oben rechts in der Leiste.
 - **Navigator:** eigenes Fenster, verschiebbar, Größe an der Ecke änderbar.
 - **Tab:** blendet die ganze Oberfläche aus.
 - **Zentimeter-Raster:** Browser kennen die echte Bildschirmgröße nicht genau, daher Kalibrierung mit einer Bankkarte (Settings → Calibrate grid).
@@ -69,7 +73,7 @@ Stil: dunkles, sachliches Studio-Design angelehnt an Foundry Nuke (graue Fläche
 |---|---|---|
 | **Werte (S/W)** | `G` | Zeigt Leinwand in Graustufen (wahrgenommene Helligkeit). Gedrückt halten = kurz prüfen, antippen = umschalten. Einstellung: **Werte-Stufen** (3 / 5 Töne, „Notan“) für Kompositionsprüfung. |
 | **Spiegeln** | `M` oder Strg/Cmd+F | Horizontal; vertikal in der Einstellung. |
-| **Raster** | `R` | Drittel, Goldener Schnitt, Goldene Spirale (drehbar in 4 Richtungen), Diagonalen, Mitte. Deckkraft und Linienfarbe (Auto/Hell/Dunkel/Akzent) einstellbar. Nur Ansicht. |
+| **Raster** | `O` | Drittel, Goldener Schnitt, Goldene Spirale (drehbar in 4 Richtungen), Diagonalen, Mitte. Deckkraft und Linienfarbe (Auto/Hell/Dunkel/Akzent) einstellbar. Nur Ansicht. |
 | **Unschärfe-Check** | `Q` | Leinwand kurz weichzeichnen („Augen zukneifen“): zeigt, ob die großen Formen funktionieren. |
 | **Navigator** | `N` | Fenster mit der ganzen Leinwand, verschiebbar und in der Größe änderbar. |
 
