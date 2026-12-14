@@ -22,7 +22,10 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 
 | Taste | Aktion |
 |---|---|
-| B / I | Pinsel / Pipette (einmalig) |
+| B / E / I | Pinsel / Radierer / Pipette (einmalig) |
+| L | Lasso-Auswahl (Shift + Ziehen fügt hinzu) |
+| Strg/Cmd+D, Strg/Cmd+A, Esc | Auswahl aufheben / alles auswählen / aufheben |
+| Entf | Inhalt der Auswahl löschen |
 | Alt + Klick | Farbe aufnehmen (Leinwand oder Referenz) |
 | T, Enter, Esc | Transformieren, übernehmen, abbrechen |
 | Strg/Cmd+Z, Strg/Cmd+Shift+Z, Strg+Y | Rückgängig / Wiederholen |
@@ -37,7 +40,7 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 | M oder Strg/Cmd+F | Ansicht spiegeln |
 | O | Kompositions-Raster |
 | Q | Unschärfe-Check |
-| E | Viewer-LUT (Exposure, Gamma, Saturation) |
+| V | Viewer-LUT (Exposure, Gamma, Saturation) |
 | N / P | Navigator / Referenzfenster |
 | Tab | Oberfläche aus-/einblenden |
 
