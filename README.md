@@ -24,6 +24,7 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 |---|---|
 | B / E / I | Pinsel / Radierer / Pipette (einmalig) |
 | L | Lasso-Auswahl (Shift + Ziehen fügt hinzu) |
+| W | Text (klicken = schreiben, Text anklicken = bearbeiten, ziehen = verschieben, Esc = fertig) |
 | Strg/Cmd+D, Strg/Cmd+A, Esc | Auswahl aufheben / alles auswählen / aufheben |
 | Entf | Inhalt der Auswahl löschen |
 | Strg/Cmd+I | Invertieren (Ebene oder Maske, ggf. nur in der Auswahl) |
