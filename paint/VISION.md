@@ -27,6 +27,7 @@ Was etablierte Programme heute bieten und wo sie hakeln:
 - ✅ **Stufe 1 – Studio-Leiste** (Dez. 2026): Values, Flip, Guides, Blur, Navigator.
 - ✅ **Stufe 2 – Referenzfenster 2D** (Dez. 2026): laden/einfügen/ziehen, spiegeln, Schwarz/Weiß, Pipette, mehrere Bilder.
 - ✅ **Transformieren** und **Viewer-LUT** (Dez. 2026).
+- ✅ **Ebenenmasken, signierter Export, Studio-Leiste oben** (Dez. 2026).
 - ✅ **Oberfläche im Nuke-Stil** (Dez. 2026): Regler-Leiste, einklappbares Panel mit Farbrad, Linkshänder-Layout, Zentimeter-Raster.
 
 ## 2. Leitprinzipien (gelten für jede Entscheidung)
@@ -61,7 +62,11 @@ Stil: dunkles, sachliches Studio-Design angelehnt an Foundry Nuke (graue Fläche
   Panel und Leiste über die Knöpfe oben rechts ein-/ausblendbar.
 - **Linkshänder-Layout:** Leiste und Panel tauschen die Seiten (Settings → Layout).
 - **Pinselwahl:** oben im Panel – aktueller Pinsel mit Strich-Vorschau, die anderen als Liste darunter.
-- **Theme und Linkshänder-Layout:** Knöpfe oben rechts in der Leiste.
+- **Theme und Linkshänder-Layout:** Knöpfe oben rechts in der Leiste; daneben ⚙ für erweiterte Einstellungen (Zentimeter-Raster, Kalibrierung).
+- **Studio-Leiste:** zentriert in der oberen Leiste.
+- **Seitenleisten:** drei Knöpfe – Regler-Leiste, beide zusammen, Panel.
+- **Regler-Design:** „Präzisionsinstrument“ – Lineal-Skala, leuchtende Indexlinie mit Kerben, Monospace-Wert. Bewusst eckig statt Pillenform, um sich von Procreate abzuheben.
+- **Export:** immer mit Signatur-Dialog; Signatur (Vektor) unten rechts mit 3,5 % Randabstand, max. 20 % Breite / 10 % Höhe.
 - **Navigator:** eigenes Fenster, verschiebbar, Größe an der Ecke änderbar.
 - **Tab:** blendet die ganze Oberfläche aus.
 - **Zentimeter-Raster:** Browser kennen die echte Bildschirmgröße nicht genau, daher Kalibrierung mit einer Bankkarte (Settings → Calibrate grid).

@@ -6,12 +6,13 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 
 ## Funktionen
 
-- 8 Pinsel mit Strich-Vorschau, bis zu 12 Ebenen mit Miniatur, Deckkraft, Alpha-Lock und den Mischmodi Normal / Add / Multiply
+- 8 Pinsel mit Strich-Vorschau, bis zu 12 Ebenen mit Miniatur, Deckkraft, Alpha-Lock, **Ebenenmaske** und den Mischmodi Normal / Add / Multiply
+- Ebenen duplizieren und löschen mit Sicherheitsabfrage
 - **Transformieren:** Ebeneninhalt verschieben, skalieren, drehen
 - Farbrad mit HSB-, RGB- oder Hex-Eingabe; zuletzt benutzte Farben; Farbe aufnehmen per Alt+Klick oder Farbfläche
 - **Studio-Leiste** (nur Ansicht, verändert nie das Bild): Werte-Check, Spiegeln, Kompositions-Raster (dreh-, skalier- und verschiebbar), Unschärfe-Check, Viewer-LUT (Exposure, Gamma, Saturation wie in Nuke), Navigator- und Referenzfenster
 - Referenzfenster: Bilder laden, einfügen oder hineinziehen, spiegeln, Schwarz/Weiß, Farbe aufnehmen
-- PNG-Export so, wie die Ansicht gespiegelt ist; helles/dunkles Design; Linkshänder-Layout; kalibrierbares Zentimeter-Raster
+- PNG-Export so, wie die Ansicht gespiegelt ist, **immer signiert** (Signatur unten rechts); helles/dunkles Design; Linkshänder-Layout; kalibrierbares Zentimeter-Raster
 
 ## Starten
 
@@ -29,6 +30,8 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 | R halten + Ziehen | Ansicht drehen |
 | Mausrad / Alt+Mausrad | Zoomen / Drehen |
 | [ und ] | Pinselgröße |
+| Shift + Ziehen hoch/runter | Pinselgröße |
+| Strg/Cmd + Ziehen hoch/runter | Deckkraft |
 | 0 | Ansicht einpassen |
 | G | Werte-Check (antippen = an/aus, halten = kurz ansehen) |
 | M oder Strg/Cmd+F | Ansicht spiegeln |
