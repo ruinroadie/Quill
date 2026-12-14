@@ -1,0 +1,95 @@
+# Atelier Paint – Vision & Bauplan
+
+> **In einem Satz:** Eine Mal-App für Digital Painting, Zeichnen, Skizzieren und Illustration, die die
+> Kontroll-Werkzeuge eines Maler-Ateliers (Werte-Check, Spiegeln, Kompositions-Raster, beleuchtbare
+> 3D-Referenz) direkt eingebaut hat, statt sie in Workarounds und Zusatz-Apps zu verstecken.
+
+## 1. Warum es diese App braucht (Marktlücke)
+
+Was etablierte Programme heute bieten und wo sie hakeln:
+
+| Funktion | Wie es andere lösen | Problem |
+|---|---|---|
+| **Schwarz/Weiß-Werte-Check** | Krita & Photoshop: Soft-Proofing auf Graustufen-Profil einstellen, dann Strg+Y. Clip Studio: selbst gebaute Auto-Action. Procreate: kein eingebauter Schalter. | Muss erst eingerichtet werden, für Einsteiger unauffindbar. |
+| **Kompositions-Raster** (Drittel, Goldener Schnitt, Spirale) | Krita: nur über importierte SVG-Vorlagen. Photoshop: nur im Freistellwerkzeug. Externe Web-Tools exportieren Overlays als PNG. | Kein Malprogramm bietet sie als einfachen, nicht malenden Ansichts-Layer. |
+| **3D-Referenz mit Licht** | Procreate: „Reference Companion“ + „Lighting Studio“ (Lichter, Farbe, Intensität, 11 Umgebungen). Clip Studio: 3D-Ebenen mit Lichtball, aber im Bild selbst statt im Referenzfenster. | Procreate nur auf dem iPad; Clip Studio vermischt Referenz und Bild. |
+| **2D-Referenzen** | PureRef (eigene App): Graustufen pro Bild, Spiegeln, Raster, Notizen. | Zweites Programm neben der Mal-App nötig. |
+
+**Unser Platz:** Diese vier Dinge in einer App, sofort sichtbar, ohne Einrichtung, im Browser und später auf jedem Gerät.
+
+## 2. Leitprinzipien (gelten für jede Entscheidung)
+
+1. **Leinwand zuerst.** Die Oberfläche tritt zurück. Ein Tastendruck (Tab) blendet alles außer der Leinwand aus.
+2. **Einfach an der Oberfläche, tief auf Abruf.** Jede Funktion hat *einen* sichtbaren Schalter mit Standardwerten, die sofort funktionieren. Feineinstellungen liegen eine Ebene tiefer (lange drücken / Rechtsklick / kleiner Pfeil). So überfordert nichts den Einsteiger, und Profis finden trotzdem alles.
+3. **Alles Prüfende ist nur Ansicht.** Werte-Check, Spiegeln, Raster und Unschärfe-Check verändern nie das Bild und werden nie exportiert.
+4. **Neutrale, ruhige Gestaltung.** Graue, farbneutrale Oberfläche (beeinflusst sonst das Farbempfinden beim Malen), eine einzige Akzentfarbe, klare Typografie, keine Deko.
+5. **Jeder Schalter hat ein Kürzel und einen Tooltip,** der in einem Satz erklärt, *wofür* man ihn als Maler braucht.
+
+## 3. Aufbau der Oberfläche
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ Werkzeuge (schmal, links)  │       LEINWAND       │ Farbe     │
+│                            │                      │ Ebenen    │
+│                            │  ┌── Referenz ──┐    │ (rechts,  │
+│                            │  │ schwebend,   │    │ einklapp- │
+│                            │  │ andockbar    │    │ bar)      │
+│                            │  └──────────────┘    │           │
+├──────────────────────────────────────────────────────────────┤
+│ STUDIO-LEISTE:  ◐ Werte  ⇋ Spiegeln  ▦ Raster ▾  ◌ Unschärfe  ⧉ Referenz │
+└──────────────────────────────────────────────────────────────┘
+```
+
+Die **Studio-Leiste** ist das Erkennungsmerkmal der App: die Maler-Kontrollen liegen prominent unten,
+getrennt von den Malwerkzeugen, und zeigen deutlich, ob sie an sind.
+
+## 4. Funktionen nach Ausbaustufen
+
+### Stufe 1 – Studio-Leiste (schnell machbar, größter Mehrwert)
+| Schalter | Kürzel | Verhalten |
+|---|---|---|
+| **Werte (S/W)** | `G` | Zeigt Leinwand in Graustufen (wahrgenommene Helligkeit). Gedrückt halten = kurz prüfen, antippen = umschalten. Einstellung: **Werte-Stufen** (3 / 5 Töne, „Notan“) für Kompositionsprüfung. |
+| **Spiegeln** | `H` (vorhanden: Strg+F) | Horizontal; vertikal in der Einstellung. |
+| **Raster** | `R` | Drittel, Goldener Schnitt, Goldene Spirale (drehbar in 4 Richtungen), Diagonalen, Mitte. Deckkraft und Farbe einstellbar. Nur Ansicht. |
+| **Unschärfe-Check** | `Q` | Leinwand kurz weichzeichnen („Augen zukneifen“): zeigt, ob die großen Formen funktionieren. |
+| **Navigator** | – | Kleines Vorschaubild der ganzen Leinwand (zeigt Gesamtwirkung beim Detailmalen). |
+
+### Stufe 2 – Referenzfenster 2D
+- Bilder per Ziehen, Einfügen (Strg+V) oder Datei laden; mehrere Bilder als Reiter.
+- Schwebend oder seitlich angedockt, Größe frei, Zoomen/Verschieben im Fenster.
+- Pro Referenz: Graustufen, Spiegeln, gleiches Raster wie die Leinwand.
+- Pipette greift auch auf die Referenz zu.
+- Referenzen werden mit dem Dokument gespeichert.
+
+### Stufe 3 – Referenzfenster 3D
+- Laden von **GLB/glTF** (Standardformat, auch aus Blender) und **OBJ**.
+- Eingebaute Grundformen ohne Download: Kugel, Würfel, Zylinder, Kopf-Grundform, Gliederpuppe → sofort nutzbar für Einsteiger zum Licht-Lernen.
+- Drehen/Zoomen per Finger, Stift oder Maus.
+- **Licht:** Hauptlicht per Lichtball setzen (Richtung), Intensität, Farbe; optional Gegenlicht. Voreinstellungen: Rembrandt, Seitenlicht, Gegenlicht, Von oben, Bewölkt.
+- **„Ton“-Material** (mattgrau) per Schalter: zeigt nur Licht und Form, ohne Texturen – ideal zum Werte-Studium.
+- Ansicht einfrieren → wird zu einer 2D-Referenz (Schnappschuss).
+
+### Stufe 4 – später
+- Perspektiv-Hilfen (1-/2-/3-Punkt) mit Einrasten, Symmetrie-Malen.
+- Erweiterte Pinsel, Druck-/Neigungskurven pro Stift.
+- Verbindung zum **Social Hub** (Ideen: Referenzen/Paletten teilen, Challenges, Feedback-Overlays). Schnittstelle zuerst definieren, dann bauen.
+
+## 5. Technische Weichen
+
+- **3D braucht eine Bibliothek** (Empfehlung: three.js – Standard im Web, liest GLB/OBJ, hat Lichter). Damit endet „eine HTML-Datei ohne Abhängigkeiten“. Sinnvoller Zeitpunkt für die Umstellung auf mehrere Dateien + Build-Tool (Vite): **vor Stufe 3**.
+- Werte-Check, Raster, Unschärfe sind reine Darstellungs-Effekte auf der Ansicht (kein Eingriff in Ebenen).
+- Stifteingabe über Pointer Events (Druck, Neigung) – funktioniert auf Tablet, Wacom, Touch und Maus.
+- Ziel Mehrplattform: zuerst **PWA** (installierbar, offline), später Capacitor (iOS/Android) bzw. Tauri (Desktop).
+
+## 6. Offene Entscheidungen
+- Soll die App zuerst für **Tablet** (Finger + Stift, große Bedienelemente) oder **Desktop** (Maus + Grafiktablett, Tastenkürzel) optimiert werden?
+- Oberflächen-Sprache: Deutsch, Englisch oder beides?
+- Dateiformat zum Speichern mit Ebenen + Referenzen (eigenes Format; Export PSD später?).
+
+## Quellen der Recherche (Dez. 2026)
+- Procreate Lighting Studio / Reference Companion: help.procreate.com/procreate/handbook/3d-painting/lighting-studio, help.procreate.com/articles/Z0mATv-3d-painting
+- Clip Studio Paint Lichtquelle 3D: help.clip-studio.com/en-us/manual_en/660_3d/Setting_light_source_and_shadows.htm
+- Werte-Check in Krita: davidrevoy.com/article817/check-your-painting-values-with-one-krita-shortcut
+- Werte-Check in Photoshop: community.adobe.com (Proof Setup → Graustufen, Strg+Y)
+- Kompositions-Raster in Krita: krita-artists.org/t/overlay-golden-ratio-rule-of-thids/13332
+- PureRef Funktionen: pureref.com/handbook/features/, cgchannel.com/2026/02/pureref-2-1-is-out/
