@@ -30,6 +30,7 @@ Was etablierte Programme heute bieten und wo sie hakeln:
 - ✅ **Ebenenmasken, signierter Export, Studio-Leiste oben** (Dez. 2026).
 - ✅ **Umgebungslicht** (Dez. 2026): weiches, langsam waberndes Leuchten hinter der Leinwand in der Komplementärfarbe des Bild-Durchschnitts; bei Schwarz/Weiß wechselt es zwischen Mintgrün und Orange. Abschaltbar im Zahnrad-Menü, ruht bei „Bewegung reduzieren“.
 - ✅ **Radierer, Lasso, schimmernde Regler** (Dez. 2026): Werkzeuggruppe oben (Pinsel B, Radierer E, Lasso L, Transform T). Der Radierer hat eigene Spitze, Größe und Deckkraft. Die Auswahl begrenzt Malen, Radieren, Löschen und Transformieren. Die Regler schimmern in der Komplementärfarbe des Bildes, im hellen Design dunkler für Lesbarkeit. Viewer-LUT liegt jetzt auf V (E = Radierer wie in Photoshop).
+- ✅ **Invertieren, Masken-Werkzeuge, Handy-Layout** (Dez. 2026): Invertieren-Knopf (Strg/Cmd+I) für Ebene oder Maske. Masken: Show all / Hide all / Invert / Transform, Verknüpfung (Kette) mit der Ebene beim Transformieren. Navigator-Schalter gegen horizontales Spiegeln. Standard-Pinsel Charcoal. Auf Handys (z. B. iPhone 14 Pro, Safari) zweizeilige bzw. scrollbare Leiste, Panel als Schublade über der Leinwand, Menüs in voller Breite.
 - ✅ **Oberfläche im Nuke-Stil** (Dez. 2026): Regler-Leiste, einklappbares Panel mit Farbrad, Linkshänder-Layout, Zentimeter-Raster.
 
 ## 2. Leitprinzipien (gelten für jede Entscheidung)

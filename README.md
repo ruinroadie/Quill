@@ -26,6 +26,7 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 | L | Lasso-Auswahl (Shift + Ziehen fügt hinzu) |
 | Strg/Cmd+D, Strg/Cmd+A, Esc | Auswahl aufheben / alles auswählen / aufheben |
 | Entf | Inhalt der Auswahl löschen |
+| Strg/Cmd+I | Invertieren (Ebene oder Maske, ggf. nur in der Auswahl) |
 | Alt + Klick | Farbe aufnehmen (Leinwand oder Referenz) |
 | T, Enter, Esc | Transformieren, übernehmen, abbrechen |
 | Strg/Cmd+Z, Strg/Cmd+Shift+Z, Strg+Y | Rückgängig / Wiederholen |

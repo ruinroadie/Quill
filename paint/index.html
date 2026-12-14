@@ -92,7 +92,7 @@ h4{margin:2px 0 0;font-size:10px;text-transform:uppercase;letter-spacing:.08em;c
 .pop{position:absolute;top:calc(100% + 8px);left:0;background:var(--pn);border:1px solid var(--bd);border-radius:4px;padding:12px;box-shadow:0 10px 30px #0007;display:flex;flex-direction:column;gap:9px;min-width:240px;z-index:20}.pop.down{bottom:auto;top:calc(100% + 6px)}.pop[hidden]{display:none}.pop h4{margin:0}
 .win{position:fixed;z-index:15;display:flex;flex-direction:column;background:var(--pn);border:1px solid var(--bd);border-radius:4px;box-shadow:0 12px 36px #0008;min-width:170px;min-height:140px}.win[hidden]{display:none}
 .wt{display:flex;align-items:center;gap:8px;padding:0 4px 0 10px;min-height:30px;background:linear-gradient(var(--hd1),var(--hd2));border-bottom:1px solid var(--bd);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;cursor:move;touch-action:none;border-radius:4px 4px 0 0}
-.wt button{margin-left:auto;min-height:24px;width:26px;padding:0}.wb{flex:1;display:grid;place-items:center;padding:6px;min-height:0;overflow:hidden;cursor:pointer;touch-action:none}
+.wt button{margin-left:auto;min-height:24px;width:26px;padding:0;display:grid;place-items:center}.wt .nfl+button{margin-left:2px}.wt .nfl svg{width:14px;height:14px}.wb{flex:1;display:grid;place-items:center;padding:6px;min-height:0;overflow:hidden;cursor:pointer;touch-action:none}
 .wr{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,var(--mu) 55%,var(--mu) 62%,transparent 62%,transparent 72%,var(--mu) 72%,var(--mu) 79%,transparent 79%)}
 dialog{background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:4px;padding:18px;max-width:380px;box-shadow:0 16px 48px #000a}dialog::backdrop{background:#0009}dialog h3{margin:0 0 8px}
 #refw .wb{position:relative;display:block;padding:0;cursor:grab;background:var(--vw)}#refw .wb canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -118,21 +118,36 @@ body.focus #bar,body.focus #rail,body.focus #panel,body.focus #studio{display:no
 #dyn{position:absolute;pointer-events:none;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #000a,inset 0 0 0 1px #000a;transform:translate(-50%,-50%);z-index:4}#dyn[hidden]{display:none}
 #dyn b{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#000c;color:#fff;padding:3px 8px;border-radius:3px;font:600 11px ui-monospace,Menlo,monospace}
 .ly canvas.mk{background:#000}.ly canvas.sel{outline:2px solid var(--ac);outline-offset:1px}.ly canvas.off{opacity:.3}
-#mrow{display:flex;gap:4px;flex-wrap:wrap}#mrow button{flex:1}
-@media(max-width:820px){#panel{width:220px}.bd{width:220px}.sb span{display:none}}
+#mrow{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#mrow button{padding:0 4px}#mrow button:only-child{grid-column:1/-1}
+.ly .lk{width:22px;min-height:22px;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;color:var(--mu);flex:none;margin:0 -3px}.ly .lk.on{color:var(--ac);background:none}.ly .lk svg{width:14px;height:14px}
+#bx{display:contents}
+/* ---------- phones & small tablets (e.g. iPhone 14 Pro in Safari) ---------- */
+html,body{height:100dvh}body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+@media(pointer:coarse){.sb kbd{display:none}.sb .more{min-width:26px}}
+@media(max-width:900px),(max-height:520px){
+#bar{gap:4px;padding:4px 6px;min-height:46px}.logo{display:none}.ic{width:36px}#bar button{min-height:36px}
+#bx{display:flex;gap:4px;align-items:center;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#bx::-webkit-scrollbar{display:none}#bx>*{flex:none}
+#studio{flex:none;justify-content:flex-start}#rv,#cl,#sv{padding:0 8px;white-space:nowrap}
+.pop,#gpop{position:fixed;top:calc(var(--barh,56px) + 6px);left:8px;right:8px;min-width:0;max-height:calc(100dvh - var(--barh,56px) - 16px);overflow:auto;z-index:30}
+#main{position:relative}#panel{position:absolute;top:0;bottom:0;right:0;width:min(300px,86vw);z-index:12;box-shadow:-10px 0 30px #0008}#main.lefty #panel{right:auto;left:0;box-shadow:10px 0 30px #0008}#panel.closed{display:none}.bd{width:100%}
+#rail{width:54px;gap:8px;padding:8px 0}#sw{width:38px;height:38px}.vs .tr{width:30px}
+#tfbar small,#selbar small{display:none}#tfbar,#selbar{gap:6px;padding:4px 4px 4px 10px}
+input[type=text],select{font-size:16px}dialog{max-width:calc(100vw - 20px)}}
+@media(max-width:600px){#bar{flex-wrap:wrap;row-gap:5px}#bx{order:10;flex-basis:100%}#tgl{margin-left:auto}}
+@media(max-height:520px){.vs h4{display:none}#rail{gap:6px;padding:6px 0}.vs output{padding:3px 4px;min-width:40px}}
 </style></head><body>
 <div id="bar">
 <div class="logo">Quill</div>
 <div class="grp"><button id="un" class="ic" title="Undo (Ctrl/Cmd+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="re" class="ic" title="Redo (Ctrl/Cmd+Shift+Z or Ctrl+Y)"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
 <div class="grp" id="tools"><button id="tbr" class="ic" title="Brush (B)"><svg class="i" viewBox="0 0 24 24"><path d="M19.5 3.5a1.8 1.8 0 0 1 2.5 2.5l-9 9.5-3-3z"/><path d="M9.5 13.5c-2.6-.6-4.8 1-5 3.6-.1 1.6-.8 2.6-2 3.2 4 .8 7.6-.4 8.3-3.6"/></svg></button><button id="ter" class="ic" title="Eraser (E) – erases with its own brush tip, size and opacity"><svg class="i" viewBox="0 0 24 24"><path d="M8 20.5 3.2 15.7a1.5 1.5 0 0 1 0-2.1L13.4 3.4a1.5 1.5 0 0 1 2.1 0l5.1 5.1a1.5 1.5 0 0 1 0 2.1L10.7 20.5z"/><path d="M21 20.5H8M8.3 8.5l7.2 7.2"/></svg></button><button id="tls" class="ic" title="Lasso (L) – draw around an area to select it. Painting, erasing, Delete and Transform then only affect the selection. Shift + drag adds · Ctrl/Cmd+D deselects · Ctrl/Cmd+A selects all"><svg class="i" viewBox="0 0 24 24"><path d="M8 16.2C5 15.3 3 13.3 3 11c0-3.3 4-6 9-6s9 2.7 9 6-4 6-9 6c-.9 0-1.8-.1-2.6-.2" stroke-dasharray="2.6 2.2"/><circle cx="7.5" cy="17.3" r="1.7"/><path d="M7.2 19c-.1 1.4-.9 2.3-2.2 2.8"/></svg></button><button id="ttf" class="ic" title="Transform (T) – move, scale and rotate the active layer, or only the selection"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" stroke-dasharray="3 2"/><rect x="3.5" y="3.5" width="4" height="4"/><rect x="16.5" y="3.5" width="4" height="4"/><rect x="3.5" y="16.5" width="4" height="4"/><rect x="16.5" y="16.5" width="4" height="4"/></svg></button>
-</div><div id="studio"></div>
+</div><button id="tiv" class="ic" title="Invert (Ctrl/Cmd+I) – flips the colors of the active layer. On a mask it swaps hidden and visible. With a selection only inside it."><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M20 4 4 20h14.5a1.5 1.5 0 0 0 1.5-1.5z" fill="currentColor"/></svg></button><div id="bx"><div id="studio"></div>
 <button id="rv" title="Fit canvas to view (0)"><span id="zl"></span></button>
 <button id="cl" title="Clear the canvas or start a new one">New / Clear</button>
 <button id="sv" title="Save flattened PNG">Save PNG</button>
 <div class="grp"><button id="tth" class="ic" title="Switch between dark and light theme"></button><button id="tlh" class="ic" title="Left-handed layout – swap the slider rail and the panel"><svg class="i" viewBox="0 0 24 24"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg></button><button id="tgs" class="ic" title="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
 <div class="pop" id="gpop" hidden><h4>Screen grid</h4><label class="row"><input type="checkbox" id="sgr"> Centimeter grid behind the canvas</label><h4>Ambient light</h4><label class="row"><input type="checkbox" id="samb"> Soft glow behind the canvas</label>
 <button id="scal" title="Match the grid to real centimeters on this screen">Calibrate grid…</button><small>Tab hides the whole interface for a clean canvas.</small></div></div>
-<div class="grp"><button id="tr" class="ic" title="Show or hide the size & opacity sliders"><svg class="i" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/><rect x="5" y="7" width="6" height="3" rx="1"/><rect x="13" y="13" width="6" height="3" rx="1"/></svg></button><button id="tb" class="ic" title="Show or hide both side bars at once"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M8 4v16M16 4v16"/></svg></button><button id="tp" class="ic" title="Show or hide the panel – color, layers, settings"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M14 4v16"/></svg></button></div>
+</div><div class="grp" id="tgl"><button id="tr" class="ic" title="Show or hide the size & opacity sliders"><svg class="i" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/><rect x="5" y="7" width="6" height="3" rx="1"/><rect x="13" y="13" width="6" height="3" rx="1"/></svg></button><button id="tb" class="ic" title="Show or hide both side bars at once"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M8 4v16M16 4v16"/></svg></button><button id="tp" class="ic" title="Show or hide the panel – color, layers, settings"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M14 4v16"/></svg></button></div>
 </div>
 <div id="main">
 <div id="rail">
@@ -156,7 +171,7 @@ body.focus #bar,body.focus #rail,body.focus #panel,body.focus #studio{display:no
 <div id="mrow"></div><div class="lyb"><button id="ad" title="Add a new empty layer">Add</button><button id="du" title="Duplicate the active layer">Duplicate</button><button id="dl" title="Delete the active layer">Delete</button></div></div></section>
 </aside>
 </div>
-<div id="navw" class="win" hidden><div class="wt">Navigator<button class="x" title="Close (N)">×</button></div><div class="wb"><canvas></canvas></div><div class="wr" title="Drag to resize"></div></div>
+<div id="navw" class="win" hidden><div class="wt">Navigator<button class="nfl" id="nfl" title="Mirror the navigator horizontally together with the view – switch off to always see the picture the right way round"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M9 7 4 17h5zM15 7l5 10h-5z"/></svg></button><button class="x" title="Close (N)">×</button></div><div class="wb"><canvas></canvas></div><div class="wr" title="Drag to resize"></div></div>
 <div id="refw" class="win" hidden><div class="wt">Reference<span id="rcount"></span><button class="x" title="Close (P)">×</button></div><div class="wb"><canvas></canvas>
 <div class="empty" id="rempty"><span>Drop, paste or load a picture</span><small>Press + · drag a file here · Ctrl/Cmd+V</small></div>
 <div class="knobs"><button class="knob" data-k="prev" title="Previous picture">‹</button><button class="knob" data-k="next" title="Next picture">›</button><button class="knob" data-k="flip" title="Mirror this picture"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M9 7 4 17h5zM15 7l5 10h-5z"/></svg></button><button class="knob" data-k="val" title="Show values (black &amp; white)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button><button class="knob" data-k="add" title="Load pictures">+</button><button class="knob" data-k="del" title="Remove this picture">×</button></div></div><div class="wr" title="Drag to resize"></div><input type="file" id="rfile" accept="image/*" multiple hidden></div>
@@ -189,13 +204,13 @@ const BR=[{n:'Hard Round',h:1,sp:.1,ps:.6,po:0,sz:24},{n:'Soft Airbrush',h:0,sp:
 {n:'Smudge / Blend',smudge:1,sp:.08,ps:.3,po:.5,sz:40,fl:.6}];
 const D={w:2048,h:2048,layers:[],act:null,n:1},cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const buf=cv(1,1),scr=cv(1,1),mb=cv(1,1),mcv=cv(1,1);let bx,sx,mbx,mcx,H=[],hi=0,S=null,onCommit=()=>{};
-const mk=(name,fill)=>{const c=cv(D.w,D.h),x=c.getContext('2d');if(fill){x.fillStyle=fill;x.fillRect(0,0,D.w,D.h)}return{c,x,name,vis:true,op:1,bl:'Normal',lock:false,mask:null,mon:true}};
+const mk=(name,fill)=>{const c=cv(D.w,D.h),x=c.getContext('2d');if(fill){x.fillStyle=fill;x.fillRect(0,0,D.w,D.h)}return{c,x,name,vis:true,op:1,bl:'Normal',lock:false,mask:null,mon:true,mlink:true}};
 const mkMask=()=>{const c=cv(D.w,D.h),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,D.w,D.h);return{c,x,lock:false,isMask:true}};
 function reset(w,h){D.w=w;D.h=h;buf.width=scr.width=mb.width=mcv.width=w;buf.height=scr.height=mb.height=mcv.height=h;bx=buf.getContext('2d');sx=scr.getContext('2d');mbx=mb.getContext('2d');mcx=mcv.getContext('2d');D.em=false;D.sel=null;const a=mk('Background','#fff'),b=mk('Layer 1');D.layers=[a,b];D.act=b;D.n=1;H=[];hi=0}
 const crop=(c,x,y,w,h)=>{const o=cv(w,h);o.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return o};
 const push=o=>{H.length=hi;H.push(o);if(H.length>LIM)H.shift();hi=H.length};
-const snap=()=>({a:D.act,l:D.layers.map(l=>({l,v:l.vis,o:l.op,b:l.bl,k:l.lock,n:l.name,m:l.mask,mo:l.mon}))});
-const restore=s=>{D.layers=s.l.map(e=>(Object.assign(e.l,{vis:e.v,op:e.o,bl:e.b,lock:e.k,name:e.n,mask:e.m,mon:e.mo}),e.l));D.act=s.a};
+const snap=()=>({a:D.act,l:D.layers.map(l=>({l,v:l.vis,o:l.op,b:l.bl,k:l.lock,n:l.name,m:l.mask,mo:l.mon,ml:l.mlink}))});
+const restore=s=>{D.layers=s.l.map(e=>(Object.assign(e.l,{vis:e.v,op:e.o,bl:e.b,lock:e.k,name:e.n,mask:e.m,mon:e.mo,mlink:e.ml}),e.l));D.act=s.a};
 const run=(o,f)=>{const s=f?o.a:o.b;if(o.k==='s')return restore(s);o.l.x.clearRect(o.x,o.y,o.w,o.h);if(s)o.l.x.drawImage(s,o.x,o.y)};
 const commit=b=>push([{k:'s',b,a:snap()}]),struct=fn=>{const b=snap();fn();commit(b)};
 function dab(x,y,p,ang){const b=S.b,r=Math.max(.6,S.sz*(1-b.ps+b.ps*p)/2),a=cl(S.fl*(1-b.po+b.po*p),.02,1),q=S.bb;
@@ -238,8 +253,16 @@ setSel(polys){if(!polys||!polys.length){D.sel=null;return}polys=polys.map(q=>{le
 const p=new Path2D();for(const q of polys){p.moveTo(...q[0]);for(let i=1;i<q.length;i++)p.lineTo(...q[i]);p.closePath()}D.sel={polys,p}},
 selMask(){const c=cv(D.w,D.h),x=c.getContext('2d');x.fillStyle='#fff';x.fill(D.sel.p);return c},
 target(){const a=D.act;return D.em&&a.mask?a.mask:a},
+/* invert: a layer flips its colors (alpha kept), a mask flips hidden and visible; inside the selection only, if there is one */
+invert(){const l=this.target(),b=crop(l.c,0,0,D.w,D.h),im=l.x.getImageData(0,0,D.w,D.h),d=im.data,sm=D.sel?this.selMask().getContext('2d').getImageData(0,0,D.w,D.h).data:null,mk=!!l.isMask;
+for(let i=0;i<d.length;i+=4){const k=sm?sm[i+3]/255:1;if(!k)continue;if(mk){d[i]=d[i+1]=d[i+2]=255;d[i+3]+=(255-2*d[i+3])*k}else if(d[i+3]){d[i]+=(255-2*d[i])*k;d[i+1]+=(255-2*d[i+1])*k;d[i+2]+=(255-2*d[i+2])*k}}
+l.x.putImageData(im,0,0);push([{k:'p',l,x:0,y:0,w:D.w,h:D.h,b,a:crop(l.c,0,0,D.w,D.h)}]);onCommit()},
+/* fill the mask: white = show everything, black = hide everything (inside the selection only, if there is one) */
+fillMask(show){const l=D.act.mask;if(!l)return;const b=crop(l.c,0,0,D.w,D.h);l.x.save();if(D.sel)l.x.clip(D.sel.p);if(show){l.x.fillStyle='#fff';l.x.fillRect(0,0,D.w,D.h)}else l.x.clearRect(0,0,D.w,D.h);l.x.restore();push([{k:'p',l,x:0,y:0,w:D.w,h:D.h,b,a:crop(l.c,0,0,D.w,D.h)}]);onCommit()},
+linkMask(){const l=D.act;if(l.mask)struct(()=>l.mlink=!l.mlink)},
+fullMany(list){push(list.map(([l,b])=>({k:'p',l,x:0,y:0,w:D.w,h:D.h,b,a:crop(l.c,0,0,D.w,D.h)})))},
 delSel(){if(!D.sel)return false;const l=this.target(),b=crop(l.c,0,0,D.w,D.h);l.x.save();l.x.clip(D.sel.p);l.x.clearRect(0,0,D.w,D.h);l.x.restore();push([{k:'p',l,x:0,y:0,w:D.w,h:D.h,b,a:crop(l.c,0,0,D.w,D.h)}]);onCommit();return true},
-dup(){if(D.layers.length<MAXL)struct(()=>{const l=D.act,n=mk(l.name+' copy');n.x.drawImage(l.c,0,0);Object.assign(n,{op:l.op,bl:l.bl,lock:l.lock,vis:l.vis,mon:l.mon});
+dup(){if(D.layers.length<MAXL)struct(()=>{const l=D.act,n=mk(l.name+' copy');n.x.drawImage(l.c,0,0);Object.assign(n,{op:l.op,bl:l.bl,lock:l.lock,vis:l.vis,mon:l.mon,mlink:l.mlink});
 if(l.mask){const m=mkMask();m.x.clearRect(0,0,D.w,D.h);m.x.drawImage(l.mask.c,0,0);n.mask=m}D.layers.splice(D.layers.indexOf(l)+1,0,n);D.act=n});D.em=false},
 add(){if(D.layers.length<MAXL)struct(()=>{const l=mk('Layer '+(++D.n));D.layers.splice(D.layers.indexOf(D.act)+1,0,l);D.act=l})},
 del(){if(D.layers.length>1)struct(()=>{const i=D.layers.indexOf(D.act);D.layers.splice(i,1);D.act=D.layers[Math.min(i,D.layers.length-1)]})},
@@ -281,7 +304,7 @@ vw.addEventListener('wheel',e=>{e.preventDefault();if(e.altKey)View.set({r:View.
 const typing=e=>/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='range'&&e.target.type!=='checkbox'||e.target.isContentEditable;
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
 if(mod&&k==='f'){e.preventDefault();flip();return}if(typing(e))return;if(k==='tab'){e.preventDefault();UI.focus();return}if(UI.tool==='tf'&&(k==='enter'||k==='escape')){e.preventDefault();if(k==='escape')Xform.cancel();UI.setTool(UI.pt);return}if(k==='escape'&&Engine.D.sel){Sel.clear();return}if((k==='delete'||k==='backspace')&&Sel.del()){e.preventDefault();return}if(e.key==='Alt'){e.preventDefault();vw.classList.add('pick');return}
-if(mod&&k==='z'){e.preventDefault();e.shiftKey?UI.redo():UI.undo();return}if(mod&&k==='y'){e.preventDefault();UI.redo();return}if(mod&&k==='d'){e.preventDefault();Sel.clear();return}if(mod&&k==='a'){e.preventDefault();Sel.all();return}
+if(mod&&k==='z'){e.preventDefault();e.shiftKey?UI.redo():UI.undo();return}if(mod&&k==='y'){e.preventDefault();UI.redo();return}if(mod&&k==='d'){e.preventDefault();Sel.clear();return}if(mod&&k==='i'){e.preventDefault();$('#tiv').click();return}if(mod&&k==='a'){e.preventDefault();Sel.all();return}
 if(e.code==='Space'){e.preventDefault();space=true;vw.classList.add('pan');return}if(mod)return;
 if(k==='r'){if(!e.repeat){rot=true;vw.classList.add('rot')}return}if(k==='t'){UI.setTool(UI.tool==='tf'?UI.pt:'tf');return}if(k==='e'){UI.setTool('erase');return}if(k==='l'){UI.setTool('lasso');return}if(Studio.key(k,true,e))return;if(k==='b')UI.setTool('brush');else if(k==='i')UI.setTool('eye');else if(k==='0')View.fit();else if(k==='['||k===']')UI.size(k==='['?.85:1.18)});
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='r'){rot=false;vw.classList.remove('rot')}if(e.key==='Alt')vw.classList.toggle('pick',UI.tool==='eye');if(e.code==='Space'){e.preventDefault();space=false;vw.classList.remove('pan')}Studio.key(e.key.toLowerCase(),false,e)});
@@ -289,7 +312,7 @@ addEventListener('blur',()=>{space=false;rot=false;vw.classList.remove('rot');vw
 
 /* ================= studio/ : view-only painter checks – values, flip, guides, blur, navigator (never change the artwork) ================= */
 const Studio=(()=>{const E=Engine,ov=$('#ov'),nav=$('#navw'),nc=nav.querySelector('canvas'),nx=nc.getContext('2d'),KEY='quill.studio';
-const T={val:false,blur:false};let P={valMode:'gray',guides:false,set:{thirds:true},gridOp:70,gridCol:'auto',spiral:0,blurAmt:6,nav:false,nw:null,ref:false,rw:null,adj:{ev:0,gamma:1,sat:1},adjOn:true,gx:{r:0,s:100,x:0,y:0}};
+const T={val:false,blur:false};let P={valMode:'gray',guides:false,set:{thirds:true},gridOp:70,gridCol:'auto',spiral:0,blurAmt:6,nav:false,nw:null,ref:false,rw:null,adj:{ev:0,gamma:1,sat:1},adjOn:true,gx:{r:0,s:100,x:0,y:0},navFlip:true};
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const IC={val:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',flip:'<path d="M12 3v18M9 7 4 17h5zM15 7l5 10h-5z"/>',
@@ -361,9 +384,10 @@ if(nc.width!==Math.round(W*r)||nc.height!==Math.round(Hh*r)){nc.width=Math.round
 const k=nc.width/w;nx.fillStyle='#fff';nx.fillRect(0,0,nc.width,nc.height);nx.drawImage(cvEl,0,0,nc.width,nc.height);
 const b=vw.getBoundingClientRect(),q=[[0,0],[b.width,0],[b.width,b.height],[0,b.height]].map(([x,y])=>View.toDoc(b.left+x,b.top+y));
 nx.beginPath();q.forEach(([x,y],i)=>nx[i?'lineTo':'moveTo'](x*k,y*k));nx.closePath();nx.lineWidth=3*r;nx.strokeStyle='#0009';nx.stroke();nx.lineWidth=1.5*r;nx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ac');nx.stroke();
-nc.style.transform=`scale(${View.f},${View.fy})`},40)}
-const goNav=e=>{const r=nc.getBoundingClientRect(),{w,h}=E.D;let u=(e.clientX-r.left)/r.width*w,v=(e.clientY-r.top)/r.height*h;if(View.f<0)u=w-u;if(View.fy<0)v=h-v;
+nc.style.transform=`scale(${P.navFlip?View.f:1},${View.fy})`},40)}
+const goNav=e=>{const r=nc.getBoundingClientRect(),{w,h}=E.D;let u=(e.clientX-r.left)/r.width*w,v=(e.clientY-r.top)/r.height*h;if(P.navFlip&&View.f<0)u=w-u;if(View.fy<0)v=h-v;
 const b=vw.getBoundingClientRect(),p=View.m().transformPoint({x:u,y:v});View.x+=b.width/2-p.x;View.y+=b.height/2-p.y;View.apply()};
+$('#nfl').onclick=()=>{P.navFlip=!P.navFlip;save();sync()};
 let nd=false;wb.onpointerdown=e=>{nd=true;wb.setPointerCapture(e.pointerId);goNav(e)};wb.onpointermove=e=>{if(nd)goNav(e)};wb.onpointerup=wb.onpointercancel=()=>nd=false;
 let zTop=15;
 function win(el,key,def,onMove){const G=()=>P[key]||(P[key]=def());
@@ -403,7 +427,7 @@ addEventListener('dragover',e=>{e.preventDefault();rw.classList.add('drop')});ad
 addEventListener('drop',e=>{e.preventDefault();rw.classList.remove('drop');[...(e.dataTransfer?.files||[])].forEach(addImg)});
 addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));if(it.length){e.preventDefault();it.forEach(i=>addImg(i.getAsFile()))}});
 function sync(){B.val.classList.toggle('on',T.val);B.blur.classList.toggle('on',T.blur);B.flip.classList.toggle('on',View.f<0||View.fy<0);B.guides.classList.toggle('on',P.guides);B.nav.classList.toggle('on',P.nav);B.ref.classList.toggle('on',P.ref);B.adj.classList.toggle('on',adjOn());gxRows.forEach(r=>r.up());adjRows.forEach(r=>r.up());
-flipSeg?.up();gSeg?.up();colSeg?.up();nav.hidden=!P.nav;if(P.nav)placeNav();rw.hidden=!P.ref;if(P.ref){placeRef();refUI()}filters();guides();paint()}
+flipSeg?.up();$('#nfl').classList.toggle('on',P.navFlip);gSeg?.up();colSeg?.up();nav.hidden=!P.nav;if(P.nav)placeNav();rw.hidden=!P.ref;if(P.ref){placeRef();refUI()}filters();guides();paint()}
 View.on.push(()=>{ov.style.transform=cvEl.style.transform;filters();paint()});
 const KEYS={g:'val',q:'blur'};
 return{sync,paint,release(){Object.keys(H).forEach(k=>press(k,false))},
@@ -411,26 +435,27 @@ key(k,down,e){if(KEYS[k]){if(!(down&&e.repeat))press(KEYS[k],down);return true}i
 if(k==='m'){Input.flip('f');return true}if(k==='o'){act('guides');return true}if(k==='p'){act('ref');return true}if(k==='v'){act('adj');return true}if(k==='n'){act('nav');return true}return false}}})();
 
 /* ================= transform/ : move, scale and rotate the active layer (T) ================= */
-const Xform=(()=>{const E=Engine,D=E.D,svg=$('#tf'),bar=$('#tfbar');let L=null,src=null,orig=null,rest=null,b=null,c=null,T=null,dg=null;
+const Xform=(()=>{const E=Engine,D=E.D,svg=$('#tf'),bar=$('#tfbar');let L=null,K=[],src=null,b=null,c=null,T=null,dg=null;
 const M=t=>new DOMMatrix().translate(c.x+t.tx,c.y+t.ty).rotate(t.r*180/Math.PI).scale(t.sx,t.sy).translate(-c.x,-c.y);
 const P8=()=>{const m=M(T),{x,y,w,h}=b;return[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x+w/2,y],[x+w,y+h/2],[x+w/2,y+h],[x,y+h/2]].map(([u,v])=>m.transformPoint({x:u,y:v}))};
 const knob=()=>{const p=P8()[4],q=M(T).transformPoint({x:c.x,y:c.y}),dx=p.x-q.x,dy=p.y-q.y,l=Math.hypot(dx,dy)||1,o=30/View.s;return{x:p.x+dx/l*o,y:p.y+dy/l*o}};
 function draw(){if(!L){svg.innerHTML='';return}const{w,h}=D,p=P8(),k=knob(),hs=5/View.s;svg.setAttribute('width',w);svg.setAttribute('height',h);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
 svg.innerHTML=`<path class="bx" d="M${p.slice(0,4).map(q=>q.x+' '+q.y).join('L')}Z M${p[4].x} ${p[4].y}L${k.x} ${k.y}"/>`+p.map(q=>`<rect x="${q.x-hs}" y="${q.y-hs}" width="${2*hs}" height="${2*hs}"/>`).join('')+`<circle cx="${k.x}" cy="${k.y}" r="${hs*1.4}"/>`}
-function render(){const x=L.x;x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,D.w,D.h);if(rest)x.drawImage(rest,0,0);x.setTransform(M(T));x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(src,0,0);x.restore();UI.dirty();draw()}
+function render(){for(const k of K){const x=k.l.x;x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,D.w,D.h);if(k.rest)x.drawImage(k.rest,0,0);x.setTransform(M(T));x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(k.src,0,0);x.restore()}UI.dirty();draw()}
+const split=(l,m)=>{const orig=E.copy(l);if(!m)return{l,orig,src:orig,rest:null};const src=E.copy(l),rest=E.copy(l);let x=src.getContext('2d');x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);x=rest.getContext('2d');x.globalCompositeOperation='destination-out';x.drawImage(m,0,0);return{l,orig,src,rest}};
 function bounds(cn){const{w,h}=D,d=cn.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++){const r=y*w*4;for(let x=0;x<w;x++)if(d[r+x*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y}}return x1<0?null:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}}
 const hit=e=>{const[px,py]=View.toDoc(e.clientX,e.clientY),p8=P8(),k=knob(),r=12/View.s,d=q=>Math.hypot(q.x-px,q.y-py);if(d(k)<r*1.3)return{t:'rot'};
 for(let i=0;i<8;i++)if(d(p8[i])<r)return{t:'sc',i};const q=M(T).inverse().transformPoint({x:px,y:py});return q.x>=b.x&&q.x<=b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h?{t:'mv'}:{t:'rot'}};
 const CUR=['nwse-resize','nesw-resize','nwse-resize','nesw-resize','ns-resize','ew-resize','ns-resize','ew-resize'];
-function end(){L=src=orig=rest=dg=null;draw();bar.hidden=true;vw.style.cursor='';UI.layers()}
+function end(){L=src=dg=null;K=[];draw();bar.hidden=true;vw.style.cursor='';UI.layers()}
 View.on.push(()=>{svg.style.transform=cvEl.style.transform;if(L)draw()});
 bar.onpointerdown=e=>e.stopPropagation();
 return{start(){const a=D.act,l=E.target();if(!a.vis){UI.msg('Show the layer to transform it');return false}
-orig=E.copy(l);src=orig;rest=null;if(D.sel){const m=E.selMask();src=E.copy(l);let x=src.getContext('2d');x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);rest=E.copy(l);x=rest.getContext('2d');x.globalCompositeOperation='destination-out';x.drawImage(m,0,0)}
-const bb=bounds(src);if(!bb){UI.msg(D.sel?'Nothing on this layer inside the selection':'This layer is empty');orig=src=rest=null;return false}
+const m=D.sel?E.selMask():null;K=[split(l,m)];if(l===a&&a.mask&&a.mlink)K.push(split(a.mask,m));src=K[0].src;
+const bb=bounds(src);if(!bb){UI.msg(D.sel?'Nothing on this layer inside the selection':'This layer is empty');K=[];src=null;return false}
 L=l;b=bb;c={x:b.x+b.w/2,y:b.y+b.h/2};T={tx:0,ty:0,sx:1,sy:1,r:0};bar.hidden=false;draw();return true},
-apply(){if(!L)return;if(T.tx||T.ty||T.sx!==1||T.sy!==1||T.r){E.full(L,orig);if(D.sel){const m=M(T);E.setSel(D.sel.polys.map(q=>q.map(([x,y])=>{const r=m.transformPoint({x,y});return[r.x,r.y]})));Sel.draw()}}end()},
-cancel(){if(!L)return;L.x.clearRect(0,0,D.w,D.h);L.x.drawImage(orig,0,0);UI.dirty();end()},
+apply(){if(!L)return;if(T.tx||T.ty||T.sx!==1||T.sy!==1||T.r){E.fullMany(K.map(k=>[k.l,k.orig]));if(D.sel){const m=M(T);E.setSel(D.sel.polys.map(q=>q.map(([x,y])=>{const r=m.transformPoint({x,y});return[r.x,r.y]})));Sel.draw()}}end()},
+cancel(){if(!L)return;for(const k of K){k.l.x.clearRect(0,0,D.w,D.h);k.l.x.drawImage(k.orig,0,0)}UI.dirty();end()},
 down(e){if(!L)return false;dg={...hit(e),p0:View.toDoc(e.clientX,e.clientY),T0:{...T}};return true},
 move(e){if(!dg)return;const[px,py]=View.toDoc(e.clientX,e.clientY),[x0,y0]=dg.p0,T0=dg.T0,C={x:c.x+T0.tx,y:c.y+T0.ty};
 if(dg.t==='mv'){T.tx=T0.tx+px-x0;T.ty=T0.ty+py-y0}
@@ -454,7 +479,7 @@ all(){const{w,h}=D;E.setSel([[[0,0],[w,0],[w,h],[0,h]]]);draw();UI.selUI()},clea
 del(){if(E.delSel()){UI.dirty();UI.layers();return true}return false}}})();
 
 /* ================= ui/ : themeable English interface – rail, panel, color wheel, layers, settings ================= */
-const UI=(()=>{const E=Engine,D=E.D,U={tool:'brush',pt:'brush'},C={h:0,s:0,v:0},rec=[];let bi=0,ei=0,dr=0,pend=null;
+const UI=(()=>{const E=Engine,D=E.D,U={tool:'brush',pt:'brush'},C={h:0,s:0,v:0},rec=[];let bi=3,ei=0,dr=0,pend=null;
 const KEY='quill.ui',Q={panel:true,rail:true,lefty:false,theme:'dark',grid:true,amb:true,cm:0,secs:{},cmode:'HSB'};
 try{Object.assign(Q,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Q))}catch(e){}};
@@ -494,7 +519,7 @@ U.opts=()=>({erase:isEr(),i:ci(),size:cs().size,op:cs().op/100,flow:cs().flow/10
 const setTool=U.setTool=t=>{if(U.tool==='tf'&&t!=='tf')Xform.apply();if(t==='tf'&&U.tool!=='tf'&&!Xform.start())t=U.pt;if((t==='brush'||t==='erase')&&t!==U.pt){U.pt=t;brushUI()}U.tool=t;vw.classList.toggle('lasso',t==='lasso');['brush:tbr','erase:ter','lasso:tls'].forEach(q=>{const[a,b]=q.split(':');$('#'+b).classList.toggle('on',t===a||a===U.pt&&t==='eye')});selUI();vw.classList.toggle('pick',t==='eye');$('#sw').classList.toggle('on',t==='eye');$('#ttf').classList.toggle('on',t==='tf')};
 const leaveTf=()=>{if(U.tool==='tf')setTool(U.pt)};
 const selUI=U.selUI=()=>{$('#selbar').hidden=!D.sel||U.tool==='tf'};
-$('#tbr').onclick=()=>setTool('brush');$('#ter').onclick=()=>setTool('erase');$('#tls').onclick=()=>setTool('lasso');$('#sld').onclick=()=>Sel.del();$('#slx').onclick=()=>Sel.clear();$('#selbar').onpointerdown=e=>e.stopPropagation();U.msg=msg;
+$('#tiv').onclick=()=>{leaveTf();E.invert();msg(D.em&&D.act.mask?'Mask inverted':'Layer inverted');ref()};$('#tbr').onclick=()=>setTool('brush');$('#ter').onclick=()=>setTool('erase');$('#tls').onclick=()=>setTool('lasso');$('#sld').onclick=()=>Sel.del();$('#slx').onclick=()=>Sel.clear();$('#selbar').onpointerdown=e=>e.stopPropagation();U.msg=msg;
 $('#sw').onclick=()=>setTool(U.tool==='eye'?U.pt:'eye');
 /* color: hue ring + saturation/brightness square, sliders below */
 const fromRGB=U.setRGB=(r,g,b)=>{const[h,s,v]=r2h(r,g,b);if(s>0&&v>0)C.h=h;if(v>0)C.s=s;C.v=v;cu()};
@@ -526,6 +551,7 @@ U.pick=(cx,cy)=>{const[x,y]=View.toDoc(cx,cy);if(x<0||y<0||x>=D.w||y>=D.h)return
 E.hook(()=>{const h=hex();if(rec[0]!==h){const i=rec.indexOf(h);if(i>=0)rec.splice(i,1);rec.unshift(h);rec.length=Math.min(rec.length,12);$('#rc').replaceChildren(...rec.map(c=>{const i=document.createElement('i');i.style.background=c;i.title=c;i.onclick=()=>setHex(c);return i}))}});
 /* layers */
 const EYE='<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEX='<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" opacity=".5"/><path d="M4 20 20 4"/></svg>';
+const LINK='<svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',UNLINK='<svg class="i" viewBox="0 0 24 24"><path d="M15.7 14l3-3a4 4 0 0 0-5.7-5.7l-1 1M8.3 10l-3 3a4 4 0 0 0 5.7 5.7l1-1M4 4l16 16"/></svg>';
 const layers=U.layers=()=>{const L=D.layers,ll=$('#ll'),a=D.act;$('#lc').textContent=L.length+' / '+E.MAXL;ll.innerHTML='';
 for(let i=L.length-1;i>=0;i--){const l=L[i],r=document.createElement('div');r.className='ly'+(l===a?' on':'');
 const v=document.createElement('button');v.className='eye'+(l.vis?'':' off');v.title=l.vis?'Hide layer':'Show layer';v.innerHTML=l.vis?EYE:EYEX;v.onclick=ev=>{ev.stopPropagation();leaveTf();E.struct(()=>{D.act=l;l.vis=!l.vis});ref()};
@@ -536,9 +562,10 @@ const mb=(t,d,tt)=>{const b=document.createElement('button');b.textContent=t;b.t
 th.classList.toggle('sel',l===a&&!(D.em&&l.mask));th.title='Layer – click to paint on the layer';th.onclick=ev=>{ev.stopPropagation();if(l!==D.act)leaveTf();D.act=l;D.em=false;ref()};
 let mt=null;if(l.mask){mt=document.createElement('canvas');mt.width=mt.height=72;mt.className='mk'+(l===a&&D.em?' sel':'')+(l.mon?'':' off');{const x=mt.getContext('2d'),k=Math.min(72/D.w,72/D.h);x.fillStyle='#000';x.fillRect(0,0,72,72);x.drawImage(l.mask.c,(72-D.w*k)/2,(72-D.h*k)/2,D.w*k,D.h*k)}
 mt.title='Layer mask – click to paint on it: dark colors hide, light colors reveal';mt.onclick=ev=>{ev.stopPropagation();leaveTf();D.act=l;D.em=true;msg('Painting on the mask: dark hides, light reveals');ref()}}
-r.onclick=()=>{if(l!==D.act){leaveTf();D.em=false}D.act=l;ref()};r.append(...[v,th,mt,n].filter(Boolean),mb('▲',1,'Move layer up'),mb('▼',-1,'Move layer down'));ll.append(r)}
+let lk=null;if(l.mask){lk=document.createElement('button');lk.className='lk'+(l.mlink?' on':'');lk.innerHTML=l.mlink?LINK:UNLINK;lk.title=l.mlink?'Mask is linked – it moves, scales and rotates together with the layer. Click to unlink.':'Mask is unlinked – transform the layer and the mask separately. Click to link.';lk.onclick=ev=>{ev.stopPropagation();leaveTf();D.act=l;E.linkMask();ref()}}
+r.onclick=()=>{if(l!==D.act){leaveTf();D.em=false}D.act=l;ref()};r.append(...[v,th,lk,mt,n].filter(Boolean),mb('▲',1,'Move layer up'),mb('▼',-1,'Move layer down'));ll.append(r)}
 $('#lo').value=a.op*100;$('#lov').textContent=Math.round(a.op*100);$('#lb').value=a.bl;$('#la').checked=a.lock;$('#ad').disabled=$('#du').disabled=L.length>=E.MAXL;const mbtn=(t,tt,f)=>Object.assign(document.createElement('button'),{textContent:t,title:tt,onclick:()=>{leaveTf();f();ref()}});
-$('#mrow').replaceChildren(...(a.mask?[mbtn(a.mon?'Disable mask':'Enable mask','Switch the mask off or on',()=>E.togMask()),mbtn('Apply mask','Remove the hidden parts for good',()=>ask('Apply mask?','The hidden parts are removed from the layer. You can still undo this.','Apply',()=>{E.applyMask();ref()})),mbtn('Delete mask','Remove the mask',()=>ask('Delete mask?','The mask is removed and the whole layer is visible again. You can still undo this.','Delete',()=>{E.delMask();ref()}))]:[mbtn('Add mask','Add a layer mask: paint dark to hide parts of this layer, light to bring them back',()=>{E.addMask();msg('Painting on the mask: dark hides, light reveals')})]));$('#dl').disabled=L.length<2};
+$('#mrow').replaceChildren(...(a.mask?[mbtn('Show all','Fill the mask white: the whole layer is visible (inside the selection only, if there is one)',()=>E.fillMask(true)),mbtn('Hide all','Fill the mask black: the whole layer is hidden (inside the selection only, if there is one)',()=>E.fillMask(false)),mbtn('Invert','Swap hidden and visible on the mask',()=>{const em=D.em;D.em=true;E.invert();D.em=em}),mbtn('Transform','Move, scale and rotate the mask on its own',()=>{D.em=true;layers();setTool('tf')}),mbtn(a.mon?'Disable':'Enable','Switch the mask off or on',()=>E.togMask()),mbtn('Apply','Remove the hidden parts for good',()=>ask('Apply mask?','The hidden parts are removed from the layer. You can still undo this.','Apply',()=>{E.applyMask();ref()})),mbtn('Delete','Remove the mask',()=>ask('Delete mask?','The mask is removed and the whole layer is visible again. You can still undo this.','Delete',()=>{E.delMask();ref()}))]:[mbtn('Add mask','Add a layer mask: paint dark to hide parts of this layer, light to bring them back',()=>{E.addMask();msg('Painting on the mask: dark hides, light reveals')})]));$('#dl').disabled=L.length<2};
 const ref=()=>{layers();dirty()};
 $('#lo').onpointerdown=$('#lo').onkeydown=()=>{pend=pend||E.snap()};$('#lo').oninput=()=>{D.act.op=$('#lo').value/100;$('#lov').textContent=$('#lo').value;dirty()};$('#lo').onchange=()=>{if(pend)E.commit(pend);pend=null};
 $('#lb').onchange=()=>{E.struct(()=>D.act.bl=$('#lb').value);dirty()};$('#la').onchange=()=>E.struct(()=>D.act.lock=$('#la').checked);
@@ -578,6 +605,9 @@ $('#scal').onclick=()=>{calUp();$('#cal').showModal()};$('#calr').oninput=()=>{Q
 $('#calx').onclick=()=>{Q.cm=0;save();layout();calUp()};$('#calok').onclick=()=>$('#cal').close();
 let ht;U.focus=()=>{const f=document.body.classList.toggle('focus');$('#hint').classList.toggle('show',f);clearTimeout(ht);if(f)ht=setTimeout(()=>$('#hint').classList.remove('show'),1800)};
 /* keep the picture centered when panels open/close or the window resizes */
+const compact=()=>matchMedia('(max-width:900px),(max-height:520px)').matches;if(compact())Q.panel=false;
+new ResizeObserver(()=>document.documentElement.style.setProperty('--barh',$('#bar').getBoundingClientRect().bottom+'px')).observe($('#bar'));
+vw.addEventListener('pointerdown',()=>{if(compact()&&Q.panel)setQ('panel',false)},true);
 let vb=vw.getBoundingClientRect();new ResizeObserver(()=>{const b=vw.getBoundingClientRect();View.x+=(b.width-vb.width)/2;View.y+=(b.height-vb.height)/2;vb=b;View.apply()}).observe(vw);
 /* toolbar */
 U.undo=()=>{if(U.tool==='tf'){Xform.cancel();setTool(U.pt);return}E.undo();ref()};U.redo=()=>{leaveTf();E.redo();ref()};U.flipState=()=>Studio.sync();
