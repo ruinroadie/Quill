@@ -1,4 +1,5 @@
 # Veröffentlicht main unter <pages-url>/ und dev unter <pages-url>/dev/
+# GitHub Pages darf nur von main aus veröffentlichen – ein Push auf dev startet deshalb einen Lauf auf main.
 name: Vorschau-Seite
 on:
   push: { branches: [main, dev] }
@@ -6,11 +7,20 @@ on:
     workflows: ["Release (dev -> main)", "Zurücksetzen (main auf früheres Release)"]
     types: [completed]
   workflow_dispatch:
-permissions: { contents: read, pages: write, id-token: write }
-concurrency: { group: pages, cancel-in-progress: true }
+permissions: { contents: read }
 jobs:
-  deploy:
+  kick:
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions: { actions: write }
+    steps:
+      - run: gh workflow run pages.yml --ref main -R "${{ github.repository }}"
+        env: { GH_TOKEN: "${{ github.token }}" }
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
+    concurrency: { group: pages, cancel-in-progress: true }
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v4
