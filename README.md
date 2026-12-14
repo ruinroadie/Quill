@@ -6,7 +6,7 @@ Digitale Mal-App für Grafiktabletts, Touchscreens und Maus – eine einzelne HT
 
 ## Funktionen
 
-- 8 Pinsel mit Strich-Vorschau, bis zu 12 Ebenen mit Miniatur, Deckkraft, Alpha-Lock, **Ebenenmaske** und den Mischmodi Normal / Add / Multiply
+- Zeichnen mit **Bleistift, Kohle und Feder** auf einer **Papier-Grundebene** (Strich greift die Papierkörnung), Format **4:5**; bis zu 12 Ebenen mit Miniatur, Deckkraft, Alpha-Lock, **Ebenenmaske** und den Mischmodi Normal / Add / Multiply
 - Ebenen duplizieren und löschen mit Sicherheitsabfrage
 - **Transformieren:** Ebeneninhalt verschieben, skalieren, drehen
 - Farbrad mit HSB-, RGB- oder Hex-Eingabe; zuletzt benutzte Farben; Farbe aufnehmen per Alt+Klick oder Farbfläche

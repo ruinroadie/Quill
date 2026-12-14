@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Quill</title>
-<meta name="claude:search" content="Quill is a digital painting app for graphics tablets, touch screens and mouse. Paint with eight starter brushes on up to twelve layers with Normal, Add and Multiply blend modes, pick colors with a color wheel and HSB sliders, check values in black and white, flip, move, scale and rotate layers, adjust exposure, gamma and saturation in the viewer, keep reference images in a floating window, show composition guides like the rule of thirds and golden spiral, undo and redo, and save a PNG. Similar to a lightweight Procreate or Krita.">
+<meta name="claude:search" content="Quill is a drawing app for pencil, charcoal and nib pen on a textured paper base, in a 4:5 format. Works with graphics tablets, touch screens and mouse: pressure-sensitive strokes that catch the paper grain, eraser, lasso selection, layers with masks, text, value check, flip, composition guides, reference window, undo and redo, and a signed PNG export.">
 <style>
 /* ---------- theme: dark studio look (Nuke-inspired), light alternative ---------- */
 :root{--bg:#262626;--pn:#303030;--hd1:#3b3b3b;--hd2:#323232;--el:#3a3a3a;--el2:#454545;--tx:#d2d2d2;--mu:#8b8b8b;--ac:#4e9655;--act:#fff;--rotcur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke-linecap='round'%3E%3Cpath d='M19 12a7 7 0 1 1-2-4.9M19 4v4h-4' stroke='%23000' stroke-width='4'/%3E%3Cpath d='M19 12a7 7 0 1 1-2-4.9M19 4v4h-4' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 12 12,alias;--bd:#171717;--hl:#ffffff10;--vw:#1d1d1d;--gl:#ffffff0c;--cm:1cm;
@@ -195,7 +195,7 @@ input[type=text],input[type=number],select,#txs{font-size:16px}dialog{max-width:
 <filter id="nt5" color-interpolation-filters="sRGB"><feColorMatrix values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="discrete" tableValues="0 .25 .5 .75 1"/><feFuncG type="discrete" tableValues="0 .25 .5 .75 1"/><feFuncB type="discrete" tableValues="0 .25 .5 .75 1"/></feComponentTransfer></filter>
 </svg>
 <dialog id="dg"><h3>Are you sure?</h3><p>This erases artwork and cannot be undone for a new canvas.</p>
-<select id="sc" style="width:100%"><option value="layer">Clear active layer</option><option value="all">Clear all layers</option><option value="new2048x2048">New canvas 2048×2048</option><option value="new1600x2000">New canvas 1600×2000 (portrait)</option><option value="new2400x1600">New canvas 2400×1600 (landscape)</option></select>
+<select id="sc" style="width:100%"><option value="layer">Clear active layer</option><option value="all">Clear all layers</option><option value="new1600x2000">New canvas 1600×2000 (4:5)</option><option value="new2400x3000">New canvas 2400×3000 (4:5, large)</option></select>
 <div class="row end" style="margin-top:14px"><button id="dc">Cancel</button><button id="dk" class="on">Clear</button></div></dialog>
 <dialog id="ask"><h3 id="askt"></h3><p id="askp"></p><div class="row end" style="margin-top:14px"><button id="askn">Cancel</button><button id="asky" class="on">OK</button></div></dialog>
 <dialog id="sig"><h3>Sign your artwork</h3><small>Every export is signed. Your signature is placed in the bottom right corner with a little space to the edges.</small>
@@ -212,15 +212,23 @@ const $=s=>document.querySelector(s),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
 /* ================= engine/ : layers, brushes, strokes, blend modes, history, PNG export (no UI code) ================= */
 const Engine=(()=>{
 const BM={Normal:'source-over',Add:'lighter',Multiply:'multiply'},MAXL=12,LIM=60;
-const BR=[{n:'Hard Round',h:1,sp:.1,ps:.6,po:0,sz:24},{n:'Soft Airbrush',h:0,sp:.07,ps:0,po:.5,sz:70,fl:.3},
-{n:'Textured Pencil',h:.9,sp:.12,grain:1,ps:.4,po:.6,sz:8,fl:.8},{n:'Charcoal',h:.4,sp:.1,grain:2,ps:.5,po:.8,sz:30,fl:.6},
-{n:'Flat Painterly',h:.9,sp:.1,asp:.35,follow:1,ps:.4,po:.3,sz:44,fl:.8},{n:'Ink Pen',h:1,sp:.05,ps:1,po:0,sz:10},
-{n:'Smudge / Blend',smudge:1,sp:.08,ps:.3,po:.5,sz:40,fl:.6}];
-const D={w:2048,h:2048,layers:[],act:null,n:1},cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-const buf=cv(1,1),scr=cv(1,1),mb=cv(1,1),mcv=cv(1,1);let bx,sx,mbx,mcx,H=[],hi=0,S=null,onCommit=()=>{};
+const BR=[{n:'Pencil',h:.9,sp:.1,grain:1,ps:.45,po:.65,sz:7,fl:.85,tooth:.8},
+{n:'Charcoal',h:.4,sp:.1,grain:2,ps:.5,po:.8,sz:30,fl:.6,tooth:.9},
+{n:'Nib Pen',h:1,sp:.04,asp:.38,nib:-.6,ps:.92,po:.1,sz:12,fl:1}];
+/* paper: one seamless 512 px tile, made once from seeded noise – color for the base layer, "tooth" for pencil and charcoal */
+const PAPER=(()=>{const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),h=new Float32Array(N*N);let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+for(const[cell,amp]of[[128,.35],[64,.3],[32,.45],[16,.6],[8,.75],[4,.6],[2,.45]]){const g=N/cell,G=Array.from({length:g*g},rnd),sm=t=>t*t*(3-2*t);
+for(let y=0;y<N;y++){const gy=y/cell,y0=Math.floor(gy),fy=sm(gy-y0),r0=(y0%g)*g,r1=((y0+1)%g)*g;for(let X=0;X<N;X++){const gx=X/cell,x0=Math.floor(gx),fx=sm(gx-x0),a=G[r0+x0%g],b=G[r0+(x0+1)%g],c2=G[r1+x0%g],d=G[r1+(x0+1)%g];h[y*N+X]+=amp*((a+(b-a)*fx)*(1-fy)+(c2+(d-c2)*fx)*fy)}}}
+for(let i=0;i<260;i++){const x0=rnd()*N,y0=rnd()*N,an=rnd()*Math.PI,L=6+rnd()*26,k=(rnd()-.5)*.9;for(let t=0;t<L;t++){const px=Math.floor(x0+Math.cos(an)*t+N)%N,py=Math.floor(y0+Math.sin(an)*t+N)%N;h[py*N+px]+=k}}
+let mn=1e9,mx=-1e9;for(const v of h){mn=Math.min(mn,v);mx=Math.max(mx,v)}for(let i=0;i<h.length;i++)h[i]=(h[i]-mn)/(mx-mn);
+const im=x.createImageData(N,N);for(let i=0;i<h.length;i++){const v=.955+.045*(h[i]-.5)*2;im.data[i*4]=Math.min(255,247*v);im.data[i*4+1]=Math.min(255,242*v);im.data[i*4+2]=Math.min(255,231*v);im.data[i*4+3]=255}x.putImageData(im,0,0);
+const T={};return{color:c,tooth(s){if(T[s])return T[s];const t=document.createElement('canvas');t.width=t.height=N;const tx=t.getContext('2d'),ti=tx.createImageData(N,N);for(let i=0;i<h.length;i++){ti.data[i*4+3]=Math.round(255*(1-s*Math.pow(1-h[i],1.6)))}tx.putImageData(ti,0,0);return T[s]=t}}})();
+const D={w:1600,h:2000,layers:[],act:null,n:1},cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const dcv=cv(8,8),dcx=dcv.getContext('2d',{willReadFrequently:false}),TP={};const buf=cv(1,1),scr=cv(1,1),mb=cv(1,1),mcv=cv(1,1);let bx,sx,mbx,mcx,H=[],hi=0,S=null,onCommit=()=>{};
+const paper=l=>{l.x.save();l.x.fillStyle=l.x.createPattern(PAPER.color,'repeat');l.x.fillRect(0,0,D.w,D.h);l.x.restore()};
 const mk=(name,fill)=>{const c=cv(D.w,D.h),x=c.getContext('2d');if(fill){x.fillStyle=fill;x.fillRect(0,0,D.w,D.h)}return{c,x,name,vis:true,op:1,bl:'Normal',lock:false,mask:null,mon:true,mlink:true,text:null}};
 const mkMask=()=>{const c=cv(D.w,D.h),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,D.w,D.h);return{c,x,lock:false,isMask:true}};
-function reset(w,h){D.w=w;D.h=h;buf.width=scr.width=mb.width=mcv.width=w;buf.height=scr.height=mb.height=mcv.height=h;bx=buf.getContext('2d');sx=scr.getContext('2d');mbx=mb.getContext('2d');mcx=mcv.getContext('2d');D.em=false;D.sel=null;const a=mk('Background','#fff'),b=mk('Layer 1');D.layers=[a,b];D.act=b;D.n=1;H=[];hi=0}
+function reset(w,h){D.w=w;D.h=h;buf.width=scr.width=mb.width=mcv.width=w;buf.height=scr.height=mb.height=mcv.height=h;bx=buf.getContext('2d');sx=scr.getContext('2d');mbx=mb.getContext('2d');mcx=mcv.getContext('2d');D.em=false;D.sel=null;const a=mk('Paper'),b=mk('Layer 1');a.paper=true;paper(a);D.layers=[a,b];D.act=b;D.n=1;H=[];hi=0}
 const crop=(c,x,y,w,h)=>{const o=cv(w,h);o.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return o};
 const push=o=>{H.length=hi;H.push(o);if(H.length>LIM)H.shift();hi=H.length};
 const snap=()=>({a:D.act,l:D.layers.map(l=>({l,v:l.vis,o:l.op,b:l.bl,k:l.lock,n:l.name,m:l.mask,mo:l.mon,ml:l.mlink,t:l.text}))});
@@ -240,15 +248,15 @@ function dab(x,y,p,ang){const b=S.b,r=Math.max(.6,S.sz*(1-b.ps+b.ps*p)/2),a=cl(S
 q[0]=Math.min(q[0],x-r);q[1]=Math.min(q[1],y-r);q[2]=Math.max(q[2],x+r);q[3]=Math.max(q[3],y+r);
 if(S.sm){const c=S.l.x,d=Math.max(2,Math.ceil(2*r));if(S.carry){c.save();if(S.clip)c.clip(S.clip);c.globalCompositeOperation=S.l.lock?'source-atop':'source-over';c.globalAlpha=a*.7;c.beginPath();c.arc(x,y,r,0,7);c.clip();c.drawImage(S.carry,x-r,y-r,2*r,2*r);c.restore()}
 const k=S.carry=cv(d,d);k.getContext('2d').drawImage(S.l.c,x-r,y-r,2*r,2*r,0,0,d,d);return}
-const c=bx,col=`rgb(${S.rgb})`;c.save();if(S.clip)c.clip(S.clip);c.translate(x,y);if(b.follow)c.rotate(ang);if(b.asp)c.scale(1,b.asp);
-if(b.grain){c.fillStyle=col;for(let i=Math.round(cl(r*b.grain*2,3,90));i--;){const t=Math.random()*6.283,u=Math.sqrt(Math.random())*r;c.globalAlpha=a*(.25+Math.random()*.75);c.beginPath();c.arc(Math.cos(t)*u,Math.sin(t)*u,.6+Math.random()*r*.07,0,7);c.fill()}}
+const col=`rgb(${S.rgb})`,tt=!S.ex&&b.tooth;let c=bx,ox=0,oy=0,d=0;if(tt){d=Math.ceil(2*r)+4;if(dcv.width<d)dcv.width=dcv.height=d;c=dcx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,d,d);ox=Math.floor(x-d/2);oy=Math.floor(y-d/2);c.save();c.translate(x-ox,y-oy)}else{c.save();if(S.clip)c.clip(S.clip);c.translate(x,y)}if(b.follow)c.rotate(ang);if(b.nib)c.rotate(b.nib);if(b.asp)c.scale(1,b.asp);
+if(b.grain&&!S.ex){c.fillStyle=col;for(let i=Math.round(cl(r*b.grain*2,3,90));i--;){const t=Math.random()*6.283,u=Math.sqrt(Math.random())*r;c.globalAlpha=a*(.25+Math.random()*.75);c.beginPath();c.arc(Math.cos(t)*u,Math.sin(t)*u,.6+Math.random()*r*.07,0,7);c.fill()}}
 else{c.globalAlpha=a;if(b.h>=1)c.fillStyle=col;else{const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,col);g.addColorStop(b.h,col);g.addColorStop(1,`rgba(${S.rgb},0)`);c.fillStyle=g}c.beginPath();c.arc(0,0,r,0,7);c.fill()}
-c.restore()}
+c.restore();if(tt){const pt=TP[tt]||(TP[tt]=dcx.createPattern(PAPER.tooth(tt),'repeat'));pt.setTransform(new DOMMatrix().translate(-ox,-oy));c.globalCompositeOperation='destination-in';c.fillStyle=pt;c.fillRect(0,0,d,d);c.globalCompositeOperation='source-over';bx.save();if(S.clip)bx.clip(S.clip);bx.drawImage(dcv,0,0,d,d,ox,oy,d,d);bx.restore()}}
 function move(x,y,p){const L=S.last;if(!L){S.last={x,y,p};dab(x,y,p,0);return}const dx=x-L.x,dy=y-L.y,d=Math.hypot(dx,dy);if(!d)return;
 const ang=Math.atan2(dy,dx),step=Math.max(1,S.sz*S.b.sp);let pos=step-S.rem;while(pos<=d){const k=pos/d;dab(L.x+dx*k,L.y+dy*k,L.p+(p-L.p)*k,ang);pos+=step}S.rem=d-(pos-step);S.last={x,y,p}}
 function begin(x,y,p,o){const a=D.act;if(!a||!a.vis)return false;const b=BR[o.i],l=D.em&&a.mask?a.mask:a,mm=l!==a;if(!mm)rz(a);const lum=.2126*o.rgb[0]+.7152*o.rgb[1]+.0722*o.rgb[2];
 /* on a mask: light colors reveal, dark colors (and the eraser) hide */
-S={l,b,sz:o.size,o:o.op,fl:o.flow,rgb:mm?[255,255,255]:o.rgb,er:!!o.erase||mm&&lum<128,sm:!!b.smudge&&!o.erase,clip:D.sel?.p,last:null,rem:0,bb:[x,y,x,y]};if(S.sm)S.pre=crop(l.c,0,0,D.w,D.h);move(x,y,p);return true}
+S={l,b,sz:o.size,o:o.op,fl:o.flow,rgb:mm?[255,255,255]:o.rgb,er:!!o.erase||mm&&lum<128,ex:!!o.erase,sm:!!b.smudge&&!o.erase,clip:D.sel?.p,last:null,rem:0,bb:[x,y,x,y]};if(S.sm)S.pre=crop(l.c,0,0,D.w,D.h);move(x,y,p);return true}
 function end(){const s=S;if(!s)return;S=null;const q=s.bb,x=cl(Math.floor(q[0])-2,0,D.w),y=cl(Math.floor(q[1])-2,0,D.h),w=cl(Math.ceil(q[2])+2,0,D.w)-x,h=cl(Math.ceil(q[3])+2,0,D.h)-y;if(w<=0||h<=0)return;
 const c=s.l.x;let bf;if(s.sm)bf=crop(s.pre,x,y,w,h);else{bf=crop(s.l.c,x,y,w,h);c.save();c.globalAlpha=s.o;c.globalCompositeOperation=s.er?'destination-out':s.l.lock?'source-atop':'source-over';c.drawImage(buf,x,y,w,h,x,y,w,h);c.restore();bx.clearRect(x,y,w,h)}
 push([{k:'p',l:s.l,x,y,w,h,b:bf,a:crop(s.l.c,x,y,w,h)}]);onCommit()}
@@ -261,11 +269,11 @@ ctx.globalAlpha=l.op;ctx.globalCompositeOperation=BM[l.bl];ctx.drawImage(src,0,0
 /* small stroke preview for the brush list */
 function preview(i,c,rgb,er){const W=c.width,H=c.height,sv=[bx,S],t=cv(W,H),l={c:t,x:t.getContext('2d'),lock:false},b=BR[i],k=cv(W,H);bx=k.getContext('2d');
 if(b.smudge||er)['#c0504d','#e8b04a','#4f81bd'].forEach((q,j)=>{l.x.fillStyle=q;l.x.fillRect(W*(.08+j*.28),H*.2,W*.28,H*.6)});
-S={l,b,sz:cl(b.sz*.55,H*.14,H*.5),o:1,fl:b.fl||1,rgb,sm:!!b.smudge&&!er,last:null,rem:0,bb:[0,0,0,0]};
+S={l,b,sz:cl(b.sz*.55,H*.14,H*.5),o:1,fl:b.fl||1,rgb,sm:!!b.smudge&&!er,ex:!!er,last:null,rem:0,bb:[0,0,0,0]};
 for(let j=0;j<=80;j++){const u=j/80;move(W*.06+u*W*.88,H/2+Math.sin(u*Math.PI*2)*H*.24,.25+.75*Math.sin(u*Math.PI))}
 if(!S.sm){l.x.globalCompositeOperation=er?'destination-out':'source-over';l.x.drawImage(k,0,0)}
 const x=c.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(t,0,0);[bx,S]=sv}
-reset(2048,2048);
+reset(1600,2000);
 return{D,BR,MAXL,preview,copy:l=>crop(l.c,0,0,D.w,D.h),full(l,b){push([{k:'p',l,x:0,y:0,w:D.w,h:D.h,b,a:crop(l.c,0,0,D.w,D.h)}])},snap,commit,struct,begin,move,end,cancel,render,hook:f=>onCommit=f,
 addMask(){const l=D.act;if(!l.mask)struct(()=>{l.mask=mkMask();l.mon=true});D.em=true},delMask(){const l=D.act;if(l.mask)struct(()=>{l.mask=null});D.em=false},
 togMask(){const l=D.act;if(l.mask)struct(()=>l.mon=!l.mon)},
@@ -296,7 +304,7 @@ add(){if(D.layers.length<MAXL)struct(()=>{const l=mk('Layer '+(++D.n));D.layers.
 del(){if(D.layers.length>1)struct(()=>{const i=D.layers.indexOf(D.act);D.layers.splice(i,1);D.act=D.layers[Math.min(i,D.layers.length-1)]})},
 mv(d){const i=D.layers.indexOf(D.act),j=i+d;if(j>=0&&j<D.layers.length)struct(()=>{[D.layers[i],D.layers[j]]=[D.layers[j],D.layers[i]]})},
 clear(sc){if(sc.startsWith('new')){const[w,h]=sc.slice(3).split('x');reset(+w,+h);return}
-(sc==='all'?D.layers:[D.act]).forEach(rz);push((sc==='all'?D.layers:[D.act]).map(l=>{const o={k:'p',l,x:0,y:0,w:D.w,h:D.h,b:crop(l.c,0,0,D.w,D.h),a:null};l.x.clearRect(0,0,D.w,D.h);return o}))},
+(sc==='all'?D.layers:[D.act]).forEach(rz);push((sc==='all'?D.layers:[D.act]).map(l=>{const o={k:'p',l,x:0,y:0,w:D.w,h:D.h,b:crop(l.c,0,0,D.w,D.h),a:null};l.x.clearRect(0,0,D.w,D.h);if(l.paper){paper(l);o.a=crop(l.c,0,0,D.w,D.h)}return o}))},
 undo(){if(hi>0)H[--hi].slice().reverse().forEach(o=>run(o,0))},redo(){if(hi<H.length)H[hi++].forEach(o=>run(o,1))},
 exportCanvas(fx=1,fy=1){const c=cv(D.w,D.h),x=c.getContext('2d');x.translate(fx<0?D.w:0,fy<0?D.h:0);x.scale(fx,fy);render(x);x.setTransform(1,0,0,1,0,0);return c},
 exportPNG(fx=1,fy=1){return new Promise(r=>{const c=cv(D.w,D.h),x=c.getContext('2d');x.translate(fx<0?D.w:0,fy<0?D.h:0);x.scale(fx,fy);render(x);c.toBlob(r,'image/png')})}}})();
@@ -507,7 +515,7 @@ all(){const{w,h}=D;E.setSel([[[0,0],[w,0],[w,h],[0,h]]]);draw();UI.selUI()},clea
 del(){if(E.delSel()){UI.dirty();UI.layers();return true}return false}}})();
 
 /* ================= ui/ : themeable English interface – rail, panel, color wheel, layers, settings ================= */
-const UI=(()=>{const E=Engine,D=E.D,U={tool:'brush',pt:'brush'},C={h:0,s:0,v:0},rec=[];let bi=3,ei=0,dr=0,pend=null;
+const UI=(()=>{const E=Engine,D=E.D,U={tool:'brush',pt:'brush'},C={h:0,s:0,v:0},rec=[];let bi=1,ei=1,dr=0,pend=null;
 const KEY='quill.ui',Q={panel:true,rail:true,lefty:false,theme:'dark',grid:true,amb:true,cm:0,secs:{},cmode:'HSB'};
 try{Object.assign(Q,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Q))}catch(e){}};
