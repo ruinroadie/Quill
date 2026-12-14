@@ -23,6 +23,7 @@ Was etablierte Programme heute bieten und wo sie hakeln:
 
 ## Stand
 - ✅ **Stufe 1 – Studio-Leiste** (Dez. 2026): Values, Flip, Guides, Blur, Navigator.
+- ✅ **Oberfläche im Nuke-Stil** (Dez. 2026): Regler-Leiste, einklappbares Panel mit Farbrad, Linkshänder-Layout, Zentimeter-Raster.
 
 ## 2. Leitprinzipien (gelten für jede Entscheidung)
 
@@ -34,21 +35,32 @@ Was etablierte Programme heute bieten und wo sie hakeln:
 
 ## 3. Aufbau der Oberfläche
 
+Stil: dunkles, sachliches Studio-Design angelehnt an Foundry Nuke (graue Flächen, Verlaufs-Kopfzeilen, eine orange Akzentfarbe).
+
 ```
-┌──────────────────────────────────────────────────────────────┐
-│ Werkzeuge (schmal, links)  │       LEINWAND       │ Farbe     │
-│                            │                      │ Ebenen    │
-│                            │  ┌── Referenz ──┐    │ (rechts,  │
-│                            │  │ schwebend,   │    │ einklapp- │
-│                            │  │ andockbar    │    │ bar)      │
-│                            │  └──────────────┘    │           │
-├──────────────────────────────────────────────────────────────┤
-│ STUDIO-LEISTE:  ◐ Werte  ⇋ Spiegeln  ▦ Raster ▾  ◌ Unschärfe  ⧉ Referenz │
-└──────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│ Atelier Paint  [Brush ▾] [↶][↷]          [Zoom] [New] [Save] [⫶][▯] │
+├────┬──────────────────────────────────────────────┬─────────────────┤
+│SIZE│                                              │ ▾ COLOR         │
+│ ┃  │          LEINWAND                            │   Farbrad       │
+│ ┃  │   (dahinter Zentimeter-Raster,               │   HSB/RGB/Hex   │
+│ ■  │    kalibrierbar)                             │ ▾ LAYERS        │
+│ ┃  │                     ┌ Navigator ┐            │ ▾ SETTINGS      │
+│OPAC│                     └───────────┘            │                 │
+├────┴──────────────────────────────────────────────┴─────────────────┤
+│        STUDIO-LEISTE: Values · Flip · Guides · Blur · Navigator     │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
-Die **Studio-Leiste** ist das Erkennungsmerkmal der App: die Maler-Kontrollen liegen prominent unten,
-getrennt von den Malwerkzeugen, und zeigen deutlich, ob sie an sind.
+- **Linke Leiste:** nur zwei senkrechte Regler (Größe, Deckkraft), dazwischen die Farbfläche.
+  Antippen der Farbfläche, dann Leinwand antippen = Farbe aufnehmen (Tablet). Desktop: **Alt + Klick**.
+- **Rechtes Panel:** Farbrad (immer sichtbar) mit HSB-Reglern, Ebenen, Einstellungen. Abschnitte einzeln einklappbar,
+  Panel und Leiste über die Knöpfe oben rechts ein-/ausblendbar.
+- **Linkshänder-Layout:** Leiste und Panel tauschen die Seiten (Settings → Layout).
+- **Pinselwahl:** oben in der Leiste als Menü.
+- **Navigator:** eigenes Fenster, verschiebbar, Größe an der Ecke änderbar.
+- **Tab:** blendet die ganze Oberfläche aus.
+- **Zentimeter-Raster:** Browser kennen die echte Bildschirmgröße nicht genau, daher Kalibrierung mit einer Bankkarte (Settings → Calibrate grid).
 
 ## 4. Funktionen nach Ausbaustufen
 
@@ -59,7 +71,7 @@ getrennt von den Malwerkzeugen, und zeigen deutlich, ob sie an sind.
 | **Spiegeln** | `M` oder Strg/Cmd+F | Horizontal; vertikal in der Einstellung. |
 | **Raster** | `R` | Drittel, Goldener Schnitt, Goldene Spirale (drehbar in 4 Richtungen), Diagonalen, Mitte. Deckkraft und Linienfarbe (Auto/Hell/Dunkel/Akzent) einstellbar. Nur Ansicht. |
 | **Unschärfe-Check** | `Q` | Leinwand kurz weichzeichnen („Augen zukneifen“): zeigt, ob die großen Formen funktionieren. |
-| **Navigator** | `N` | Kleines Vorschaubild der ganzen Leinwand (zeigt Gesamtwirkung beim Detailmalen). |
+| **Navigator** | `N` | Fenster mit der ganzen Leinwand, verschiebbar und in der Größe änderbar. |
 
 ### Stufe 2 – Referenzfenster 2D
 - Bilder per Ziehen, Einfügen (Strg+V) oder Datei laden; mehrere Bilder als Reiter.
