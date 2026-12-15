@@ -39,7 +39,9 @@ ws.onopen=()=>{g.tries=0;ws.send(JSON.stringify({t:'hello',id:gid,name:U.nick()|
 ws.onmessage=e=>{if(G!==g)return;let m;try{m=JSON.parse(e.data)}catch(x){return}on(m)};
 ws.onclose=()=>{if(G!==g||g.left)return;if(++g.tries>6)return fail('Lost the connection to the game');setTimeout(()=>{if(G===g)connect()},700*g.tries)}}
 function fail(t){leave(true);U.ask('Hub',t,'OK',()=>{})}
-function on(m){const g=G;
+/* other parts (power-ups) listen to every message after it was handled */
+const bus=[];function on(m){on0(m);for(const f of bus)f(m)}
+function on0(m){const g=G;
 if(m.t==='error'){const t={notfound:'This game does not exist (anymore). Ask for a new link.',started:'This game has already started.',full:'This game is full.',alone:'Wait for at least one more player.',dup:'Another player already has this character – pick a different one.',notready:'Not everybody is ready yet.'}[m.code]||'Something went wrong.';
 if(m.code==='dup'){const me=g.players.find(p=>p.id===g.me);if(me)g.desc=me.desc;ui()}if(m.code==='alone'||m.code==='dup'||m.code==='notready')return U.msg(t);return fail(t)}
 if(m.t==='reroll'){g.desc=g.mode==='speed'?themeIdea():roll();send({t:'desc',text:g.desc});ui();return}
@@ -185,7 +187,7 @@ const at=i=>{const x=m+(i%cols)*(pw+m),y=top+lab+Math.floor(i/cols)*(ph+lab+m),r
 const ops=g.log.filter(z=>idx[z.pid]!=null).map(z=>{const c=at(idx[z.pid]);return[z.s,rect(c.x,c.y,c.w,c.h),{ox:c.x,oy:c.y,k:c.k,r:c.r,W:1600,H:2000},null,z.pid]});
 return{page:`new${W}x${H}`,ops,top:async t=>{t.fillStyle='#222';t.font='600 64px system-ui,sans-serif';t.fillText(g.theme||'Speedpaint',m,110);
 t.font='28px system-ui,sans-serif';t.fillStyle='#777';t.fillText(`Classic Speedpaint · ${fmt(g.dur)} · ${n} painters`+(g.themeBy?` · theme from ${g.themeBy}`:''),m,top-50);
-for(let i=0;i<n;i++){const{x,y,w,h}=at(i);t.lineWidth=3;t.strokeStyle='#0004';t.strokeRect(x,y,w,h);t.fillStyle=pcol(ps[i].id);t.beginPath();t.arc(x+12,y-28,12,0,7);t.fill();t.fillStyle='#222';t.font='600 36px system-ui,sans-serif';t.fillText(ps[i].name,x+34,y-16);
+for(let i=0;i<n;i++){const{x,y,w,h}=at(i);t.lineWidth=3;t.strokeStyle='#0004';t.strokeRect(x,y,w,h);t.fillStyle=pcol(ps[i].id);t.beginPath();t.arc(x+12,y-28,12,0,7);t.fill();t.fillStyle='#222';t.font='600 36px system-ui,sans-serif';t.fillText(ps[i].name,x+34,y-16);const bd=Game.badge?.(ps[i].id);if(bd){const nw=t.measureText(ps[i].name).width;t.font='600 24px system-ui,sans-serif';t.fillStyle='#c85a12';t.fillText(bd,x+34+nw+18,y-19)}
 await sigRow(t,sigs.filter(s=>s.id===ps[i].id),x+w-pw*.04,y+h-pw*.04,ph*.045,w*.6)}}}}
 function speedShow(v){const g=G;g.view=v;gov.innerHTML='';show(speedBuild(v==='all')).then(()=>{if(G!==g)return;tick();list();if(v==='all')U.msg('All paintings – save them with “Save PNG” or “Timelapse”')})}
 q('#gview').onclick=()=>{const g=G;if(g?.mode==='speed'&&g.phase==='done')speedShow(g.view==='all'?'mine':'all')};
@@ -216,7 +218,7 @@ else{T.textContent='0:00';if(mine&&!E.isLocked()){E.lock(true);if(E.drawing()){E
 function list(){const g=G;if(!g?.began){pls.hidden=true;return}pls.hidden=false;const n=now();let h='';
 if(g.mode==='fold'){const ps=g.players.filter(p=>p.part!=null).sort((a,b)=>a.part-b.part);
 h=ps.map(p=>`<div class="${p.id===g.me?'me':''}">${dot(p)}${esc(g.parts[p.part][0])}: ${pn(p)}${g.phase==='done'?` <small>– ${esc(p.desc)}</small>`:''}${p.online?'':' <small>· away</small>'}${g.phase==='sign'&&p.signed?' ✓':''}</div>`).join('')}
-else if(g.mode==='speed'||g.mode==='free')h=(g.mode==='free'&&g.phase!=='done'?`<small>${g.players.filter(p=>p.online).length} of 4 · open – friends can join with the link</small>`:'')+g.players.map(p=>`<div class="${p.id===g.me?'me':''}">${pd(p)} <small>${g.phase==='done'?'':p.signed?'handed in ✓':'painting'}${p.online?'':' · away'}</small></div>`).join('');
+else if(g.mode==='speed'||g.mode==='free')h=(g.mode==='free'&&g.phase!=='done'?`<small>${g.players.filter(p=>p.online).length} of 4 · open – friends can join with the link</small>`:'')+g.players.map(p=>`<div class="${p.id===g.me?'me':''}">${pd(p)} <small>${g.phase==='done'?(Game.badge?.(p.id)||''):p.signed?'handed in ✓':'painting'}${p.online?'':' · away'}</small></div>`).join('');
 else{const L=g.order.length,N=g.set.panels,cur=g.turn;h=g.order.map((id,i)=>{const p=g.players.find(x=>x.id===id),pan=[];for(let j=i;j<N;j+=L)pan.push(j+1);let st='';
 if(g.phase==='plot')st=i===0?'choosing the story':'waits';else if(g.phase==='sign')st=p?.signed?'signed ✓':'signing…';else if(g.phase==='done')st='done';else{const nx=pan.map(x=>x-1).find(j=>j>=cur);
 if(nx==null)st='done';else if(nx===cur)st=n<g.t0?'next':'drawing'+(g.dur?' '+fmt(g.t0+g.dur-n):'');else st=g.dur?'in '+fmt(g.t0+g.dur-n+(nx-cur-1)*(g.dur+PAUSE)+PAUSE):'waits'}
@@ -235,15 +237,15 @@ for(const d of['#gmd','#gpd','#ghat'])if(q(d).open)q(d).close();setUrl(null);ui(
 /* ---------- lobby ---------- */
 const DUR=[[0,'Open end – everyone hands in'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[480,'8 min'],[600,'10 min']],TURN=[[0,'Open end – hand in when done'],[30,'30 s'],[45,'45 s'],[60,'1 min'],[90,'1.5 min'],[120,'2 min'],[180,'3 min'],[300,'5 min']];
 const sel=(id,opts,val,lab,fn)=>{const o=opts.some(x=>x[0]===val)?opts:[...opts,[val,lab(val)]];return`<div class="row"><span>${id}</span><select data-k="${fn}">${o.map(([v,l])=>`<option value="${v}"${v===val?' selected':''}>${l}</option>`).join('')}</select></div>`};
-const tl=v=>v===0?'Open end':fmt(v??300000),SDUR=[...DUR.slice(1),[900,'15 min']],PICK=[['host','The host picks it'],['hat','Draw it from the hat – everybody adds one']];
+const tl=v=>v===0?'Open end':fmt(v??300000),SDUR=[...DUR.slice(1),[900,'15 min']],PICK=[['host','The host picks it'],['hat','Draw it from the hat – everybody adds one']],PUO=[[1,'On – earn ink, buy traps'],[0,'Off']];
 function ui(){const g=G;q('#play').classList.toggle('on',!!g);q('#gshare').hidden=!!g;if(!g)return;const sw=g.mode==='sweep',sp=g.mode==='speed',s=g.set||{},hatM=sp&&s.pick==='hat',hostT=sp&&!hatM;
 q('#gmt').textContent=NAME[g.mode];q('#gex').textContent=EXP[g.mode];q('#glink').value=link(g.room);q('#glb').textContent=g.host?'Invite – send this link to your friends':'Invite link – you can share it too';
 const pl=g.players.map(p=>`<li>${pn(p)}<small>${[p.host?'host':'',p.id===g.me?'you':'',p.online?'':'away'].filter(Boolean).join(' · ')}</small>${p.ready?'<i class="ok">ready ✓</i>':''}${g.mode==='fold'?`<em style="color:${pcol(p.id)}">${esc(p.desc||'…')}</em>`:hatM?`<em style="color:${pcol(p.id)}">“${esc(p.desc||'…')}”</em>`:''}</li>`);while(pl.length<MAX[g.mode])pl.push('<li class="open">open seat</li>');q('#gpl').innerHTML=pl.join('');
 q('#gch').hidden=sw||g.mode==='free';q('#gdesc').textContent=(hostT?g.theme:g.desc)||'…';q('#gchb').textContent=hatM?'Your theme for the hat':hostT?'Theme':'Your character';q('#gchr').hidden=hostT&&!g.host;
 q('#gchs').textContent=hatM?'Everybody puts one theme into the hat. When the game starts, one is drawn – everybody sees which.':hostT&&!g.host?'The host picks the theme.':'';
-const sec=x=>Math.round(x/1000);q('#gsets').innerHTML=g.mode==='free'?'<div>No time limit – everybody hands in when they are done.</div>':g.host?(sp?sel('Time',SDUR,sec(s.dur||300000),v=>fmt(v*1000),'dur')+sel('Theme',PICK,s.pick||'host',String,'pick'):sw?sel('Time per panel',TURN,sec(s.turn??60000),v=>v+' s','turn')+sel('Panels',Array.from({length:9},(_,i)=>[8+i,String(8+i)]),s.panels||8,String,'panels'):sel('Time',DUR,sec(s.dur??300000),v=>v+' s','dur')):
-`<div>${sp?`Time: <b>${tl(s.dur||300000)}</b> · Theme: <b>${hatM?'drawn from the hat':'picked by the host'}</b>`:sw?`Time per panel: <b>${tl(s.turn)}</b> · Panels: <b>${s.panels||8}</b>`:`Time: <b>${tl(s.dur)}</b>`}</div><small>Only the host can change this.</small>`;
-q('#gsets').querySelectorAll('select').forEach(x=>x.onchange=()=>{const k=x.dataset.k,v=k==='pick'?x.value:+x.value;send({t:'set',[k]:k==='panels'||k==='pick'?v:v*1000})});
+const sec=x=>Math.round(x/1000);q('#gsets').innerHTML=g.mode==='free'?'<div>No time limit – everybody hands in when they are done.</div>':g.host?(sp?sel('Time',SDUR,sec(s.dur||300000),v=>fmt(v*1000),'dur')+sel('Theme',PICK,s.pick||'host',String,'pick')+sel('Power-ups',PUO,s.pu===false?0:1,String,'pu'):sw?sel('Time per panel',TURN,sec(s.turn??60000),v=>v+' s','turn')+sel('Panels',Array.from({length:9},(_,i)=>[8+i,String(8+i)]),s.panels||8,String,'panels'):sel('Time',DUR,sec(s.dur??300000),v=>v+' s','dur')):
+`<div>${sp?`Time: <b>${tl(s.dur||300000)}</b> · Theme: <b>${hatM?'drawn from the hat':'picked by the host'}</b> · Power-ups: <b>${s.pu===false?'off':'on'}</b>`:sw?`Time per panel: <b>${tl(s.turn)}</b> · Panels: <b>${s.panels||8}</b>`:`Time: <b>${tl(s.dur)}</b>`}</div><small>Only the host can change this.</small>`;
+q('#gsets').querySelectorAll('select').forEach(x=>x.onchange=()=>{const k=x.dataset.k,v=k==='pick'?x.value:+x.value;send({t:'set',[k]:k==='pu'?!!v:k==='panels'||k==='pick'?v:v*1000})});
 /* ready up: only with a character / a theme for the hat; the host can start when everybody is ready */
 const me=g.players.find(p=>p.id===g.me),rd=q('#gready'),need=g.mode==='fold'||hatM?!!g.desc:hostT?!!g.theme:true;
 rd.disabled=!me||!need||!!g.typing;rd.textContent=me?.ready?'Ready ✓':'Ready up';rd.classList.toggle('on',!me?.ready);
@@ -272,10 +274,10 @@ const touch=()=>{if(G)G.act=Date.now()};vw.addEventListener('pointerdown',touch)
 /* clearing the canvas after a game brings back the normal Quill */
 U.onClear=sc=>{if(G&&(G.phase==='done'||G.view==='done')){leave(true);D.top.getContext('2d').clearRect(0,0,D.w,D.h);return}
 if(G?.began&&sc.startsWith('new')){U.msg('During a game only your own drawing is cleared');return 'all'}};
-U.onWiped=ls=>{const g=G;if(!g?.began||g.phase!=='draw'||g.signed||g.signing)return;const st={k:'wipe',ls,id:rid()};if(g.mode==='sweep'){if(g.view==='turn')sendPanel(st);return}
+U.onWiped=ls=>{const g=G;for(const f of bus)f({t:'local',k:'wipe'});if(!g?.began||g.phase!=='draw'||g.signed||g.signing)return;const st={k:'wipe',ls,id:rid()};if(g.mode==='sweep'){if(g.view==='turn')sendPanel(st);return}
 g.seen.add(st.id);g.log.push({pid:g.me,s:st});send({t:'stroke',s:st})};q('#gleave').onclick=()=>leave();
 const r=QS.get('game');if(r){const go=()=>join(r.toUpperCase(),false);q('#nkd').open?q('#nkd').addEventListener('close',go,{once:true}):go()}
-return{get:()=>G,tl:()=>G?.phase==='done'&&G.build?{...G.build,who:pid=>({name:pname(pid),col:pcol(pid)})}:null,
+return{get:()=>G,listen:f=>bus.push(f),send,now,col:id=>pcol(id),name:id=>pname(id),badge:null,tl:()=>G?.phase==='done'&&G.build?{...G.build,who:pid=>({name:pname(pid),col:pcol(pid)})}:null,
 /* for the timelapse: where everybody's brush is right now */
 marks:()=>{const g=G;if(!g?.began||g.phase==='done')return[];const t=Date.now(),L=[];for(const[pid,c]of Object.entries(CUR))if(!c.h&&t-c.at<1500)L.push({x:c.x,y:c.y,s:c.s,i:c.i,e:c.e,name:pname(pid),col:pcol(pid)});
 if(meCur&&t-meCur.at<1500)L.push({...meCur,name:pname(g.me),col:pcol(g.me)});return L}}})();

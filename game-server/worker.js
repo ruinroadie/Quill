@@ -6,6 +6,7 @@
    - Foldink: up to 4 players, each draws one body part of a figure on folded paper, all at the same time.
    - Sweepcomic: up to 8 players take turns; each draws one comic panel and only sees the panel before.
    - Classic Speedpaint: up to 10 players paint the same theme at the same time; the host picks it, or it is drawn from a hat.
+     With power-ups on, traps thrown at others are passed on ("pu") and the hits are counted for the award.
    In the lobby everybody presses "Ready up"; the host can only start when all are ready.
    Every game ends with all players signing; the signatures go to everybody with the "reveal". */
 const MAX = { free: 4, fold: 4, sweep: 8, speed: 10 }, SIGN_WAIT = 75000, GRACE = 900, PAUSE = 2500;
@@ -29,7 +30,7 @@ export class Room {
   constructor(state) { this.state = state; this.reset(); }
   reset() {
     clearTimeout(this.tm);
-    Object.assign(this, { players: [], mode: 'fold', phase: 'lobby', set: { dur: 300000, turn: 60000, panels: 8, pick: 'host' }, t0: 0, dur: 0,
+    Object.assign(this, { players: [], mode: 'fold', phase: 'lobby', set: { dur: 300000, turn: 60000, panels: 8, pick: 'host', pu: true }, t0: 0, dur: 0,
       strokes: [], sigs: {}, parts: null, order: [], turn: 0, plot: '', theme: '', themeBy: '', base: [], aborted: '' });
   }
 
@@ -48,7 +49,7 @@ export class Room {
   view() {
     return { t: 'state', mode: this.mode, phase: this.phase, set: this.set, t0: this.t0, dur: this.dur, now: Date.now(),
       parts: this.parts, order: this.order, turn: this.turn, plot: this.plot, theme: this.theme, themeBy: this.themeBy,
-      players: this.players.map(p => ({ id: p.id, name: p.name, host: p.host, online: !!p.ws, part: p.part ?? null, desc: p.desc || '', signed: !!this.sigs[p.id], ready: !!p.ready, rot: p.rot || 0, c: p.c })) };
+      players: this.players.map(p => ({ id: p.id, name: p.name, host: p.host, online: !!p.ws, part: p.part ?? null, desc: p.desc || '', signed: !!this.sigs[p.id], ready: !!p.ready, rot: p.rot || 0, c: p.c, hits: p.hits || 0 })) };
   }
   push() { const v = this.view(); for (const p of this.players) if (p.ws) this.send(p.ws, { ...v, you: p.id }) }
   taken(text, p) { const n = norm(text); return !!n && this.players.some(q => q !== p && norm(q.desc) === n) }
@@ -96,6 +97,7 @@ export class Room {
       if ('turn' in m) s.turn = +m.turn === 0 ? 0 : clamp(m.turn, 15000, 600000, s.turn);
       if ('panels' in m) s.panels = Math.round(clamp(m.panels, 8, 16, s.panels));
       if ('pick' in m) s.pick = m.pick === 'hat' ? 'hat' : 'host';
+      if ('pu' in m) s.pu = !!m.pu;                                                  // Speedpaint power-ups on or off
       this.unready(); this.push();                                                   // new rules: everybody confirms again
     }
     else if (m.t === 'start' && p.host && lobby) {
@@ -137,6 +139,11 @@ export class Room {
     }
     else if (m.t === 'cur' && this.phase !== 'lobby' && this.phase !== 'done')                     // where the others' brushes are – passed on, never kept
       this.all({ t: 'cur', pid: p.id, x: +m.x || 0, y: +m.y || 0, s: +m.s || 0, i: m.i | 0, e: !!m.e, d: !!m.d, h: !!m.h }, ws);
+    else if (m.t === 'pu' && this.phase === 'draw' && this.mode === 'speed' && this.set.pu !== false) {   // power-ups: traps thrown at others, and what came of them
+      const o = { t: 'pu', k: String(m.k || '').slice(0, 8), kind: String(m.kind || '').slice(0, 10), from: p.id, to: String(m.to || '').slice(0, 40), by: String(m.by || '').slice(0, 40), b: !!m.b };
+      if (o.k === 'hit') { p.hits = (p.hits || 0) + 1; this.push(); }                 // for the "Toughest artist" award
+      this.all(o, ws);
+    }
     else if (m.t === 'leave') { this.drop(p, true); try { ws.close(1000, 'left') } catch (e) {} }
   }
   later(f, ms) { clearTimeout(this.tm); this.tm = setTimeout(f, Math.max(0, ms)) }

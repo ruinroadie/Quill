@@ -62,7 +62,7 @@ const adjOn=()=>(P.adj.ev!==0||P.adj.gamma!==1||P.adj.sat!==1);
 function lut(){const k=2**P.adj.ev,q=P.adj.sat,L=[.2126,.7152,.0722],m=[];for(let r=0;r<3;r++){for(let c=0;c<3;c++)m.push(k*(L[c]*(1-q)+(r===c?q:0)));m.push(0,0)}m.push(0,0,0,1,0);
 $('#vadjm').setAttribute('values',m.map(v=>+v.toFixed(5)).join(' '));$('#vadjg').querySelectorAll('*').forEach(f=>f.setAttribute('exponent',(1/P.adj.gamma).toFixed(4)))}
 function filters(){const f=[];if(adjOn()){lut();f.push('url(#vadj)')}if(T.val)f.push(P.valMode==='gray'?'grayscale(1)':`url(#nt${P.valMode})`);const nf=f.join(' ');
-if(T.blur)f.push(`blur(${(P.blurAmt/View.s).toFixed(2)}px)`);cvEl.style.filter=f.join(' ');nc.style.filter=nf}
+if(T.blur)f.push(`blur(${(P.blurAmt/View.s).toFixed(2)}px)`);if(typeof Studio!=='undefined'&&Studio.fx)f.push(Studio.fx);cvEl.style.filter=f.join(' ');nc.style.filter=nf}
 /* navigator – floating window: drag the title to move, the corner to resize */
 let nt=0;const wb=nav.querySelector('.wb');
 function paint(){if(!P.nav||nt)return;nt=setTimeout(()=>{nt=0;const{w,h}=E.D,aw=wb.clientWidth-12,ah=wb.clientHeight-12;if(aw<10||ah<10)return;
@@ -114,6 +114,6 @@ function sync(){B.val.classList.toggle('on',T.val);B.blur.classList.toggle('on',
 flipSeg?.up();$('#nfl').classList.toggle('on',P.navFlip);gSeg?.up();colSeg?.up();nav.hidden=!P.nav;if(P.nav)placeNav();rw.hidden=!P.ref;if(P.ref){placeRef();refUI()}filters();guides();paint()}
 View.on.push(()=>{ov.style.transform=cvEl.style.transform;filters();paint()});
 const KEYS={g:'val',q:'blur'};
-return{sync,paint,adj:{v:()=>P.adj,open:()=>!!P.lutOpen,live:()=>adjOn(),set(k,v){P.adj[k]=v;P.adjOn=true;save();sync()},toggle(){act('adj')},reset(){Object.assign(P.adj,{ev:0,gamma:1,sat:1});P.adjOn=true;save();sync()},hook(f){adjHook=f;f()}},release(){Object.keys(H).forEach(k=>press(k,false))},
+return{fx:'',sync,paint,adj:{v:()=>P.adj,open:()=>!!P.lutOpen,live:()=>adjOn(),set(k,v){P.adj[k]=v;P.adjOn=true;save();sync()},toggle(){act('adj')},reset(){Object.assign(P.adj,{ev:0,gamma:1,sat:1});P.adjOn=true;save();sync()},hook(f){adjHook=f;f()}},release(){Object.keys(H).forEach(k=>press(k,false))},
 key(k,down,e){if(KEYS[k]){if(!(down&&e.repeat))press(KEYS[k],down);return true}if(!down)return false;
 if(k==='m'){Input.flip('f');return true}if(k==='o'){act('guides');return true}if(k==='p'){act('ref');return true}if(k==='v'){act('adj');return true}if(k==='n'){act('nav');return true}return false}}})();

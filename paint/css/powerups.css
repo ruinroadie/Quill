@@ -1,0 +1,68 @@
+/* Quill – Speedpaint power-ups: the ink well, the shop, the cards and the traps */
+#pu{position:absolute;left:12px;bottom:84px;z-index:6;width:212px;background:#000c;color:#eee;border-radius:12px;padding:10px 12px;font-size:12px;box-shadow:0 6px 24px #0006;backdrop-filter:blur(6px)}
+#pu[hidden],#pupop[hidden],#pudark[hidden],#pufly[hidden],#pubeat[hidden]{display:none}
+#pu svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#pu svg .f,#pupop svg .f,#putoast svg .f{fill:currentColor}
+#pu .pt{display:flex;align-items:center;gap:6px}
+#pu .drop{color:#ff8a3d;fill:#ff8a3d33!important;width:18px;height:18px}
+#puink{font:600 20px ui-monospace,Menlo,monospace;color:#fff;transition:color .3s}
+#pu .pt span{color:#999}
+#pushop{margin-left:auto;background:var(--ac);color:var(--act);border-color:transparent}
+#pu .pm{height:3px;background:#ffffff1a;border-radius:2px;margin:9px 0 8px;overflow:hidden}
+#pubar{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a3d,#ffb347);transition:width .3s}
+#pu .pg{display:flex;align-items:center;justify-content:space-between;color:#999}
+#putools{display:flex;gap:5px;align-items:center}
+#putools i{width:7px;height:7px;border-radius:50%;border:1px solid #888}
+#putools i.on{background:#ff8a3d;border-color:#ff8a3d}
+#putools em,#puclean em{font-style:normal;font-size:10px;color:#aaa}
+#puclean{display:flex;align-items:center;gap:5px}
+#puclean svg{width:15px;height:15px;transform:rotate(-90deg)}
+#puclean .bg{stroke:#ffffff22}
+#puclean .fg{stroke:#5fd068;stroke-dasharray:47.1;stroke-dashoffset:47.1;transition:stroke-dashoffset .5s linear}
+#puhalf{display:block;color:#888;font-size:10.5px;margin-top:7px}
+#puhalf:empty{display:none}
+#puhand{display:flex;gap:6px;margin-top:9px}
+#puhand .card{flex:1;height:44px;min-height:0;padding:0;border-radius:8px;display:grid;place-items:center;background:#ff8a3d1f;border:1px solid #ff8a3d66;color:#ffb347}
+#puhand .card svg{width:22px;height:22px}
+#puhand button.card:hover{background:#ff8a3d40}
+#puhand .card.def{background:#5fd0681a;border-color:#5fd06866;color:#7fe08a}
+#puhand .card.none{background:none;border:1px dashed #ffffff22}
+#pufx{display:flex;flex-direction:column;gap:3px;margin-top:8px}
+#pufx:empty{display:none}
+#pufx span{display:flex;align-items:center;gap:6px;font-size:11px}
+#pufx .hit{color:#ff7a6b}
+#pufx .good{color:#7fe08a}
+#pufx svg{width:13px;height:13px}
+#pupop{position:absolute;left:236px;bottom:84px;z-index:7;width:min(380px,calc(100% - 260px));max-height:calc(100% - 140px);overflow:auto;background:var(--pn);color:var(--fg,#eee);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px #0008;font-size:12px}
+#pupop h4{margin:4px 0 8px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);font-weight:600;display:flex;align-items:center;gap:6px}
+#pupop h4 small{text-transform:none;letter-spacing:0;font-weight:400}
+#pupop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#pupop .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+#pupop .it{display:grid;grid-template-columns:22px 1fr auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;height:auto;min-height:0;padding:7px 9px;border-radius:8px}
+#pupop .it svg{grid-row:1/3;color:#ff8a3d}
+#pupop .it.def svg{color:#5fd068}
+#pupop .it b{grid-column:2;grid-row:1;font-size:12px;font-weight:600}
+#pupop .it small{grid-column:2/4;color:var(--mu);font-size:10.5px;line-height:1.3;white-space:normal}
+#pupop .it em{grid-column:3;font-style:normal;font:600 12px ui-monospace,Menlo,monospace;color:#ff8a3d;grid-row:1}
+#pupop .it em:before{content:"● ";font-size:8px;vertical-align:2px}
+#pupop .how{border-top:1px solid var(--bd);padding-top:9px;color:var(--mu);font-size:11px;line-height:1.55}
+#pupop .how b{display:block;color:var(--fg,#ddd);margin-bottom:2px}
+#pupop .full{display:block;color:#ff7a6b;margin-top:6px}
+#pupop .who{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;justify-content:flex-start}
+#pupop .who i{width:10px;height:10px;border-radius:50%}
+#pupop .who.rnd{color:var(--mu)}
+#putoast{position:absolute;left:50%;top:98px;transform:translateX(-50%);z-index:8;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#putoast .pf{display:flex;align-items:center;gap:7px;background:#000d;color:#eee;padding:6px 14px;border-radius:16px;font-size:12px;white-space:nowrap;animation:pfin .25s ease-out,pfout .5s ease-in 1.7s forwards}
+#putoast .pf b{color:#ffb347}
+#putoast .pf.me{animation:pfin .25s ease-out,pfout .5s ease-in 3.1s forwards}
+#putoast .pf.bad{background:#b3261ee6;color:#fff;font-size:14px;padding:9px 18px;animation:pfin .3s cubic-bezier(.2,1.6,.4,1),pfout .5s ease-in 3.1s forwards}
+#putoast .pf.bad b{color:#fff}
+#putoast svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pfin{from{opacity:0;transform:translateY(-8px) scale(.9)}}
+@keyframes pfout{to{opacity:0;transform:translateY(-6px)}}
+#pudark{position:absolute;inset:0;z-index:4;pointer-events:none}
+#pufly{position:absolute;left:0;top:0;z-index:6;cursor:crosshair;transform-origin:50% 50%}
+#pufly i{display:block;width:100%;height:100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='62' rx='34' ry='30' fill='%23000' opacity='.25'/%3E%3Cellipse cx='32' cy='40' rx='20' ry='12' fill='%23cfe3ff' opacity='.55' transform='rotate(-30 32 40)'/%3E%3Cellipse cx='68' cy='40' rx='20' ry='12' fill='%23cfe3ff' opacity='.55' transform='rotate(30 68 40)'/%3E%3Cellipse cx='50' cy='58' rx='13' ry='22' fill='%23222'/%3E%3Ccircle cx='50' cy='32' r='10' fill='%23333'/%3E%3Ccircle cx='45' cy='29' r='4' fill='%23a11'/%3E%3Ccircle cx='55' cy='29' r='4' fill='%23a11'/%3E%3Cpath d='M38 50 24 46M38 60 22 62M38 70 26 78M62 50 76 46M62 60 78 62M62 70 74 78' stroke='%23222' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat;animation:buzz .09s linear infinite alternate}
+@keyframes buzz{to{transform:translate(1px,-1px) rotate(2deg)}}
+#pubeat{position:absolute;left:50%;top:54px;transform:translateX(-50%);z-index:7;pointer-events:none;font:600 13px system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:6px 18px;border-radius:16px;background:#b3261ecc;color:#fff;transition:background .08s}
+#pubeat.on{background:#2e7d32dd}
