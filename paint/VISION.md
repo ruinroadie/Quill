@@ -24,7 +24,7 @@ Was etablierte Programme heute bieten und wo sie hakeln:
 - **Viewer-Regler** (Exposure/Gamma/Saturation) sind nur eine Vorschau wie eine LUT – sie verändern nie Pixel.
 
 ## Stand
-- ✅ **Stufe 1 – Studio-Leiste** (Dez. 2026): Values, Flip, Guides, Blur, Navigator.
+- ✅ **Stufe 1 – Studio-Leiste** (Dez. 2026): Values (am 15.12.2026 wieder entfernt), Flip, Guides, Blur, Navigator.
 - ✅ **Stufe 2 – Referenzfenster 2D** (Dez. 2026): laden/einfügen/ziehen, spiegeln, Schwarz/Weiß, Pipette, mehrere Bilder.
 - ✅ **Transformieren** und **Viewer-LUT** (Dez. 2026).
 - ✅ **Ebenenmasken, signierter Export, Studio-Leiste oben** (Dez. 2026).
@@ -44,6 +44,7 @@ Was etablierte Programme heute bieten und wo sie hakeln:
 - ✅ **Sweepcomic als echte Comic-Seite** (15.12.2026): Panels in verschiedenen Formaten, Reihen mit 1–3 Panels, Ränder teils schräg (für alle gleich, aus dem Raum-Code). Jedes Panel wird groß gezeichnet und in seine Form auf der Seite eingepasst. Text-Werkzeug entfernt.
 - ✅ **Power-ups für Speedpaint** (15.12.2026, Experiment auf `poc/powerups`): Tinte als Währung (Tintenzähler, mutige Striche, alle Medien, eine Minute ohne Radieren, Gratiskarte zur Halbzeit), Laden, Hand mit 3 Karten, 11 Fallen + Fixierspray + Stern, Auszeichnung „Toughest artist“. Fallen ändern nur Sicht oder Pinsel für ein paar Sekunden, nie das Bild der anderen.
 - ✅ **Schlanke, schwebende Oberfläche** (15.12.2026, nach Entwürfen des Nutzers): drei Pillen-Leisten über der Leinwand (Logo · Menu · Social Hub · Teilen | Medien · Zoom | Reference · Flip H · Guide · Navigator · Hell/Dunkel), Teilen-Menü mit PNG und Timelapse, Ebenen als schwebende Karte, Regler-Leiste mit Lineal und Wertekästchen, neues Quill-Logo (Q mit goldener Feder) auch als Favicon.
+- ✅ **Feinschliff** (15.12.2026): eigener Name schimmernd in der Regler-Leiste, Logo in Orange, rote Lavalampe statt Umgebungslicht, Ebenen-Karte rechts (Linkshänder: links), H blendet die ganze Oberfläche aus, Mond/Sonne-Schalter statt Werte-Check (Werte-Check entfernt), Chat in allen Spielen, Speedpaint bis 60 Minuten ohne fremde Pinsel, Sweepcomic 4–16 Panels.
 - ✅ **Fokus Zeichnen** (14.12.2026): nur noch Bleistift, Kohle (Standard) und Feder; Papier-Grundebene aus erzeugter Textur (keine Bilddatei), deren Körnung Bleistift- und Kohlestriche aufnimmt; Format 4:5 (1600×2000, groß 2400×3000). Radierer radiert sauber ohne Körnung. Sicherung der Vollversion: Branch `backup/261214-vollversion`.
 - ✅ **Freie Schimmer-Regler & Text** (Dez. 2026): Größe/Deckkraft als freistehende, wabernde Lichtsäulen (Halo + Kern, Haarlinien-Skala, scharfe Indexlinie) ohne Kasten. Text-Werkzeug (W): Textebenen bleiben scharf und editierbar (Schrift, Größe, fett/kursiv, Ausrichtung, Zeilenabstand, Laufweite, Textbox mit Umbruch, Fit in Auswahl/Leinwand); Transform skaliert/dreht verlustfrei; Malen darauf rastert automatisch.
 - ✅ **Oberfläche im Nuke-Stil** (Dez. 2026): Regler-Leiste, einklappbares Panel mit Farbrad, Linkshänder-Layout, Zentimeter-Raster.

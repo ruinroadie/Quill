@@ -4,7 +4,8 @@ const UI=(()=>{const E=Engine,D=E.D,U={tool:'draw'};let dr=0;
 const KEY='quill.ui',Q={panel:false,rail:true,lefty:false,theme:'dark',grid:true,amb:false,cm:0,secs:{},cmode:'HSB'};
 try{Object.assign(Q,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 /* the slim floating interface (Dec. 2026): layers start folded away, no glow – once */
-if(!Q.ui2){Q.ui2=1;Q.panel=false;Q.amb=false}
+if(!Q.ui2){Q.ui2=1;Q.panel=false}
+if(!Q.ui3){Q.ui3=1;Q.amb=true}   /* the red lava lamp glows from the start */
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Q))}catch(e){}};
 const _h2r=(h,s,v)=>{s/=100;v/=100;const f=n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1))))};return[f(5),f(3),f(1)]};
 const msg=t=>{$('#st').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('#st').textContent='',2500)};
@@ -91,7 +92,7 @@ const ask=U.ask=(t,txt,ok,fn)=>{$('#askt').textContent=t;$('#askp').textContent=
 function layout(){const r=document.documentElement;r.dataset.theme=Q.theme;r.style.setProperty('--cm',Q.cm?Q.cm+'px':'1cm');
 $('#main').classList.toggle('lefty',Q.lefty);$('#panel').classList.toggle('closed',!Q.panel);$('#dock').classList.toggle('closed',!Q.rail);
 $('#tp').classList.toggle('on',Q.panel);$('#tr').classList.toggle('on',Q.rail);vw.classList.toggle('nogrid',!Q.grid);$('#sgr').checked=Q.grid;vw.classList.toggle('noamb',!Q.amb);$('#samb').checked=Q.amb;
-$('#tlh').classList.toggle('on',Q.lefty);$('#tth').innerHTML=Q.theme==='dark'?'<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>':'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+$('#tlh').classList.toggle('on',Q.lefty);$('#tth').innerHTML=`<i class="${Q.theme==='dark'?'on':''}"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></i><i class="${Q.theme!=='dark'?'on':''}"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></i>`;
 document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('closed',!!Q.secs[s.dataset.k]));Studio.paint();U.amb?.()}
 const setQ=(k,v)=>{Q[k]=v;save();layout()};
 $('#tp').onclick=()=>setQ('panel',!Q.panel);

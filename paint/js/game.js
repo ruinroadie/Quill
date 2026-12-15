@@ -49,6 +49,7 @@ if(m.t==='state'){g.cols=g.cols||{};g.names=g.names||{};for(const p of m.players
 const mine=m.players.find(p=>p.id===m.you);if(mine?.desc)g.desc=mine.desc;if(g.keep&&g.host&&!g.baseSent)sendBase();if(mine?.signed)g.signed=true;
 if(g.mode==='free'){if(m.phase!=='lobby'&&!g.began)freeStart(m);g.phase=m.phase}else if(g.mode==='fold'){if(m.phase!=='lobby'&&!g.began)foldStart(m);g.phase=m.phase}else if(g.mode==='speed'){if(m.phase!=='lobby'&&!g.began)speedStart(m);g.phase=m.phase}else{g.phase=m.phase;sweep()}
 if(g.began&&m.phase==='sign'&&!g.signed&&!g.signing)timeUp();ui();list();return}
+if(m.t==='chat'){chatAdd(m.list);return}
 if(m.t==='cur'){CUR[m.pid]={...m,at:Date.now()};drawCur();return}
 if(m.t==='base'){onBase(m);return}
 if(m.t==='note'){U.msg(m.text);list();return}
@@ -158,13 +159,13 @@ const baseDraw=b=>{const L=b.owner===G.me?D.layers:E.group(b.owner);for(const[l,
 function flush(){const g=G;if(!g?.pend?.length||E.drawing())return;for(const m of g.pend)E.replay(m.s,null,null,m.pid===g.me?null:m.pid);g.pend=[];U.dirty()}
 function freeReveal(sigs){const g=G;if(g.revealed)return;g.revealed=true;flush();U.unsign?.();bake(sigs);const W=D.w,H=D.h;
 g.build={page:`new${W}x${H}`,pre:()=>g.base&&baseDraw(g.base),ops:g.log.map(z=>[z.s,null,null,z.pid===g.me?null:z.pid,z.pid]),top:t=>foldSigs(t,sigs,W,H)};U.signed=true;U.ref();tick();list();U.msg('Finished! Drawn by '+g.players.map(p=>p.name).join(', '))}
-/* ---------- the other players' brushes: their tip outline in their colour, with a small name tag – in every game ---------- */
+/* ---------- the other players' brushes: their tip outline in their colour, with a small name tag – in every game but Speedpaint (there everybody paints alone) ---------- */
 const curs=q('#gcurs'),CUR={};let lastCur=0,meCur=null;
 function sendCur(e,hide){const g=G;if(!g?.began||g.phase==='lobby'||g.phase==='done')return;if(hide){meCur=null;return send({t:'cur',h:1})}
 if(g.mode==='sweep'&&g.view!=='turn')return;const t=performance.now();if(t-lastCur<60)return;lastCur=t;
-const[x,y]=View.toDoc(e.clientX,e.clientY),o=U.opts();meCur={x,y,s:o.size,i:o.i,e:o.erase,at:Date.now()};send({t:'cur',x:Math.round(x),y:Math.round(y),s:Math.round(o.size),i:o.i,e:o.erase,d:e.buttons>0})}
+const[x,y]=View.toDoc(e.clientX,e.clientY),o=U.opts();meCur={x,y,s:o.size,i:o.i,e:o.erase,at:Date.now()};if(g.mode==='speed')return;send({t:'cur',x:Math.round(x),y:Math.round(y),s:Math.round(o.size),i:o.i,e:o.erase,d:e.buttons>0})}
 vw.addEventListener('pointermove',e=>sendCur(e));vw.addEventListener('pointerleave',()=>sendCur(null,true));
-function drawCur(){const g=G;if(!g||g.phase==='done'){curs.innerHTML='';return}const M=View.m(),t=Date.now(),mir=View.f*View.fy<0;let h='';
+function drawCur(){const g=G;if(!g||g.phase==='done'||g.mode==='speed'){curs.innerHTML='';return}const M=View.m(),t=Date.now(),mir=View.f*View.fy<0;let h='';
 for(const[pid,c]of Object.entries(CUR)){if(c.h||t-c.at>4000||!g.players.some(p=>p.id===pid))continue;const p=M.transformPoint({x:c.x,y:c.y}),b=E.BR[c.i]||E.BR[0],d=Math.max(8,c.s*View.s),nib=!c.e&&b.asp,hh=nib?Math.max(4,d*b.asp):d,
 an=(nib?(mir?-b.nib:b.nib)*180/Math.PI:0)+View.r,col=pcol(pid),fade=t-c.at>2500?.35:1;
 h+=`<div class="gc" style="transform:translate(${p.x}px,${p.y}px);opacity:${fade}"><i style="width:${d}px;height:${hh}px;margin:${-hh/2}px 0 0 ${-d/2}px;border-color:${col};border-radius:${!c.e&&b.rect?'2px':'50%'};transform:rotate(${an}deg)${c.d?`;background:${col}33`:''}"></i><span style="background:${col};left:${d/2+4}px;top:${Math.min(hh/2,24)}px">${esc(pname(pid))}</span></div>`}
@@ -232,18 +233,18 @@ U.ask('Game stopped',`${name} left the game, so it was stopped. Everything drawn
 q('#lfoot').insertAdjacentHTML('beforeend','<button id="gshare" class="mini" title="Open this canvas as a shared Free roaming session – your drawing stays, up to 3 friends join with a link and draw on layers of their own"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.6"/><circle cx="16.5" cy="9.5" r="2.1"/><path d="M3.5 18.5c.6-3 2.4-4.5 4.5-4.5s3.9 1.5 4.5 4.5M14 14.3c2.3-.4 4.3.9 5 4.2"/></svg>Share canvas</button>');
 q('#gshare').onclick=()=>{if(!G)join(newCode(),true,'free',true)};
 /* ---------- leaving ---------- */
-function leave(silent){const g=G;if(!g)return;g.left=true;send({t:'leave'});try{g.ws?.close()}catch(e){}G=null;for(const k in CUR)delete CUR[k];curs.innerHTML='';meCur=null;clearInterval(tk);hud.hidden=true;pls.hidden=true;gov.innerHTML='';D.gclip=null;E.lock(false);U.signed=false;U.unsign?.();
+function leave(silent){const g=G;if(!g)return;g.left=true;send({t:'leave'});try{g.ws?.close()}catch(e){}G=null;chatOff();for(const k in CUR)delete CUR[k];curs.innerHTML='';meCur=null;clearInterval(tk);hud.hidden=true;pls.hidden=true;gov.innerHTML='';D.gclip=null;E.lock(false);U.signed=false;U.unsign?.();
 for(const d of['#gmd','#gpd','#ghat'])if(q(d).open)q(d).close();setUrl(null);ui();if(!silent)U.msg('You left the game')}
 /* ---------- lobby ---------- */
 const DUR=[[0,'Open end – everyone hands in'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[480,'8 min'],[600,'10 min']],TURN=[[0,'Open end – hand in when done'],[30,'30 s'],[45,'45 s'],[60,'1 min'],[90,'1.5 min'],[120,'2 min'],[180,'3 min'],[300,'5 min']];
 const sel=(id,opts,val,lab,fn)=>{const o=opts.some(x=>x[0]===val)?opts:[...opts,[val,lab(val)]];return`<div class="row"><span>${id}</span><select data-k="${fn}">${o.map(([v,l])=>`<option value="${v}"${v===val?' selected':''}>${l}</option>`).join('')}</select></div>`};
-const tl=v=>v===0?'Open end':fmt(v??300000),SDUR=[...DUR.slice(1),[900,'15 min']],PICK=[['host','The host picks it'],['hat','Draw it from the hat – everybody adds one']],PUO=[[1,'On – earn ink, buy traps'],[0,'Off']];
+const tl=v=>v===0?'Open end':fmt(v??300000),SDUR=[...DUR.slice(1),[900,'15 min'],[1800,'30 min'],[2700,'45 min'],[3600,'60 min']],PICK=[['host','The host picks it'],['hat','Draw it from the hat – everybody adds one']],PUO=[[1,'On – earn ink, buy traps'],[0,'Off']];
 function ui(){const g=G;q('#play').classList.toggle('on',!!g);q('#gshare').hidden=!!g;if(!g)return;const sw=g.mode==='sweep',sp=g.mode==='speed',s=g.set||{},hatM=sp&&s.pick==='hat',hostT=sp&&!hatM;
 q('#gmt').textContent=NAME[g.mode];q('#gex').textContent=EXP[g.mode];q('#glink').value=link(g.room);q('#glb').textContent=g.host?'Invite – send this link to your friends':'Invite link – you can share it too';
 const pl=g.players.map(p=>`<li>${pn(p)}<small>${[p.host?'host':'',p.id===g.me?'you':'',p.online?'':'away'].filter(Boolean).join(' · ')}</small>${p.ready?'<i class="ok">ready ✓</i>':''}${g.mode==='fold'?`<em style="color:${pcol(p.id)}">${esc(p.desc||'…')}</em>`:hatM?`<em style="color:${pcol(p.id)}">“${esc(p.desc||'…')}”</em>`:''}</li>`);while(pl.length<MAX[g.mode])pl.push('<li class="open">open seat</li>');q('#gpl').innerHTML=pl.join('');
 q('#gch').hidden=sw||g.mode==='free';q('#gdesc').textContent=(hostT?g.theme:g.desc)||'…';q('#gchb').textContent=hatM?'Your theme for the hat':hostT?'Theme':'Your character';q('#gchr').hidden=hostT&&!g.host;
 q('#gchs').textContent=hatM?'Everybody puts one theme into the hat. When the game starts, one is drawn – everybody sees which.':hostT&&!g.host?'The host picks the theme.':'';
-const sec=x=>Math.round(x/1000);q('#gsets').innerHTML=g.mode==='free'?'<div>No time limit – everybody hands in when they are done.</div>':g.host?(sp?sel('Time',SDUR,sec(s.dur||300000),v=>fmt(v*1000),'dur')+sel('Theme',PICK,s.pick||'host',String,'pick')+sel('Power-ups',PUO,s.pu===false?0:1,String,'pu'):sw?sel('Time per panel',TURN,sec(s.turn??60000),v=>v+' s','turn')+sel('Panels',Array.from({length:9},(_,i)=>[8+i,String(8+i)]),s.panels||8,String,'panels'):sel('Time',DUR,sec(s.dur??300000),v=>v+' s','dur')):
+const sec=x=>Math.round(x/1000);q('#gsets').innerHTML=g.mode==='free'?'<div>No time limit – everybody hands in when they are done.</div>':g.host?(sp?sel('Time',SDUR,sec(s.dur||300000),v=>fmt(v*1000),'dur')+sel('Theme',PICK,s.pick||'host',String,'pick')+sel('Power-ups',PUO,s.pu===false?0:1,String,'pu'):sw?sel('Time per panel',TURN,sec(s.turn??60000),v=>v+' s','turn')+sel('Panels',Array.from({length:13},(_,i)=>[4+i,String(4+i)]),s.panels||8,String,'panels'):sel('Time',DUR,sec(s.dur??300000),v=>v+' s','dur')):
 `<div>${sp?`Time: <b>${tl(s.dur||300000)}</b> · Theme: <b>${hatM?'drawn from the hat':'picked by the host'}</b> · Power-ups: <b>${s.pu===false?'off':'on'}</b>`:sw?`Time per panel: <b>${tl(s.turn)}</b> · Panels: <b>${s.panels||8}</b>`:`Time: <b>${tl(s.dur)}</b>`}</div><small>Only the host can change this.</small>`;
 q('#gsets').querySelectorAll('select').forEach(x=>x.onchange=()=>{const k=x.dataset.k,v=k==='pick'?x.value:+x.value;send({t:'set',[k]:k==='pu'?!!v:k==='panels'||k==='pick'?v:v*1000})});
 /* ready up: only with a character / a theme for the hat; the host can start when everybody is ready */
@@ -277,7 +278,20 @@ if(G?.began&&sc.startsWith('new')){U.msg('During a game only your own drawing is
 U.onWiped=ls=>{const g=G;for(const f of bus)f({t:'local',k:'wipe'});if(!g?.began||g.phase!=='draw'||g.signed||g.signing)return;const st={k:'wipe',ls,id:rid()};if(g.mode==='sweep'){if(g.view==='turn')sendPanel(st);return}
 g.seen.add(st.id);g.log.push({pid:g.me,s:st});send({t:'stroke',s:st})};q('#gleave').onclick=()=>leave();
 const r=QS.get('game');if(r){const go=()=>join(r.toUpperCase(),false);q('#nkd').open?q('#nkd').addEventListener('close',go,{once:true}):go()}
+/* ---------- the chat box: in every game – inside the lobby window, and as a small card on the canvas while you play ---------- */
+const gc=document.createElement('div');gc.id='gchat';gc.hidden=true;gc.innerHTML='<button id="gcth" title="Show or hide the chat">Chat <i id="gcn" hidden></i></button><div id="gcl"></div><form id="gcf"><input id="gci" maxlength="200" placeholder="Say something…" autocomplete="off"><button>Send</button></form>';
+const gcl=gc.querySelector('#gcl'),gcn=gc.querySelector('#gcn');let unread=0;
+const chatTo=inLobby=>{if(inLobby)dlg.lastElementChild.before(gc);else document.getElementById('vw').append(gc);gc.classList.toggle('inl',inLobby);gc.hidden=!G;if(inLobby)chatRead()};
+const chatRead=()=>{unread=0;gcn.hidden=true};
+const sm=dlg.showModal.bind(dlg);dlg.showModal=()=>{chatTo(true);sm()};dlg.addEventListener('close',()=>chatTo(false));
+function chatAdd(L){const g=G;if(!g)return;for(const c of L){const d=document.createElement('div'),mine=c.pid===g.me;d.className=c.sys?'sys':mine?'me':'';d.style.color=c.c!=null?PCOL[c.c%PCOL.length]:pcol(c.pid);d.innerHTML=c.sys?`${esc(c.name)} ${esc(c.text)}`:`<b>${esc(c.name)}</b> ${esc(c.text)}`;gcl.append(d);
+if(!mine&&!c.sys&&(gc.classList.contains('shut')||gc.hidden)){unread++;gcn.textContent=unread;gcn.hidden=false}}
+while(gcl.children.length>80)gcl.firstChild.remove();gcl.scrollTop=gcl.scrollHeight}
+gc.querySelector('#gcf').onsubmit=e=>{e.preventDefault();const i=gc.querySelector('#gci'),t=i.value.trim();if(t&&G)send({t:'chat',text:t});i.value=''};
+gc.querySelector('#gcth').onclick=()=>{if(gc.classList.contains('inl'))return;gc.classList.toggle('shut');if(!gc.classList.contains('shut')){chatRead();gcl.scrollTop=gcl.scrollHeight}};
+gc.addEventListener('keydown',e=>{if(e.key==='Escape')gc.querySelector('#gci').blur();e.stopPropagation()});
+const chatOff=()=>{gc.hidden=true;gcl.innerHTML='';chatRead()};
 return{get:()=>G,listen:f=>bus.push(f),send,now,col:id=>pcol(id),name:id=>pname(id),badge:null,tl:()=>G?.phase==='done'&&G.build?{...G.build,who:pid=>({name:pname(pid),col:pcol(pid)})}:null,
 /* for the timelapse: where everybody's brush is right now */
-marks:()=>{const g=G;if(!g?.began||g.phase==='done')return[];const t=Date.now(),L=[];for(const[pid,c]of Object.entries(CUR))if(!c.h&&t-c.at<1500)L.push({x:c.x,y:c.y,s:c.s,i:c.i,e:c.e,name:pname(pid),col:pcol(pid)});
+marks:()=>{const g=G;if(!g?.began||g.phase==='done')return[];const t=Date.now(),L=[];for(const[pid,c]of Object.entries(g.mode==='speed'?{}:CUR))if(!c.h&&t-c.at<1500)L.push({x:c.x,y:c.y,s:c.s,i:c.i,e:c.e,name:pname(pid),col:pcol(pid)});
 if(meCur&&t-meCur.at<1500)L.push({...meCur,name:pname(g.me),col:pcol(g.me)});return L}}})();

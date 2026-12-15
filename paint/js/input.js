@@ -33,7 +33,7 @@ vw.addEventListener('wheel',e=>{e.preventDefault();if(e.altKey)View.set({r:View.
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 const typing=e=>/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='range'&&e.target.type!=='checkbox'||e.target.isContentEditable;
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
-if(mod&&k==='f'){e.preventDefault();flip();return}if(typing(e))return;if(k==='tab'){e.preventDefault();UI.focus();return}
+if(mod&&k==='f'){e.preventDefault();flip();return}if(typing(e))return;if(k==='tab'||k==='h'&&!mod){e.preventDefault();UI.focus();return}
 if(e.code==='Space'){e.preventDefault();space=true;vw.classList.add('pan');return}if(mod)return;
 if(k==='r'){if(!e.repeat){rot=true;vw.classList.add('rot')}return}if(k==='e'){UI.setTool('erase');return}if(k>='1'&&k<='4'){UI.stage(+k-1);return}if(Studio.key(k,true,e))return;if(k==='b')UI.setTool('draw');else if(k==='0')View.fit();else if(k==='['||k===']')UI.size(k==='['?.85:1.18)});
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='r'){rot=false;vw.classList.remove('rot')}if(e.code==='Space'){e.preventDefault();space=false;vw.classList.remove('pan')}Studio.key(e.key.toLowerCase(),false,e)});

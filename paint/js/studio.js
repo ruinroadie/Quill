@@ -1,7 +1,7 @@
 "use strict";
-/* ================= studio/ : view-only painter checks – values, flip, guides, blur, navigator (never change the artwork) ================= */
+/* ================= studio/ : view-only painter checks – flip, guides, blur, navigator (never change the artwork) ================= */
 const Studio=(()=>{const E=Engine,ov=$('#ov'),nav=$('#navw'),nc=nav.querySelector('canvas'),nx=nc.getContext('2d'),KEY='quill.studio';
-const T={val:false,blur:false};let P={valMode:'gray',guides:false,set:{thirds:true},gridOp:70,gridCol:'auto',spiral:0,blurAmt:6,nav:false,nw:null,ref:false,rw:null,adj:{ev:0,gamma:1,sat:1},adjOn:true,gx:{r:0,s:100,x:0,y:0},navFlip:true};
+const T={blur:false};let P={valMode:'gray',guides:false,set:{thirds:true},gridOp:70,gridCol:'auto',spiral:0,blurAmt:6,nav:false,nw:null,ref:false,rw:null,adj:{ev:0,gamma:1,sat:1},adjOn:true,gx:{r:0,s:100,x:0,y:0},navFlip:true};
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const IC={val:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',flip:'<path d="M12 3v18M9 7 4 17h5zM15 7l5 10h-5z"/>',
@@ -20,8 +20,6 @@ const sb=el('div',{class:'sb'},b),g=el('div',{class:'sg'},sb);B[id]=b;
 if(popFn){const p=el('div',{class:'pop',hidden:''},...popFn());const m=el('button',{class:'more',title:label+' options','aria-label':label+' options',onclick:()=>{const h=p.hidden;pops.forEach(q=>q.hidden=true);p.hidden=!h}});sb.append(m);g.append(p);pops.push(p)}
 ($('#st-'+id)||document.body).append(g)}
 const act=id=>{if(id==='flip')Input.flip('f');else if(id==='guides'){P.guides=!P.guides;if(P.guides&&!GD.some(([k])=>P.set[k]))P.set.thirds=true;save();sync()}else if(id==='nav'){P.nav=!P.nav;save();sync()}else if(id==='ref'){P.ref=!P.ref;save();sync()}else if(id==='adj'){P.lutOpen=!P.lutOpen;save();sync()}};
-tool('val','Values','G','Values (G) – see your painting in black and white to judge light and dark without color. Tap to toggle, hold to peek.',
-()=>[el('h4',{},'Show as'),seg([['gray','Grayscale'],['3','3 values'],['5','5 values']],v=>P.valMode===v,v=>{P.valMode=v;T.val=true;save();sync()}),el('small',{},'3 or 5 values simplify your painting into big light and dark shapes (notan) – the quickest composition check.')],{hold:1});
 let flipSeg;tool('flip','Flip H','M','Flip (M or Ctrl/Cmd+F) – mirror the view to spot drawing mistakes with fresh eyes. Your painting is not changed.',
 ()=>[el('h4',{},'Mirror'),flipSeg=seg([['f','Horizontal'],['fy','Vertical']],a=>View[a]<0,a=>Input.flip(a),1)]);
 let gSeg,colSeg,gxRows=[],adjHook=null;
@@ -61,7 +59,7 @@ ov.innerHTML=`<clipPath id="ovc"><rect width="${w}" height="${h}"/></clipPath><g
 const adjOn=()=>(P.adj.ev!==0||P.adj.gamma!==1||P.adj.sat!==1);
 function lut(){const k=2**P.adj.ev,q=P.adj.sat,L=[.2126,.7152,.0722],m=[];for(let r=0;r<3;r++){for(let c=0;c<3;c++)m.push(k*(L[c]*(1-q)+(r===c?q:0)));m.push(0,0)}m.push(0,0,0,1,0);
 $('#vadjm').setAttribute('values',m.map(v=>+v.toFixed(5)).join(' '));$('#vadjg').querySelectorAll('*').forEach(f=>f.setAttribute('exponent',(1/P.adj.gamma).toFixed(4)))}
-function filters(){const f=[];if(adjOn()){lut();f.push('url(#vadj)')}if(T.val)f.push(P.valMode==='gray'?'grayscale(1)':`url(#nt${P.valMode})`);const nf=f.join(' ');
+function filters(){const f=[];if(adjOn()){lut();f.push('url(#vadj)')}const nf=f.join(' ');
 if(T.blur)f.push(`blur(${(P.blurAmt/View.s).toFixed(2)}px)`);if(typeof Studio!=='undefined'&&Studio.fx)f.push(Studio.fx);cvEl.style.filter=f.join(' ');nc.style.filter=nf}
 /* navigator – floating window: drag the title to move, the corner to resize */
 let nt=0;const wb=nav.querySelector('.wb');
@@ -110,10 +108,10 @@ rb.ondblclick=e=>{if(RF[ri]&&!e.target.closest('.knobs')){fitRef(RF[ri]);drawRef
 addEventListener('dragover',e=>{e.preventDefault();rw.classList.add('drop')});addEventListener('dragleave',e=>{if(!e.relatedTarget)rw.classList.remove('drop')});
 addEventListener('drop',e=>{e.preventDefault();rw.classList.remove('drop');[...(e.dataTransfer?.files||[])].forEach(addImg)});
 addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));if(it.length){e.preventDefault();it.forEach(i=>addImg(i.getAsFile()))}});
-function sync(){B.val.classList.toggle('on',T.val);B.blur.classList.toggle('on',T.blur);B.flip.classList.toggle('on',View.f<0||View.fy<0);B.guides.classList.toggle('on',P.guides);B.nav.classList.toggle('on',P.nav);B.ref.classList.toggle('on',P.ref);gxRows.forEach(r=>r.up());B.adj.classList.toggle('on',!!P.lutOpen);B.adj.classList.toggle('dot',!P.lutOpen&&adjOn());adjHook?.();
+function sync(){B.blur.classList.toggle('on',T.blur);B.flip.classList.toggle('on',View.f<0||View.fy<0);B.guides.classList.toggle('on',P.guides);B.nav.classList.toggle('on',P.nav);B.ref.classList.toggle('on',P.ref);gxRows.forEach(r=>r.up());B.adj.classList.toggle('on',!!P.lutOpen);B.adj.classList.toggle('dot',!P.lutOpen&&adjOn());adjHook?.();
 flipSeg?.up();$('#nfl').classList.toggle('on',P.navFlip);gSeg?.up();colSeg?.up();nav.hidden=!P.nav;if(P.nav)placeNav();rw.hidden=!P.ref;if(P.ref){placeRef();refUI()}filters();guides();paint()}
 View.on.push(()=>{ov.style.transform=cvEl.style.transform;filters();paint()});
-const KEYS={g:'val',q:'blur'};
+const KEYS={q:'blur'};
 return{fx:'',sync,paint,adj:{v:()=>P.adj,open:()=>!!P.lutOpen,live:()=>adjOn(),set(k,v){P.adj[k]=v;P.adjOn=true;save();sync()},toggle(){act('adj')},reset(){Object.assign(P.adj,{ev:0,gamma:1,sat:1});P.adjOn=true;save();sync()},hook(f){adjHook=f;f()}},release(){Object.keys(H).forEach(k=>press(k,false))},
 key(k,down,e){if(KEYS[k]){if(!(down&&e.repeat))press(KEYS[k],down);return true}if(!down)return false;
 if(k==='m'){Input.flip('f');return true}if(k==='o'){act('guides');return true}if(k==='p'){act('ref');return true}if(k==='v'){act('adj');return true}if(k==='n'){act('nav');return true}return false}}})();

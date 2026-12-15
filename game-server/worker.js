@@ -31,7 +31,7 @@ export class Room {
   reset() {
     clearTimeout(this.tm);
     Object.assign(this, { players: [], mode: 'fold', phase: 'lobby', set: { dur: 300000, turn: 60000, panels: 8, pick: 'host', pu: true }, t0: 0, dur: 0,
-      strokes: [], sigs: {}, parts: null, order: [], turn: 0, plot: '', theme: '', themeBy: '', base: [], aborted: '' });
+      strokes: [], sigs: {}, parts: null, order: [], turn: 0, plot: '', theme: '', themeBy: '', base: [], aborted: '', chat: [] });
   }
 
   async fetch() {
@@ -44,6 +44,7 @@ export class Room {
   }
 
   send(ws, o) { try { ws.send(JSON.stringify(o)) } catch (e) {} }
+  sys(p, text, except) { const c = { pid: p.id, name: p.name, c: p.c, text, at: Date.now(), sys: true }; this.chat.push(c); if (this.chat.length > 80) this.chat.shift(); this.all({ t: 'chat', list: [c] }, except) }   // join / leave lines in the chat
   all(o, except) { for (const p of this.players) if (p.ws && p.ws !== except) this.send(p.ws, o) }
   me(ws) { return this.players.find(p => p.ws === ws) }
   view() {
@@ -65,19 +66,20 @@ export class Room {
       if (!this.players.length && this.phase !== 'lobby') this.reset();          // an old, abandoned game
       const old = this.players.find(q => q.id === id);let rr = false;
       const late = this.mode === 'free' && this.phase === 'draw';                 // Free roaming is an open document: friends can come and go
-      if (old) { clearTimeout(old.gone); if (old.ws && old.ws !== ws) try { old.ws.close(1000, 'replaced') } catch (e) {} old.ws = ws; old.name = name; }
+      if (old) { clearTimeout(old.gone); const back = !old.ws; if (old.ws && old.ws !== ws) try { old.ws.close(1000, 'replaced') } catch (e) {} old.ws = ws; old.name = name; if (back) this.sys(old, 'is back', ws); }
       else {
         if (!this.players.length) { if (!m.create) return this.send(ws, { t: 'error', code: 'notfound' }); this.mode = MAX[m.mode] ? m.mode : 'fold'; if (this.mode === 'speed') this.theme = String(m.theme || '').slice(0, 60); }
         if (this.phase !== 'lobby' && !late) return this.send(ws, { t: 'error', code: 'started' });
         if ((late ? this.players.filter(q => q.ws).length : this.players.length) >= MAX[this.mode]) return this.send(ws, { t: 'error', code: 'full' });
         const used = new Set(this.players.map(q => q.c)); let c = 0; while (used.has(c)) c++;   // a colour that stays with the player
         const np = { id, name, ws, host: !this.players.length, desc: '', c };
-        this.players.push(np); if (late) this.all({ t: 'note', text: name + ' joined' }, ws);
+        this.players.push(np); if (late) this.all({ t: 'note', text: name + ' joined' }, ws); this.sys(np, 'joined', ws);
         if (this.mode === 'fold') { const d = String(m.desc || '').slice(0, 80); if (d && !this.taken(d, np)) np.desc = d; else rr = true; }
         if (this.mode === 'speed') rr = true;                                       // the client rolls a theme for the hat
       }
       for (const b of this.base) this.send(ws, b);                             // the host's picture (Free roaming with a picture)
       this.push(); if (rr) this.send(ws, { t: 'reroll' });
+      if (this.chat.length) this.send(ws, { t: 'chat', list: this.chat });     // the chat so far
       if ((old || late) && this.phase !== 'lobby') for (const s of this.strokes) this.send(ws, { t: 'stroke', pid: s.pid, s: s.s });
       if (old && this.phase === 'done') this.send(ws, this.aborted ? { t: 'abort', name: this.aborted } : { t: 'reveal', sigs: this.sigList() });
       return;
@@ -93,9 +95,9 @@ export class Room {
     else if (m.t === 'ready' && lobby) { p.ready = !!m.on && this.canReady(p); this.push(); }
     else if (m.t === 'set' && p.host && lobby) {
       const s = this.set;
-      if ('dur' in m) s.dur = +m.dur === 0 && this.mode !== 'speed' ? 0 : clamp(m.dur, 20000, 900000, s.dur);  // 0 = open end (not in Speedpaint)
+      if ('dur' in m) s.dur = +m.dur === 0 && this.mode !== 'speed' ? 0 : clamp(m.dur, 20000, this.mode === 'speed' ? 3600000 : 900000, s.dur);  // 0 = open end (not in Speedpaint)
       if ('turn' in m) s.turn = +m.turn === 0 ? 0 : clamp(m.turn, 15000, 600000, s.turn);
-      if ('panels' in m) s.panels = Math.round(clamp(m.panels, 8, 16, s.panels));
+      if ('panels' in m) s.panels = Math.round(clamp(m.panels, 4, 16, s.panels));
       if ('pick' in m) s.pick = m.pick === 'hat' ? 'hat' : 'host';
       if ('pu' in m) s.pu = !!m.pu;                                                  // Speedpaint power-ups on or off
       this.unready(); this.push();                                                   // new rules: everybody confirms again
@@ -144,6 +146,12 @@ export class Room {
       if (o.k === 'hit') { p.hits = (p.hits || 0) + 1; this.push(); }                 // for the "Toughest artist" award
       this.all(o, ws);
     }
+    else if (m.t === 'chat') {                                                     // the chat box: in every game, in every phase
+      const text = String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 200), now = Date.now();
+      if (!text || now - (p.chatAt || 0) < 400) return; p.chatAt = now;
+      const c = { pid: p.id, name: p.name, c: p.c, text, at: now }; this.chat.push(c); if (this.chat.length > 80) this.chat.shift();
+      this.all({ t: 'chat', list: [c] });
+    }
     else if (m.t === 'leave') { this.drop(p, true); try { ws.close(1000, 'left') } catch (e) {} }
   }
   later(f, ms) { clearTimeout(this.tm); this.tm = setTimeout(f, Math.max(0, ms)) }
@@ -163,6 +171,7 @@ export class Room {
   abort(name) { clearTimeout(this.tm); this.phase = 'done'; this.aborted = name; this.push(); this.all({ t: 'abort', name }); }
   drop(p, left) {
     const running = this.phase === 'draw' || this.phase === 'plot';
+    this.sys(p, left ? 'left' : 'lost the connection');
     if (this.phase === 'lobby' || left && this.phase === 'done' || left && this.mode === 'free') {
       this.players = this.players.filter(q => q !== p);
       if (p.host && this.players[0]) this.players[0].host = true;
