@@ -43,31 +43,29 @@ h4{margin:2px 0 0;font-size:10px;text-transform:uppercase;letter-spacing:.08em;c
 /* ---------- layout ---------- */
 #main{flex:1;display:flex;min-height:0}#main.lefty{flex-direction:row-reverse}
 /* free-floating slider docks: Size · medium · Opacity at the bottom of the picture, the viewer (exposure · gamma) at the top */
-#dock,#lut{position:absolute;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:18px;pointer-events:none}
-#dock>*,#lut>*{pointer-events:auto}
-#dock{bottom:calc(12px + env(safe-area-inset-bottom));width:min(760px,calc(100% - 28px))}#dock.closed{display:none}#main.lefty #dock{flex-direction:row-reverse}
-#lut{top:10px;width:min(620px,calc(100% - 28px));gap:14px}#lut.closed{display:none}
-#lut .lb{min-height:28px;height:28px;padding:0 9px;border-radius:14px;font-size:11px;letter-spacing:.08em;flex:none;background:color-mix(in srgb,var(--el) 70%,transparent);backdrop-filter:blur(6px)}
-#lut .lb.on{background:var(--ac);color:var(--act)}#lut:not(.live) .hs{opacity:.45}
-/* sliders: free-standing shimmer – a soft wavering band of orange light, a hairline scale and a crisp index line */
-@property --s1{syntax:'<color>';inherits:true;initial-value:#ff8a3d}@property --s2{syntax:'<color>';inherits:true;initial-value:#ffb347}
-:root{--s1:#ff8a3d;--s2:#ffb347}:root[data-theme=light]{--s1:#c85a12;--s2:#e07b1f}
-.hs{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;align-items:end;row-gap:3px;user-select:none;-webkit-user-select:none}
+/* brush outline that replaces the mouse pointer: shows where and how big the tip lands */
+#bc{position:absolute;left:0;top:0;pointer-events:none;z-index:4;border-radius:50%;border:1px solid #fff;box-shadow:0 0 0 1px #000a,inset 0 0 0 1px #000a;mix-blend-mode:normal}
+#bc.dot:after{content:"";position:absolute;left:50%;top:50%;width:2px;height:2px;margin:-1px;background:#fff;box-shadow:0 0 0 1px #000a;border-radius:50%}
+#vw.ring{cursor:none}
+/* size · medium · opacity float at the bottom of the picture */
+#dock{position:absolute;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:18px;pointer-events:none;bottom:calc(12px + env(safe-area-inset-bottom));width:min(760px,calc(100% - 28px))}
+#dock>*{pointer-events:auto}#dock.closed{display:none}#main.lefty #dock{flex-direction:row-reverse}
+/* viewer strip: glides in below the toolbar (V) – exposure and gamma, a preview only */
+#lut{flex:none;display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease;background:linear-gradient(var(--hd2),color-mix(in srgb,var(--hd2) 85%,var(--vw)));border-bottom:1px solid transparent}
+#lut.open{grid-template-rows:1fr;border-bottom-color:var(--bd)}#lut>div{overflow:hidden;min-height:0}
+#lut .in{display:flex;align-items:center;gap:22px;width:min(640px,calc(100% - 28px));margin:0 auto;padding:7px 0 8px}
+#lrs{min-height:26px;height:26px;padding:0 12px;border-radius:13px;font-size:12px;flex:none}
+/* sliders: quiet rounded bars like a macOS scroll bar, laid horizontally – near white in the dark theme, dark gray in the light theme */
+.hs{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;align-items:end;row-gap:2px;user-select:none;-webkit-user-select:none;--trk:#ffffff1f;--bar:#f2f2f2e6}
+:root[data-theme=light] .hs{--trk:#0000001a;--bar:#2a2a2acc}
 .hs h4{margin:0;font-size:9px;letter-spacing:.16em;opacity:.85;text-shadow:0 1px 3px #0009}:root[data-theme=light] .hs h4{text-shadow:0 1px 2px #fff9}
 .hs output{justify-self:end;font:500 11px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--tx);letter-spacing:.02em;text-shadow:0 1px 3px #0009}:root[data-theme=light] .hs output{text-shadow:0 1px 2px #fff9}
-.hs .tr{grid-column:1/3;height:30px;position:relative;touch-action:none;cursor:ew-resize}
-.hs .tr:before{content:"";position:absolute;top:50%;left:0;right:0;height:1px;margin-top:-.5px;background:linear-gradient(to right,color-mix(in srgb,var(--tx) 30%,transparent),color-mix(in srgb,var(--tx) 8%,transparent))}
-.hs .tr:after{content:"";position:absolute;top:50%;left:0;right:0;height:9px;margin-top:-4.5px;background:radial-gradient(circle,color-mix(in srgb,var(--tx) 45%,transparent) 1.3px,transparent 1.8px) left center/25% 9px repeat-x;opacity:.7}
-.hs .fl{position:absolute;left:0;top:50%;height:22px;margin-top:-11px;pointer-events:none}
-.hs .fl:before{content:"";position:absolute;inset:-9px 0 -9px -8px;border-radius:40% 45% 45% 40%;background:linear-gradient(to right,var(--s1),color-mix(in srgb,var(--s2) 85%,transparent) 65%,transparent);filter:blur(10px);opacity:.75;animation:hwob 8s ease-in-out infinite alternate}
-.hs .fl:after{content:"";position:absolute;top:7px;bottom:7px;left:0;right:0;border-radius:6px 9px 9px 6px;background:linear-gradient(to right,var(--s1),var(--s2) 50%,var(--s1)) 0 0/300% 100%;filter:blur(2.2px);box-shadow:0 0 14px var(--s1);animation:hshim 9s ease-in-out infinite alternate,hwob2 5.5s ease-in-out infinite alternate}
-@keyframes hwob{0%{transform:scaleY(.8) translateY(-2px);border-radius:45% 50% 40% 40%}50%{transform:scaleY(1.15) translateY(2px);border-radius:40% 40% 55% 45%}100%{transform:scaleY(.92) translateY(-1px);border-radius:50% 55% 40% 45%}}
-@keyframes hwob2{0%{transform:scaleY(.8)}100%{transform:scaleY(1.2)}}@keyframes hshim{to{background-position:100% 0}}
-:root[data-theme=light] .hs .fl:before{opacity:.55;mix-blend-mode:multiply}:root[data-theme=light] .hs .fl:after{filter:blur(1.3px);box-shadow:0 0 10px color-mix(in srgb,var(--s1) 70%,transparent)}
-@media(prefers-reduced-motion:reduce){.hs .fl:before,.hs .fl:after{animation:none}}
-.hs .th{position:absolute;top:50%;height:26px;margin:-13px 0 0 -1px;width:2px;border-radius:1px;background:#fff;box-shadow:0 0 6px var(--s2),0 0 14px var(--s1);pointer-events:none;z-index:1}
-.hs .th:before{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--s1) 80%,#000),0 0 10px var(--s2)}
-:root[data-theme=light] .hs .th{background:#1f1f1f;box-shadow:0 0 0 1px #fff8,0 0 10px var(--s1)}:root[data-theme=light] .hs .th:before{background:#fff;box-shadow:0 0 0 2px #1f1f1f}
+#lut .hs h4,#lut .hs output{text-shadow:none}
+.hs .tr{grid-column:1/3;height:22px;position:relative;touch-action:none;cursor:ew-resize}
+.hs .tr:before{content:"";position:absolute;top:50%;left:0;right:0;height:8px;margin-top:-4px;border-radius:4px;background:var(--trk);transition:height .15s,margin .15s}
+.hs .fl{position:absolute;left:0;top:50%;height:8px;margin-top:-4px;min-width:8px;border-radius:4px;background:var(--bar);box-shadow:0 1px 3px #0005;pointer-events:none;transition:height .15s,margin .15s}
+.hs:hover .tr:before,.hs:hover .fl,.hs .tr:active .fl{height:10px;margin-top:-5px}.hs:hover .tr:before{border-radius:5px}.hs:hover .fl{border-radius:5px}
+.hs .th{display:none}
 #sw{width:40px;height:40px;padding:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--tx) 70%,transparent);box-shadow:0 0 0 1px var(--bd),0 4px 14px #0007;flex:none;background:#000}
 #sw.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--bd),0 0 0 4px color-mix(in srgb,var(--ac) 35%,transparent)}
 #vw{flex:1;position:relative;overflow:hidden;background-color:var(--vw);background-image:linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px);background-size:var(--cm) var(--cm);background-position:center;touch-action:none;cursor:crosshair}
@@ -122,7 +120,7 @@ dialog{background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-ra
 #studio{flex:1;display:flex;gap:5px;align-items:center;justify-content:center;min-width:0}#gpop{left:auto;right:0;min-width:270px}
 .sg{position:relative}.sb{display:flex;border:1px solid var(--bd);border-radius:4px;overflow:hidden;background:linear-gradient(var(--el2),var(--el));box-shadow:inset 0 1px 0 var(--hl)}
 .sb button{border:0;border-radius:0;box-shadow:none;background:transparent;min-height:36px;min-width:36px;display:flex;align-items:center;gap:8px;padding:0 11px}
-.sb button.on{background:var(--ac);color:var(--act)}
+.sb button.on{background:var(--ac);color:var(--act)}.sb button.dot{box-shadow:inset 0 -3px 0 var(--ac)}
 .sb .more{padding:0;min-width:30px;justify-content:center;border-left:1px solid var(--bd);color:var(--mu)}.sb .more:after{content:"";border:4px solid transparent;border-top-color:currentColor;margin-top:4px}
 .sb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .sb kbd{font:11px ui-monospace,Menlo,monospace;color:var(--mu);border:1px solid var(--bd);border-radius:3px;padding:0 4px}.sb .on kbd{color:var(--act);border-color:currentColor}
@@ -144,11 +142,11 @@ html,body{height:100dvh}body{padding-left:env(safe-area-inset-left,0px);padding-
 #studio{flex:none;justify-content:flex-start}#rv,#cl,#sv{padding:0 8px;white-space:nowrap}
 .pop,#gpop{position:fixed;top:calc(var(--barh,56px) + 6px);left:8px;right:8px;min-width:0;max-height:calc(100dvh - var(--barh,56px) - 16px);overflow:auto;z-index:30}
 #main{position:relative}#panel{position:absolute;top:0;bottom:0;right:0;width:min(300px,86vw);z-index:12;box-shadow:-10px 0 30px #0008}#main.lefty #panel{right:auto;left:0;box-shadow:10px 0 30px #0008}#panel.closed{display:none}.bd{width:100%}
-#dock{gap:10px}#lut{gap:8px}#dock.closed{display:flex}#sw{width:38px;height:38px}
+#dock{gap:10px}#lut .in{gap:12px}#dock.closed{display:flex}#sw{width:38px;height:38px}
 #tfbar small,#selbar small{display:none}#tfbar,#selbar{gap:6px;padding:4px 4px 4px 10px}
 input[type=text],input[type=number],select,#txs{font-size:16px}dialog{max-width:calc(100vw - 20px)}}
 @media(max-width:600px){#bar .ic{width:34px}#tr{display:none!important}#tgl>#tb{border-radius:3px 0 0 3px}#bar{flex-wrap:wrap;row-gap:5px;column-gap:3px}#bx{order:10;flex-basis:100%}#tgl{margin-left:auto}}
-@media(max-height:520px){.hs .tr{height:24px}#lut{top:6px}#dock{bottom:6px}}
+@media(max-height:520px){#dock{bottom:6px}}
 
 /* steps */
 #steps button{display:flex;align-items:center;gap:7px;padding:0 11px}#steps span{display:flex;align-items:center;gap:6px}#steps span i{font:600 10px ui-monospace,Menlo,monospace;font-style:normal;border:1px solid currentColor;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;opacity:.8}
@@ -177,8 +175,9 @@ input[type=text],input[type=number],select,#txs{font-size:16px}dialog{max-width:
 <button id="scal" title="Match the grid to real centimeters on this screen">Calibrate grid…</button><small>Tab hides the whole interface for a clean canvas.</small></div></div>
 </div><div class="grp" id="tgl"><button id="tr" class="ic" title="Show or hide the slider docks (size & opacity, exposure & gamma)"><svg class="i" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/><rect x="5" y="7" width="6" height="3" rx="1"/><rect x="13" y="13" width="6" height="3" rx="1"/></svg></button><button id="tb" class="ic" title="Show or hide both side bars at once"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M8 4v16M16 4v16"/></svg></button><button id="tp" class="ic" title="Show or hide the panel – color, layers, settings"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M14 4v16"/></svg></button></div>
 </div>
+<div id="lut"><div><div class="in"><div class="hs" id="vev" title="Exposure in stops – a preview only. Double-click resets."></div><div class="hs" id="vga" title="Gamma – a preview only. Double-click resets."></div><button id="lrs" title="Reset exposure and gamma">Reset</button></div></div></div>
 <div id="main">
-<div id="vw"><div id="amb"><i></i><i></i><i></i></div><canvas id="cv"></canvas><svg id="ov"></svg><svg id="sel"></svg><svg id="tf"></svg><div id="st"></div><div id="lut"><button id="lon" class="lb" title="Viewer on/off (V) – exposure and gamma like Nuke’s viewer. A preview only: your drawing and the export never change.">VIEWER</button><div class="hs" id="vev" title="Exposure – preview only. Double-click resets."></div><div class="hs" id="vga" title="Gamma – preview only. Double-click resets."></div><button id="lrs" class="lb" title="Reset exposure and gamma">↺</button></div><div id="dock"><div class="hs" id="vsz" title="Brush size – drag left or right ([ and ] keys)"></div><button id="me"></button><div class="hs" id="vop" title="Brush opacity – drag left or right"></div></div><div id="dyn" hidden><b></b></div><div id="hint">Press Tab to show the interface</div>
+<div id="vw"><div id="amb"><i></i><i></i><i></i></div><canvas id="cv"></canvas><svg id="ov"></svg><svg id="sel"></svg><svg id="tf"></svg><div id="bc" hidden></div><div id="st"></div><div id="dock"><div class="hs" id="vsz" title="Brush size – drag left or right ([ and ] keys)"></div><button id="me"></button><div class="hs" id="vop" title="Brush opacity – drag left or right"></div></div><div id="dyn" hidden><b></b></div><div id="hint">Press Tab to show the interface</div>
 <div id="selbar" hidden><b>Selection</b><small>Shift + drag adds · Ctrl/Cmd+D deselects</small><button id="sld" title="Erase the pencil sketch inside the selection (Delete key)">Erase inside</button><button id="slx" class="on" title="Deselect (Ctrl/Cmd+D)">Deselect</button></div><div id="tfbar" hidden><b>Transform</b><small>Drag inside to move · handles to scale (Shift: free) · outside to rotate (Shift: 15° steps)</small><button id="tfc">Cancel</button><button id="tfa" class="on">Apply</button></div></div>
 <aside id="panel">
 <section class="sec" data-k="steps"><h3>Steps</h3><div class="bd"><div id="stl"></div><small id="shint"></small><button id="snext"></button></div></section>
@@ -294,7 +293,7 @@ m(){const{w,h}=Engine.D;return new DOMMatrix().translate(this.x,this.y).rotate(t
 apply(){cvEl.style.transform=this.m().toString();$('#zl').textContent=Math.round(this.s*100)+'% · '+(r=>(r>0?'+':'')+r)(Math.round((((this.r+180)%360)+360)%360-180))+'°';this.on.forEach(f=>f())},
 toDoc(cx,cy){const b=vw.getBoundingClientRect(),p=this.m().inverse().transformPoint({x:cx-b.left,y:cy-b.top});return[p.x,p.y]},
 set(ch,ax,ay,bx=ax,by=ay){const b=vw.getBoundingClientRect(),[px,py]=this.toDoc(ax,ay);Object.assign(this,ch);const q=this.m().transformPoint({x:px,y:py});this.x+=bx-b.left-q.x;this.y+=by-b.top-q.y;this.apply()},
-fit(){const b=vw.getBoundingClientRect(),{w,h}=Engine.D,hh=id=>{const e=document.getElementById(id);return e&&e.offsetParent?e.offsetHeight+16:8},t=hh('lut'),u=hh('dock'),H=Math.max(60,b.height-t-u);Object.assign(this,{s:Math.min(b.width*.94/w,H*.96/h),r:0,x:0,y:0});const q=this.m().transformPoint({x:w/2,y:h/2});this.x=b.width/2-q.x;this.y=t+H/2-q.y;this.apply()}};
+fit(){const b=vw.getBoundingClientRect(),{w,h}=Engine.D,hh=id=>{const e=document.getElementById(id);return e&&e.offsetParent?e.offsetHeight+16:8},t=8,u=hh('dock'),H=Math.max(60,b.height-t-u);Object.assign(this,{s:Math.min(b.width*.94/w,H*.96/h),r:0,x:0,y:0});const q=this.m().transformPoint({x:w/2,y:h/2});this.x=b.width/2-q.x;this.y=t+H/2-q.y;this.apply()}};
 const Input=(()=>{const P=new Map();let mode=null,pid=0,space=false,rot=false,rc,ra,st,g;
 /* pressure (simulated from speed for mouse/finger), hand speed on screen in px/ms, pen tilt 0..1 */
 const pr=(e,x,y,t)=>{const v=Math.hypot(x-st.x,y-st.y)/Math.max(1,t-st.t);st.v+=(Math.min(v,8)-st.v)*.3;st.x=x;st.y=y;st.t=t;if(e.pointerType==='pen')return e.pressure||.5;st.p+=(cl(1.15-st.v*.4,.35,1)-st.p)*.25;return st.p},tilt=e=>e.pointerType==='pen'?Math.min(1,Math.hypot(e.tiltX||0,e.tiltY||0)/60):0;
@@ -345,7 +344,7 @@ if(hold){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(id,true)};b.
 const sb=el('div',{class:'sb'},b),g=el('div',{class:'sg'},sb);B[id]=b;
 if(popFn){const p=el('div',{class:'pop',hidden:''},...popFn());const m=el('button',{class:'more',title:label+' options','aria-label':label+' options',onclick:()=>{const h=p.hidden;pops.forEach(q=>q.hidden=true);p.hidden=!h}});sb.append(m);g.append(p);pops.push(p)}
 $('#studio').append(g)}
-const act=id=>{if(id==='flip')Input.flip('f');else if(id==='guides'){P.guides=!P.guides;if(P.guides&&!GD.some(([k])=>P.set[k]))P.set.thirds=true;save();sync()}else if(id==='nav'){P.nav=!P.nav;save();sync()}else if(id==='ref'){P.ref=!P.ref;save();sync()}else if(id==='adj'){P.adjOn=!P.adjOn;save();sync()}};
+const act=id=>{if(id==='flip')Input.flip('f');else if(id==='guides'){P.guides=!P.guides;if(P.guides&&!GD.some(([k])=>P.set[k]))P.set.thirds=true;save();sync()}else if(id==='nav'){P.nav=!P.nav;save();sync()}else if(id==='ref'){P.ref=!P.ref;save();sync()}else if(id==='adj'){P.lutOpen=!P.lutOpen;save();sync()}};
 tool('val','Values','G','Values (G) – see your painting in black and white to judge light and dark without color. Tap to toggle, hold to peek.',
 ()=>[el('h4',{},'Show as'),seg([['gray','Grayscale'],['3','3 values'],['5','5 values']],v=>P.valMode===v,v=>{P.valMode=v;T.val=true;save();sync()}),el('small',{},'3 or 5 values simplify your painting into big light and dark shapes (notan) – the quickest composition check.')],{hold:1});
 let flipSeg;tool('flip','Flip','M','Flip (M or Ctrl/Cmd+F) – mirror the view to spot drawing mistakes with fresh eyes. Your painting is not changed.',
@@ -360,6 +359,7 @@ el('button',{title:'Turn the golden spiral to start in another corner',onclick:(
 range('Opacity',10,100,()=>P.gridOp,v=>{P.gridOp=v;save();sync()}),el('h4',{},'Line color'),colSeg=seg([['auto','Auto'],['light','Light'],['dark','Dark'],['accent','Accent']],v=>P.gridCol===v,v=>{P.gridCol=v;save();sync()})]);
 tool('blur','Blur','Q','Blur check (Q) – like squinting at your painting: shows whether the big shapes still read. Tap to toggle, hold to peek.',
 ()=>[range('Strength',2,20,()=>P.blurAmt,v=>{P.blurAmt=v;T.blur=true;sync()}),el('small',{},'Details disappear – what remains is your composition.')],{hold:1});
+tool('adj','Viewer','V','Viewer (V) – slides in a strip below the toolbar with exposure and gamma, like Nuke’s viewer. A preview only: your drawing and the export never change.');
 tool('nav','Navigator','N','Navigator (N) – opens a small window with the whole canvas. Click or drag in it to move the view; drag its title to move it, its corner to resize it.');
 tool('ref','Reference','P','Reference (P) – a window for reference pictures: load, paste or drop images, mirror them or check their values.');
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sg'))pops.forEach(p=>p.hidden=true)});
@@ -383,7 +383,7 @@ o+=`<g transform="matrix(${fx*a} ${fy*b} ${fx*c} ${fy*d} ${fx<0?w:0} ${fy<0?h:0}
 o=`<g transform="translate(${cx} ${cy}) rotate(${gt.r}) scale(${gt.s/100}) translate(${-w/2} ${-h/2})">${inner+o}</g>`;
 ov.innerHTML=`<clipPath id="ovc"><rect width="${w}" height="${h}"/></clipPath><g clip-path="url(#ovc)">`+(P.gridCol==='auto'?`<g class="halo">${o}</g>${o}`:o)+'</g>'}
 /* filters on the displayed canvas only */
-const adjOn=()=>P.adjOn&&(P.adj.ev!==0||P.adj.gamma!==1||P.adj.sat!==1);
+const adjOn=()=>(P.adj.ev!==0||P.adj.gamma!==1||P.adj.sat!==1);
 function lut(){const k=2**P.adj.ev,q=P.adj.sat,L=[.2126,.7152,.0722],m=[];for(let r=0;r<3;r++){for(let c=0;c<3;c++)m.push(k*(L[c]*(1-q)+(r===c?q:0)));m.push(0,0)}m.push(0,0,0,1,0);
 $('#vadjm').setAttribute('values',m.map(v=>+v.toFixed(5)).join(' '));$('#vadjg').querySelectorAll('*').forEach(f=>f.setAttribute('exponent',(1/P.adj.gamma).toFixed(4)))}
 function filters(){const f=[];if(adjOn()){lut();f.push('url(#vadj)')}if(T.val)f.push(P.valMode==='gray'?'grayscale(1)':`url(#nt${P.valMode})`);const nf=f.join(' ');
@@ -435,11 +435,11 @@ rb.ondblclick=e=>{if(RF[ri]&&!e.target.closest('.knobs')){fitRef(RF[ri]);drawRef
 addEventListener('dragover',e=>{e.preventDefault();rw.classList.add('drop')});addEventListener('dragleave',e=>{if(!e.relatedTarget)rw.classList.remove('drop')});
 addEventListener('drop',e=>{e.preventDefault();rw.classList.remove('drop');[...(e.dataTransfer?.files||[])].forEach(addImg)});
 addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));if(it.length){e.preventDefault();it.forEach(i=>addImg(i.getAsFile()))}});
-function sync(){B.val.classList.toggle('on',T.val);B.blur.classList.toggle('on',T.blur);B.flip.classList.toggle('on',View.f<0||View.fy<0);B.guides.classList.toggle('on',P.guides);B.nav.classList.toggle('on',P.nav);B.ref.classList.toggle('on',P.ref);gxRows.forEach(r=>r.up());adjHook?.();
+function sync(){B.val.classList.toggle('on',T.val);B.blur.classList.toggle('on',T.blur);B.flip.classList.toggle('on',View.f<0||View.fy<0);B.guides.classList.toggle('on',P.guides);B.nav.classList.toggle('on',P.nav);B.ref.classList.toggle('on',P.ref);gxRows.forEach(r=>r.up());B.adj.classList.toggle('on',!!P.lutOpen);B.adj.classList.toggle('dot',!P.lutOpen&&adjOn());adjHook?.();
 flipSeg?.up();$('#nfl').classList.toggle('on',P.navFlip);gSeg?.up();colSeg?.up();nav.hidden=!P.nav;if(P.nav)placeNav();rw.hidden=!P.ref;if(P.ref){placeRef();refUI()}filters();guides();paint()}
 View.on.push(()=>{ov.style.transform=cvEl.style.transform;filters();paint()});
 const KEYS={g:'val',q:'blur'};
-return{sync,paint,adj:{v:()=>P.adj,on:()=>P.adjOn,live:()=>adjOn(),set(k,v){P.adj[k]=v;P.adjOn=true;save();sync()},toggle(){act('adj')},reset(){Object.assign(P.adj,{ev:0,gamma:1,sat:1});P.adjOn=true;save();sync()},hook(f){adjHook=f;f()}},release(){Object.keys(H).forEach(k=>press(k,false))},
+return{sync,paint,adj:{v:()=>P.adj,open:()=>!!P.lutOpen,live:()=>adjOn(),set(k,v){P.adj[k]=v;P.adjOn=true;save();sync()},toggle(){act('adj')},reset(){Object.assign(P.adj,{ev:0,gamma:1,sat:1});P.adjOn=true;save();sync()},hook(f){adjHook=f;f()}},release(){Object.keys(H).forEach(k=>press(k,false))},
 key(k,down,e){if(KEYS[k]){if(!(down&&e.repeat))press(KEYS[k],down);return true}if(!down)return false;
 if(k==='m'){Input.flip('f');return true}if(k==='o'){act('guides');return true}if(k==='p'){act('ref');return true}if(k==='v'){act('adj');return true}if(k==='n'){act('nav');return true}return false}}})();
 
@@ -510,23 +510,31 @@ return{upd}}
 const ST=E.STAGES,si=()=>D.layers.indexOf(D.act)-1,bi=()=>ST[si()].bi;
 const BS=E.BR.map(b=>({size:b.sz,op:100,flow:Math.round((b.fl||1)*100)})),ES={size:40,op:100,flow:100};
 const isEr=()=>U.tool==='erase',cs=()=>isEr()?ES:BS[bi()];
-const vsz=hslider($('#vsz'),{label:'Size',min:1,max:300,curve:2.2,get:()=>cs().size,set:v=>cs().size=v,fmt:v=>v+' px'});
+const vsz=hslider($('#vsz'),{label:'Size',min:1,max:300,curve:2.2,get:()=>cs().size,set:v=>{cs().size=v;U.ring?.()},fmt:v=>v+' px'});
 const vop=hslider($('#vop'),{label:'Opacity',min:1,max:100,get:()=>cs().op,set:v=>cs().op=v,fmt:v=>v+'%'});
 /* viewer strip on top: exposure and gamma, a preview only (like a LUT in Nuke) */
 const VA=Studio.adj,vev=hslider($('#vev'),{label:'Exposure',min:-5,max:5,step:.1,def:0,get:()=>VA.v().ev,set:v=>VA.set('ev',v),fmt:v=>(v>0?'+':'')+v.toFixed(1)}),
 vga=hslider($('#vga'),{label:'Gamma',min:.2,max:3,step:.01,def:1,get:()=>VA.v().gamma,set:v=>VA.set('gamma',v),fmt:v=>v.toFixed(2)});
-$('#lon').onclick=()=>VA.toggle();$('#lrs').onclick=()=>VA.reset();VA.hook(()=>{vev.upd();vga.upd();$('#lon').classList.toggle('on',VA.on());$('#lut').classList.toggle('live',VA.on())});
+$('#lrs').onclick=()=>VA.reset();VA.hook(()=>{vev.upd();vga.upd();$('#lut').classList.toggle('open',VA.open())});
+$('#dock').onpointerdown=e=>e.stopPropagation();
 const flowS=sl('Flow',1,100,v=>{cs().flow=v;flowS.set(v)});$('#bflow').append(flowS);
 const ink=()=>Q.theme==='light'?[45,45,45]:[222,222,222];
-function brushUI(){const c=$('#bprev');E.preview(bi(),c,ink());$('#bname').textContent=isEr()?'Eraser – pencil only':E.BR[bi()].n;c.style.opacity=isEr()?.45:1;flowS.set(cs().flow);vsz.upd();vop.upd();
+function brushUI(){U.ring?.();const c=$('#bprev');E.preview(bi(),c,ink());$('#bname').textContent=isEr()?'Eraser – pencil only':E.BR[bi()].n;c.style.opacity=isEr()?.45:1;flowS.set(cs().flow);vsz.upd();vop.upd();
 $('#me').innerHTML=isEr()?ERS:ICON[si()];$('#me').classList.toggle('on',isEr());$('#me').title=si()===0?(isEr()?'Eraser is on – tap to draw with the pencil again (E)':'Pencil – tap to switch to the eraser (E)'):`${E.BR[bi()].n} – only the pencil sketch can be erased`}
-U.size=f=>{const s=cs();s.size=cl(Math.round(s.size*f),1,300);vsz.upd()};
+U.size=f=>{const s=cs();s.size=cl(Math.round(s.size*f),1,300);vsz.upd();U.ring?.()};
 /* Shift + drag up/down: size · Ctrl/Cmd + drag up/down: opacity */
 let dn=null;U.dyn=(e,start,stop)=>{const el=$('#dyn'),b=vw.getBoundingClientRect(),s=cs();
 if(start){dn={k:e.shiftKey?'size':'op',y:e.clientY,v:e.shiftKey?s.size:s.op};el.style.left=e.clientX-b.left+'px';el.style.top=e.clientY-b.top+'px';el.hidden=false}
 if(stop||!dn){el.hidden=true;dn=null;return}const dy=e.clientY-dn.y;
 if(dn.k==='size'){s.size=Math.round(cl(dn.v*Math.exp(-dy*.012),1,300));vsz.upd();const d=Math.max(4,s.size*View.s);Object.assign(el.style,{width:d+'px',height:d+'px',background:'none'});el.firstChild.textContent=s.size+' px'}
 else{s.op=Math.round(cl(dn.v-dy*.4,1,100));vop.upd();Object.assign(el.style,{width:'84px',height:'84px',background:`rgba(${E.BR[bi()].rgb},${s.op/100})`});el.firstChild.textContent='Opacity '+s.op+'%'}};
+/* brush outline: follows mouse or hovering pen, sized to the tip at full pressure, nib shown as its slanted ellipse */
+const bc=$('#bc');let rp=null;
+const ring=U.ring=e=>{if(e)rp=e.pointerType==='touch'||e.target.closest?.('#dock,#selbar,#tfbar')?null:{x:e.clientX,y:e.clientY};
+const on=rp&&(U.tool==='draw'||U.tool==='erase')&&!vw.classList.contains('pan')&&!vw.classList.contains('rot');vw.classList.toggle('ring',!!on);bc.hidden=!on;if(!on)return;
+const r=vw.getBoundingClientRect(),b=E.BR[bi()],d=Math.max(5,cs().size*View.s),nib=!isEr()&&b.asp,h=nib?Math.max(3,d*b.asp):d,mir=View.f*View.fy<0,an=(nib?(mir?-b.nib:b.nib)*180/Math.PI:0)+View.r;
+Object.assign(bc.style,{width:d+'px',height:h+'px',transform:`translate(${rp.x-r.left-d/2}px,${rp.y-r.top-h/2}px) rotate(${an}deg)`});bc.classList.toggle('dot',d<14)};
+vw.addEventListener('pointermove',ring);vw.addEventListener('pointerdown',ring);vw.addEventListener('pointerleave',()=>{rp=null;ring()});View.on.push(()=>ring());
 U.opts=()=>({erase:isEr(),i:bi(),size:cs().size,op:cs().op/100,flow:cs().flow/100});
 const setTool=U.setTool=t=>{if(t==='erase'&&si()!==0){msg('Only the pencil sketch can be erased – go back to step 1 to erase');t='draw'}
 if(U.tool==='tf'&&t!=='tf')Xform.apply();if(t==='tf'&&U.tool!=='tf'&&!Xform.start())t='draw';U.tool=t;vw.classList.toggle('lasso',t==='lasso');
@@ -558,7 +566,7 @@ const ref=()=>{layers();dirty()};
 const ask=U.ask=(t,txt,ok,fn)=>{$('#askt').textContent=t;$('#askp').textContent=txt;$('#asky').textContent=ok;$('#asky').onclick=()=>{$('#ask').close();fn()};$('#ask').showModal()};$('#askn').onclick=()=>$('#ask').close();
 /* layout & settings: collapsible panel/rail, left-handed mirror, theme, centimeter grid */
 function layout(){const r=document.documentElement;r.dataset.theme=Q.theme;r.style.setProperty('--cm',Q.cm?Q.cm+'px':'1cm');
-$('#main').classList.toggle('lefty',Q.lefty);$('#panel').classList.toggle('closed',!Q.panel);$('#dock').classList.toggle('closed',!Q.rail);$('#lut').classList.toggle('closed',!Q.rail);
+$('#main').classList.toggle('lefty',Q.lefty);$('#panel').classList.toggle('closed',!Q.panel);$('#dock').classList.toggle('closed',!Q.rail);
 $('#tp').classList.toggle('on',Q.panel);$('#tr').classList.toggle('on',Q.rail);$('#tb').classList.toggle('on',Q.panel&&Q.rail);vw.classList.toggle('nogrid',!Q.grid);$('#sgr').checked=Q.grid;vw.classList.toggle('noamb',!Q.amb);$('#samb').checked=Q.amb;
 $('#tlh').classList.toggle('on',Q.lefty);$('#tth').innerHTML=Q.theme==='dark'?'<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>':'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('closed',!!Q.secs[s.dataset.k]));Studio.paint();U.amb?.()}
