@@ -27,6 +27,12 @@ jobs:
         with: { ref: main, path: site }
       - uses: actions/checkout@v7
         with: { ref: dev, path: site/dev }
+      - name: Build-Nummer in die Seite schreiben (klein unter der Quill-Leiste)
+        run: |
+          for d in site:main site/dev:dev; do p=${d%%:*}; b=${d##*:}
+            v="$b · $(git -C $p rev-parse --short HEAD) · $(git -C $p log -1 --format=%cd --date=format:%d.%m.%Y)"
+            [ -f $p/paint/index.html ] && sed -i "s|<span id=\"build\">local</span>|<span id=\"build\">$v</span>|" $p/paint/index.html || true
+          done
       - run: rm -rf site/.git site/dev/.git
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

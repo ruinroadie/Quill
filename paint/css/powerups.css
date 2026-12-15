@@ -71,3 +71,7 @@
 #pupop{left:244px;bottom:96px}
 #pubeat{top:calc(118px + env(safe-area-inset-top,0px))}
 #putoast{top:calc(158px + env(safe-area-inset-top,0px))}
+#pu{left:auto;right:20px;bottom:20px}
+#pupop{left:auto;right:244px;bottom:20px}
+#main.lefty #pu{right:auto;left:20px}
+#main.lefty #pupop{right:auto;left:244px}

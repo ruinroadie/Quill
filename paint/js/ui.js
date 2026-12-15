@@ -1,7 +1,7 @@
 "use strict";
 /* ================= ui/ : themeable English interface – rail, panel, color wheel, layers, settings ================= */
 const UI=(()=>{const E=Engine,D=E.D,U={tool:'draw'};let dr=0;
-const KEY='quill.ui',Q={panel:false,rail:true,lefty:false,theme:'dark',grid:true,amb:false,cm:0,secs:{},cmode:'HSB'};
+const FL=[],KEY='quill.ui',Q={panel:false,rail:true,lefty:false,theme:'dark',grid:true,amb:false,cm:0,secs:{},cmode:'HSB'};
 try{Object.assign(Q,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 /* the slim floating interface (Dec. 2026): layers start folded away, no glow – once */
 if(!Q.ui2){Q.ui2=1;Q.panel=false}
@@ -53,17 +53,20 @@ vw.addEventListener('pointermove',ring);vw.addEventListener('pointerdown',ring);
 U.opts=()=>({erase:isEr(),i:bi(),size:cs().size,op:cs().op/100,flow:cs().flow/100});
 const setTool=U.setTool=t=>{if(t==='erase'&&si()>1){msg('Marker and ink are permanent – only the pencil can be erased and the charcoal smudged');t='draw'}
 U.tool=t;
-$('#ter').classList.toggle('on',t==='erase');$('#ter').disabled=si()>1;$('#ter').title=si()===1?'Smudge (E) – blend the charcoal like with a finger or paper stump':'Eraser (E) – step 1: erases the pencil sketch · step 2: smudges the charcoal like a finger. Marker and ink are permanent.';brushUI()};
+swapUI();brushUI()};
+/* the eraser hides behind the Sketch button (the smudger behind Shade): tap the active button again, its number or E – they swap */
+const SW=[['Sketch','Erase'],['Shade','Smudge']],swapUI=()=>document.querySelectorAll('#steps button').forEach((b,i)=>{if(i>1)return;const e=i===si()&&isEr();b.classList.toggle('er',e);b.querySelector('span').firstChild.textContent=SW[i][e?1:0]});
+const swap=U.swap=()=>{if(si()<2)setTool(isEr()?'draw':'erase');else msg('Marker and ink are permanent')};
 const leaveTf=()=>{};U.msg=msg;
-$('#ter').onclick=()=>setTool(isEr()?'draw':'erase');
-$('#me').onclick=()=>{if(si()<2)setTool(isEr()?'draw':'erase');else msg('Marker and ink are permanent')};
-const ICON=[...document.querySelectorAll('#steps button svg')].map(x=>x.outerHTML),ERS=$('#ter').innerHTML;
+$('#me').onclick=()=>swap();
+const ICON=[...document.querySelectorAll('#steps button svg:not(.alt)')].map(x=>x.outerHTML),ERS=document.querySelector('#steps .alt').outerHTML;
 /* moving between the steps: forward one step at a time (like on real paper), back any time */
 const NEXT=['Next: shade with charcoal','Next: bold blacks with the marker','Next: ink with the nib pen'];
 const stage=U.stage=i=>{if(i===si())return;if(i>D.reached+1){msg('One step at a time – first '+ST[D.reached+1].verb.toLowerCase());return}
 if(i>D.reached&&i===1&&!E.has(D.layers[1])){msg('Sketch something with the pencil first');return}
 leaveTf();const first=i>D.reached;E.stage(i);if(first&&i===2&&D.layers[1].op>.6){E.struct(()=>D.layers[1].op=.6);msg('Your sketch was faded a little – draw over it')}else msg(ST[i].verb);if(U.tool==='erase')U.tool='draw';setTool(U.tool==='lasso'?'lasso':'draw');ref()};
-document.querySelectorAll('#steps button').forEach((b,i)=>b.onclick=()=>stage(i));
+document.querySelectorAll('#steps button').forEach((b,i)=>b.onclick=()=>U.step(i));
+U.step=i=>i===si()?swap():stage(i);
 /* one small mark for each medium: graphite line, charcoal smudge, broad marker, nib */
 const GLYPH=['<svg viewBox="0 0 24 24"><path d="M5 19l3.2-.8L18.6 7.8a1.4 1.4 0 0 0 0-2l-.4-.4a1.4 1.4 0 0 0-2 0L5.8 15.8z"/><path d="M14.8 7.2l2 2"/></svg>',
 '<svg viewBox="0 0 24 24"><path d="M4 16c3.2-4.5 6 1.8 9-2.2S17.6 9 20 8" stroke-width="5" opacity=".28"/><path d="M4 16c3.2-4.5 6 1.8 9-2.2S17.6 9 20 8"/></svg>',
@@ -94,14 +97,24 @@ $('#main').classList.toggle('lefty',Q.lefty);$('#panel').classList.toggle('close
 $('#tp').classList.toggle('on',Q.panel);$('#tr').classList.toggle('on',Q.rail);vw.classList.toggle('nogrid',!Q.grid);$('#sgr').checked=Q.grid;vw.classList.toggle('noamb',!Q.amb);$('#samb').checked=Q.amb;
 $('#tlh').classList.toggle('on',Q.lefty);$('#tth').innerHTML=`<i class="${Q.theme==='dark'?'on':''}"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></i><i class="${Q.theme!=='dark'?'on':''}"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></i>`;
 document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('closed',!!Q.secs[s.dataset.k]));Studio.paint();U.amb?.()}
-const setQ=(k,v)=>{Q[k]=v;save();layout()};
+const setQ=(k,v)=>{Q[k]=v;save();layout();FL.forEach(f=>f())};
 $('#tp').onclick=()=>setQ('panel',!Q.panel);
 /* the menu and the share menu: open on click, close when you click anywhere else or pick something */
 for(const[b,m]of[['#mnu','#menu'],['#shr','#shpop']])$(b).onclick=()=>{const h=$(m).hidden;$('#menu').hidden=$('#shpop').hidden=true;$(m).hidden=!h;$(b).classList.toggle('on',h)};
 const closeMenus=()=>{$('#menu').hidden=$('#shpop').hidden=true;$('#mnu').classList.remove('on');$('#shr').classList.remove('on')};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mw'))closeMenus()});$('#shpop').addEventListener('click',e=>{if(e.target.closest('.mi'))closeMenus()});
 ['#cl','#tp','#scal'].forEach(s=>$(s).addEventListener('click',closeMenus));$('#tr').onclick=()=>setQ('rail',!Q.rail);
-$('#tth').onclick=()=>{setQ('theme',Q.theme==='dark'?'light':'dark');brushUI()};$('#tlh').onclick=()=>setQ('lefty',!Q.lefty);
+/* floating cards (layers, chat): drag them by the title bar; where you put them is kept. The side switch swaps them back to their sides. */
+U.float=(el,h,key)=>{const par=()=>el.offsetParent||el.parentElement;
+const put=()=>{const g=Q.fl?.[key];if(!g||getComputedStyle(el).position==='static'){el.style.left=el.style.top=el.style.right=el.style.bottom='';return}const p=par();
+Object.assign(el.style,{left:Math.max(6,Math.min(g.x,p.clientWidth-el.offsetWidth-6))+'px',top:Math.max(6,Math.min(g.y,p.clientHeight-48))+'px',right:'auto',bottom:'auto'})};
+let st=null;h.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button,input')||getComputedStyle(el).position==='static')return;const r=el.getBoundingClientRect(),pr=par().getBoundingClientRect();
+st={x:e.clientX,y:e.clientY,ox:r.left-pr.left,oy:r.top-pr.top};h.setPointerCapture(e.pointerId);e.preventDefault()});
+h.addEventListener('pointermove',e=>{if(!st)return;(Q.fl||(Q.fl={}))[key]={x:st.ox+e.clientX-st.x,y:st.oy+e.clientY-st.y};put()});
+h.addEventListener('pointerup',()=>{if(st){st=null;save()}});h.addEventListener('pointercancel',()=>st=null);
+addEventListener('resize',put);FL.push(put);put();return put};
+U.float($('#panel'),$('#pwt'),'panel');$('#pwx').onclick=()=>setQ('panel',false);
+$('#tth').onclick=()=>{setQ('theme',Q.theme==='dark'?'light':'dark');brushUI()};$('#tlh').onclick=()=>{Q.fl={};setQ('lefty',!Q.lefty);FL.forEach(f=>f())};
 $('#sgr').onchange=()=>setQ('grid',$('#sgr').checked);U.ambDirty=()=>ambDirty();$('#samb').onchange=()=>{setQ('amb',$('#samb').checked);amb()};
 /* Ambient light: soft orange blobs behind the canvas that waver slowly (pure CSS); here only their position follows the view */
 const amb=U.amb=()=>{},ambDirty=()=>{};

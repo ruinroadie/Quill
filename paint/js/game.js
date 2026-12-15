@@ -279,16 +279,17 @@ U.onWiped=ls=>{const g=G;for(const f of bus)f({t:'local',k:'wipe'});if(!g?.began
 g.seen.add(st.id);g.log.push({pid:g.me,s:st});send({t:'stroke',s:st})};q('#gleave').onclick=()=>leave();
 const r=QS.get('game');if(r){const go=()=>join(r.toUpperCase(),false);q('#nkd').open?q('#nkd').addEventListener('close',go,{once:true}):go()}
 /* ---------- the chat box: in every game – inside the lobby window, and as a small card on the canvas while you play ---------- */
-const gc=document.createElement('div');gc.id='gchat';gc.hidden=true;gc.innerHTML='<button id="gcth" title="Show or hide the chat">Chat <i id="gcn" hidden></i></button><div id="gcl"></div><form id="gcf"><input id="gci" maxlength="200" placeholder="Say something…" autocomplete="off"><button>Send</button></form>';
+const gc=document.createElement('div');gc.id='gchat';gc.hidden=true;gc.innerHTML='<div class="wt" id="gcth">Chat <i id="gcn" hidden></i><button class="x" id="gcfold" title="Fold the chat away or open it">–</button></div><div id="gcl"></div><form id="gcf"><input id="gci" maxlength="200" placeholder="Say something…" autocomplete="off"><button>Send</button></form>';
 const gcl=gc.querySelector('#gcl'),gcn=gc.querySelector('#gcn');let unread=0;
-const chatTo=inLobby=>{if(inLobby)dlg.lastElementChild.before(gc);else document.getElementById('vw').append(gc);gc.classList.toggle('inl',inLobby);gc.hidden=!G;if(inLobby)chatRead()};
+const chatTo=inLobby=>{if(inLobby)dlg.lastElementChild.before(gc);else document.getElementById('vw').append(gc);gc.classList.toggle('inl',inLobby);gc.hidden=!G;chatPut();if(inLobby)chatRead()};
 const chatRead=()=>{unread=0;gcn.hidden=true};
 const sm=dlg.showModal.bind(dlg);dlg.showModal=()=>{chatTo(true);sm()};dlg.addEventListener('close',()=>chatTo(false));
 function chatAdd(L){const g=G;if(!g)return;for(const c of L){const d=document.createElement('div'),mine=c.pid===g.me;d.className=c.sys?'sys':mine?'me':'';d.style.color=c.c!=null?PCOL[c.c%PCOL.length]:pcol(c.pid);d.innerHTML=c.sys?`${esc(c.name)} ${esc(c.text)}`:`<b>${esc(c.name)}</b> ${esc(c.text)}`;gcl.append(d);
 if(!mine&&!c.sys&&(gc.classList.contains('shut')||gc.hidden)){unread++;gcn.textContent=unread;gcn.hidden=false}}
 while(gcl.children.length>80)gcl.firstChild.remove();gcl.scrollTop=gcl.scrollHeight}
 gc.querySelector('#gcf').onsubmit=e=>{e.preventDefault();const i=gc.querySelector('#gci'),t=i.value.trim();if(t&&G)send({t:'chat',text:t});i.value=''};
-gc.querySelector('#gcth').onclick=()=>{if(gc.classList.contains('inl'))return;gc.classList.toggle('shut');if(!gc.classList.contains('shut')){chatRead();gcl.scrollTop=gcl.scrollHeight}};
+gc.querySelector('#gcfold').onclick=()=>{gc.classList.toggle('shut');gc.querySelector('#gcfold').textContent=gc.classList.contains('shut')?'+':'–';if(!gc.classList.contains('shut')){chatRead();gcl.scrollTop=gcl.scrollHeight}};
+const chatPut=U.float(gc,gc.querySelector('#gcth'),'chat');
 gc.addEventListener('keydown',e=>{if(e.key==='Escape')gc.querySelector('#gci').blur();e.stopPropagation()});
 const chatOff=()=>{gc.hidden=true;gcl.innerHTML='';chatRead()};
 return{get:()=>G,listen:f=>bus.push(f),send,now,col:id=>pcol(id),name:id=>pname(id),badge:null,tl:()=>G?.phase==='done'&&G.build?{...G.build,who:pid=>({name:pname(pid),col:pcol(pid)})}:null,

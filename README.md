@@ -14,7 +14,7 @@ Quill hat vier Medien wie auf echtem Papier – jedes hat seine eigene Ebene, al
 4. **Ink – Feder & Tusche:** fein ausarbeiten. Beim ersten Wechsel wird die Skizze etwas blasser; am Ende kann die Bleistiftskizze wie auf Papier wegradiert werden.
 
 - **Papier-Grundebene** mit Körnung, die Bleistift und Kohle aufnehmen; Format **4:5**. Keine Farben – Graphit, Kohle und Tusche haben feste Töne.
-- **Schlanke, schwebende Oberfläche** (Hell und Dunkel): links Quill-Logo, **Menu** (Neu/Leeren, Ebenen & Medium, Viewer, Unschärfe-Check, Regler-Leiste, Linkshänder, Raster & rote Lavalampe), **Social Hub** und **Teilen** (Export als PNG oder Timelapse); in der Mitte die vier Medien, Radierer, Zoom und der Hell/Dunkel-Schalter (Mond/Sonne); rechts Reference, Flip H, Guide, Navigator. Unten in der Regler-Leiste steht der eigene Name (schimmernd). Logo in Orange. Ebenen und Medium sind eine schwebende Karte (Menü → Layers & medium).
+- **Schlanke, schwebende Oberfläche** (Hell und Dunkel): links Quill-Logo, **Menu** (Neu/Leeren, Ebenen & Medium, Viewer, Unschärfe-Check, Regler-Leiste, Linkshänder, Raster & rote Lavalampe), **Social Hub** und **Teilen** (Export als PNG oder Timelapse); in der Mitte (etwas größer, mit leichtem Leuchten) die vier Medien, Zoom und der Hell/Dunkel-Schalter (Mond/Sonne). Der Radierer lugt hinter dem Sketch-Knopf hervor, der Wischer hinter Shade: nochmal antippen, 1/2 oder E tauscht Stift und Radierer; rechts Reference, Flip H, Guide, Navigator. Unten in der Regler-Leiste steht der eigene Name (schimmernd). Logo in Orange. Ebenen und Medium sind ein schwebendes Fenster (Menü → Layers & medium), standardmäßig rechts, der Spiel-Chat links – an der Titelleiste verschiebbar; der Linkshänder-Schalter tauscht beide Seiten. Unter der Quill-Leiste stehen klein Build und © Eike Oetjen.
 - **Studio-Werkzeuge** (nur Ansicht, verändert nie das Bild): Spiegeln, Kompositions-Raster, Unschärfe-Check, Navigator- und Referenzfenster
 - **Regler direkt am Bild:** unten eine schlanke Leiste mit Größe und Deckkraft – Lineal, Knopf und Wert im Kästchen (in der Mitte Radierer an/aus)
 - **Viewer-Leiste** (Taste V): gleitet unter der Werkzeugleiste herein – Exposure und Gamma, nur Vorschau, mit Reset
@@ -26,7 +26,7 @@ Quill hat vier Medien wie auf echtem Papier – jedes hat seine eigene Ebene, al
     - **Power-ups** (Host kann sie ausschalten): Beim Zeichnen sammelt man Tinte – Tintenzähler (+3), mutige lange Striche (+2), alle vier Medien (+6), eine Minute ohne Radieren (+3), zur Halbzeit eine Gratiskarte. Im Laden kauft man Karten (Hand: 3). Fallen gegen andere: Wackelpapier, Zoom-Chaos, Dicker Pinsel, Haarfein, Farbenblind, Taschenlampe, Regen, Klebriges Papier, Fliege, Kurzer Atem, Metronom. Schutz: Fixierspray, Stern. Wer am öftesten getroffen wurde, bekommt in der Galerie „Toughest artist“.
   - Verlässt in den anderen Spielen jemand das laufende Spiel (oder ist 20 Sekunden weg), wird es mit einer Meldung abgebrochen – was bis dahin gemalt wurde, bleibt auf der Leinwand und kann gespeichert werden.
   - In der Spielerliste zeigt ein grüner Punkt, wer gerade da ist.
-  - **Chat** in jedem Spiel: in der Lobby im Spielfenster, im Spiel als kleine Karte unten rechts (zum Einklappen). Jeder schreibt in seiner Spielerfarbe; Beitreten, Verlassen und Verbindungsabbrüche stehen auch drin.
+  - **Chat** in jedem Spiel: in der Lobby im Spielfenster, im Spiel als kleines Fenster unten links (verschiebbar, zum Einklappen). Jeder schreibt in seiner Spielerfarbe; Beitreten, Verlassen und Verbindungsabbrüche stehen auch drin.
   - Nach dem Spiel bringt „New / Clear“ das normale Quill zurück.
   - Wer ein Spiel startet (oder den Tab schließt), während ein ungespeichertes Bild auf der Leinwand ist, wird gefragt, ob er es vorher als PNG speichern will.
 - **Timelapse** – speichert das ganze Bild als kurzes MP4 (höchstens 30 Sekunden), auch fertige Spielbilder (dann wird jeder Strich aller Spieler in der Reihenfolge gezeigt, in der er gemalt wurde). Bei Spielen sind die Pinsel der Spieler mit Namen eingeblendet. Browser ohne MP4 bekommen WebM.
@@ -34,7 +34,7 @@ Quill hat vier Medien wie auf echtem Papier – jedes hat seine eigene Ebene, al
 - **Nickname** wird beim Öffnen abgefragt und schimmert oben links neben dem Logo (Klick darauf ändert ihn)
 - **Pinsel-Umriss** statt Mauszeiger: zeigt, wo und wie groß die Spitze aufsetzt (bei der Feder als schräge Ellipse)
 - **Echtes Medien-Gefühl:** Bleistift wird bei schnellen Strichen heller und mit geneigtem Stift breiter, Kohle staubt, die Feder wird mit Tempo dünner, sammelt Tinte beim Verweilen, läuft bei langen Strichen leicht aus – und spritzt, wenn man zu hastig zieht
-- PNG-Export so, wie die Ansicht gespiegelt ist, **immer signiert**; helles/dunkles Design; Linkshänder-Layout (Ebenen-Karte links, sonst rechts; die Regler unten bleiben immer gleich); Zentimeter-Raster; rote Lavalampe hinter dem Blatt; Handy-Layout
+- PNG-Export so, wie die Ansicht gespiegelt ist, **immer signiert**; helles/dunkles Design; Linkshänder-Layout (tauscht die Seiten: Ebenen links, Chat rechts; die Regler unten bleiben immer gleich); Zentimeter-Raster; rote Lavalampe hinter dem Blatt; Handy-Layout
 
 Die frühere Vollversion (Farben, freie Ebenen, Masken, Text, 8 Pinsel) ist im Branch `backup/261214-vollversion` gesichert.
 
@@ -47,7 +47,8 @@ Die frühere Vollversion (Farben, freie Ebenen, Masken, Text, 8 Pinsel) ist im B
 | Taste | Aktion |
 |---|---|
 | 1 / 2 / 3 / 4 | Medium: Skizze (Bleistift) / Schattieren (Kohle) / Marker / Tusche (Feder) |
-| B / E | Zeichnen / Radierer (Schritt 1) bzw. Wischer (Schritt 2) |
+| E (oder 1/2 im aktiven Schritt) | Radierer bzw. Wischer ein/aus – tauscht mit dem Stift |
+| B | zurück zum Stift |
 | Leertaste + Ziehen | Ansicht verschieben |
 | R halten + Ziehen | Ansicht drehen |
 | Mausrad / Alt+Mausrad | Zoomen / Drehen |

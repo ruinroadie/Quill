@@ -327,3 +327,26 @@ body.focus #hint{top:14px}
 #tth i{display:grid;place-items:center;width:28px;height:26px;border-radius:999px;color:var(--mu);transition:background .2s,color .2s}
 #tth i svg{width:16px;height:16px}
 #tth i.on{background:var(--onbg);color:var(--onfg)}
+/* the eraser peeks out behind the Sketch button (the smudger behind Shade) – tap again, 1/2 or E and they swap */
+#steps .tw{position:relative;display:block;width:18px;height:18px;flex:none}
+#steps .tw svg{position:absolute;left:0;top:0;transition:transform .25s,opacity .25s}
+#steps .tw .alt{transform:translate(7px,6px) scale(.62) rotate(-12deg);opacity:.55}
+#steps button.er .tw svg:not(.alt){transform:translate(7px,6px) scale(.62) rotate(-12deg);opacity:.55}
+#steps button.er .tw .alt{transform:none;opacity:1}
+#steps button:has(.tw){padding-right:14px}
+#steps .tw svg:not(.alt){z-index:1}#steps button.er .tw svg:not(.alt){z-index:0}#steps button.er .tw .alt{z-index:1}
+/* the layers card is a floating window: drag its title bar */
+#pwt{cursor:grab;user-select:none;touch-action:none;position:sticky;top:0;z-index:2;background:var(--pill);backdrop-filter:blur(14px)}#pwt:active{cursor:grabbing}#pwt .x{margin-left:auto;font-size:15px}
+#panel .sec:first-of-type h3{padding-top:6px}
+/* the top bar: the outer pills sit closer to the middle; the middle one (media) is a little bigger with a soft glow */
+#bar{justify-content:center;gap:28px}
+#pc{padding:6px;gap:3px;box-shadow:var(--psh),0 0 0 1px #e8853a1f,0 0 26px #e8853a2e}
+:root[data-theme=light] #pc{box-shadow:var(--psh),0 0 0 1px #e8762c24,0 0 24px #e8762c33}
+#pc button{min-height:40px;font-size:14px}#pc .tw,#pc svg.i{width:19px;height:19px}
+@media(max-width:1300px){#bar{gap:14px}}
+/* version, build and copyright – tiny, under the Quill pill */
+#pl{position:relative}
+#ver{position:absolute;left:14px;top:calc(100% + 7px);font-size:9.5px;letter-spacing:.03em;color:var(--mu);opacity:.55;white-space:nowrap;pointer-events:none}
+#bar{align-items:center}#pc #tth{min-height:0}
+#steps .tw .alt,#steps button.er .tw svg:not(.alt){opacity:.7}
+#panel{top:calc(98px + env(safe-area-inset-top,0px))}
