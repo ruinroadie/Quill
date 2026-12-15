@@ -49,3 +49,6 @@
 @keyframes hur{to{opacity:.45}}
 #gpls .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#777;margin-right:6px;vertical-align:1px}#gpls .dot.on{background:#5fd068;box-shadow:0 0 5px #5fd06899}#gpls>small{display:block;margin-bottom:3px}
 #gshare[hidden]{display:none}
+/* room for the floating toolbar of the slim interface */
+#ghud{top:calc(70px + env(safe-area-inset-top,0px))}
+#gpls{top:calc(72px + env(safe-area-inset-top,0px));left:20px}

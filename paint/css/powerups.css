@@ -66,3 +66,8 @@
 @keyframes buzz{to{transform:translate(1px,-1px) rotate(2deg)}}
 #pubeat{position:absolute;left:50%;top:54px;transform:translateX(-50%);z-index:7;pointer-events:none;font:600 13px system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:6px 18px;border-radius:16px;background:#b3261ecc;color:#fff;transition:background .08s}
 #pubeat.on{background:#2e7d32dd}
+/* room for the floating toolbar and the size & opacity bar */
+#pu{left:20px;bottom:96px}
+#pupop{left:244px;bottom:96px}
+#pubeat{top:calc(118px + env(safe-area-inset-top,0px))}
+#putoast{top:calc(158px + env(safe-area-inset-top,0px))}

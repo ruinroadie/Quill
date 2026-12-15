@@ -140,7 +140,7 @@ html,body{height:100dvh}body{padding-left:env(safe-area-inset-left,0px);padding-
 #bar{gap:4px;padding:4px 6px;min-height:46px}.logo{display:none}.ic{width:36px}#bar button{min-height:36px}
 #bx{display:flex;gap:4px;align-items:center;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#bx::-webkit-scrollbar{display:none}#bx>*{flex:none}
 #studio{flex:none;justify-content:flex-start}#rv,#cl,#sv{padding:0 8px;white-space:nowrap}
-.pop,#gpop{position:fixed;top:calc(var(--barh,56px) + 6px);left:8px;right:8px;min-width:0;max-height:calc(100dvh - var(--barh,56px) - 16px);overflow:auto;z-index:30}
+
 #main{position:relative}#panel{position:absolute;top:0;bottom:0;right:0;width:min(300px,86vw);z-index:12;box-shadow:-10px 0 30px #0008}#main.lefty #panel{right:auto;left:0;box-shadow:10px 0 30px #0008}#panel.closed{display:none}.bd{width:100%}
 #dock{gap:10px}#lut .in{gap:12px}#dock.closed{display:flex}#sw{width:38px;height:38px}
 input[type=text],input[type=number],select,#txs{font-size:16px}dialog{max-width:calc(100vw - 20px)}}
@@ -154,7 +154,7 @@ input[type=text],input[type=number],select,#txs{font-size:16px}dialog{max-width:
 @media(max-width:1750px){#steps span{font-size:0;gap:0}#steps span i{font-size:10px}#steps button{padding:0 8px}}
 @media(max-width:1600px){.sb kbd{display:none}.sb .more{min-width:24px}}
 @media(max-width:1380px){#bx{display:flex;gap:5px;align-items:center;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}#bx::-webkit-scrollbar{display:none}#bx>*{flex:none}#studio{flex:none}
-.pop,#gpop{position:fixed;top:calc(var(--barh,56px) + 6px);left:auto;right:auto;max-height:calc(100dvh - var(--barh,56px) - 16px);overflow:auto;z-index:30}}
+}
 @media(max-width:600px){#steps button{padding:0 7px}#steps svg{display:none}}
 
 /* layers: reduced – a mark for the medium, its name, an eye and a hairline strength slider */
@@ -181,3 +181,126 @@ input[type=text],input[type=number],select,#txs{font-size:16px}dialog{max-width:
 .mini{min-height:26px;height:26px;padding:0 10px;font-size:11.5px;border-radius:13px;background:none;border:1px solid var(--bd);color:var(--mu);box-shadow:none;display:inline-flex;align-items:center;gap:6px}
 .mini:hover{color:var(--tx);border-color:var(--mu)}.mini.on{color:var(--ac);border-color:var(--ac)}
 .mini svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* =================================================================================================
+   slim floating interface (Dec. 2026): three pills float over the canvas – brand · menu · Social Hub · share,
+   the four media and the zoom, the painter checks – and one bar for size and opacity at the bottom.
+   ================================================================================================= */
+:root{--vw:#141414;--gl:#ffffff0b;--pill:#1d1d1fe6;--pbd:#ffffff14;--hov:#ffffff12;--onbg:#e8853a2e;--onfg:#ff9d55;--onbd:#e8853a59;--psh:0 10px 30px #0008;--lgc:#ececec;--knob:#f4f4f4;--tick:#ffffff2e;--box:#ffffff0f}
+:root[data-theme=light]{--bg:#ece8df;--vw:#ebe7de;--gl:#b8a99a2e;--pn:#fbfaf6;--el:#f3f0ea;--el2:#fff;--bd:#0000001a;--pill:#fbfaf6f0;--pbd:#00000012;--hov:#0000000a;--onbg:#e8762c;--onfg:#fff;--onbd:#e8762c;--psh:0 8px 26px #5a462c24;--ac:#e8762c;--lgc:#1f1f1f;--knob:#fff;--tick:#00000030;--box:#0000000a;--tx:#1d1d1d}
+body{background:var(--vw);font:13px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif}
+#main{height:100%}
+#bar{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 28px 0;min-height:0;background:none;border:0;pointer-events:none}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:var(--pill);border:1px solid var(--pbd);box-shadow:var(--psh);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);white-space:nowrap}
+.pill .sep{width:1px;height:20px;background:var(--pbd);margin:0 5px;flex:none}
+.pill button,.pill .sb button{min-height:34px;height:34px;border:1px solid transparent;border-radius:999px;background:none;box-shadow:none;padding:0 12px;display:flex;align-items:center;gap:7px;font-weight:500;color:var(--tx)}
+.pill button:hover{background:var(--hov);filter:none}
+.pill button.on,.pill .sb button.on{background:var(--onbg);color:var(--onfg);border-color:var(--onbd)}
+.pill .ic{width:34px;padding:0;justify-content:center}
+.pill svg.i,.pill .sb svg{width:17px;height:17px}
+.logo{display:grid;place-items:center;width:36px;height:34px;margin:0;color:var(--lgc)}
+.logo svg{width:26px;height:26px}
+#play{background:var(--ac)!important;color:#fff!important;border-color:transparent!important;font-weight:600;padding:0 14px}
+#play.on{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 35%,transparent)}
+#play:hover{filter:brightness(1.07)!important}
+#steps{gap:2px}#steps button{border-radius:999px!important;padding:0 12px;border:1px solid transparent}
+#steps span{font-size:13px;gap:0}
+#steps button.done{color:var(--tx)}
+#steps button.lock{opacity:.35}
+#ter:disabled{opacity:.3}
+#rv{color:var(--mu)!important;font-variant-numeric:tabular-nums}
+#zl{color:var(--tx)}
+/* the painter checks live in the pills now: a quiet button with a small chevron for its options */
+.pill .sg,.menu .sg{position:relative}
+.pill .sb{border:0;background:none;box-shadow:none;border-radius:999px;overflow:visible}
+.pill .sb kbd,.menu .sb kbd{display:none}
+.pill .sb .more,.menu .sb .more{min-width:16px!important;width:16px;padding:0!important;border:0!important;color:var(--mu);margin-left:-6px;background:none}
+.pill .sb .more:after{border-width:3.5px}
+#st-val .sb span{display:none}
+#st-val .sb button:first-child{width:34px;padding:0;justify-content:center}
+#tth svg{display:none}
+#tth:before{content:"";width:18px;height:18px;border-radius:50%;background:#111;box-shadow:inset 0 0 0 1px #ffffff2a}
+:root[data-theme=light] #tth:before{background:#e9e6e0;box-shadow:inset 0 0 0 1px #00000024}
+/* popovers & menus */
+.pop{border-radius:14px;padding:10px;box-shadow:var(--psh),0 0 0 1px var(--pbd);border:0;background:var(--pn);top:calc(100% + 12px)}
+.pill .pop{white-space:normal}
+#pr .pop{left:auto;right:0}
+.mw{position:relative}
+.menu{min-width:260px;gap:2px;padding:8px}
+.menu .mi{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;height:auto;padding:6px 10px;border-radius:9px;border:0;background:none;box-shadow:none;text-align:left;font-weight:500;cursor:pointer}
+.menu .mi:hover{background:var(--hov);filter:none}
+.menu .mi.on{background:var(--onbg);color:var(--onfg)}
+.menu .mi span{display:flex;flex-direction:column}
+.menu .mi small{font-weight:400}
+.menu label.mi input{accent-color:var(--ac);margin:0 3px}
+.menu .hr{height:1px;background:var(--pbd);margin:5px 4px}
+.menu h4{padding:4px 10px 6px}
+.menu .tip{padding:6px 10px 2px}
+.menu .mh{display:flex;align-items:center;gap:10px;padding:6px 10px 10px}
+.menu .mh svg{width:34px;height:34px;color:var(--lgc)}
+.menu .mh b{display:block;font-size:14px}
+.menu .mh small b{display:inline;font-size:12px}
+#nk{margin-left:0}
+.menu .sb{display:flex;border:0;background:none;box-shadow:none;width:100%}
+.menu .sb button{flex:1;justify-content:flex-start;min-height:36px;border-radius:9px;padding:0 10px;gap:10px;font-weight:500}
+.menu .sb button:hover{background:var(--hov)}
+.menu .sb .more{flex:none}
+.menu .sb .more:after{border-top-color:transparent;border-left-color:currentColor;margin:0 0 0 4px}
+.menu .sg .pop{left:calc(100% + 14px);top:-8px}
+/* the viewer strip floats as a pill under the toolbar */
+#lut{position:fixed;top:calc(68px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:19;width:min(660px,calc(100% - 40px));background:var(--pill);border:1px solid var(--pbd);border-radius:18px;box-shadow:var(--psh);backdrop-filter:blur(14px)}
+#lut:not(.open){border-color:transparent;box-shadow:none;background:none}
+#lut .in{width:auto;padding:8px 16px}
+/* layers & medium: a floating card under the left pill */
+#panel{position:absolute;right:auto;bottom:auto;left:28px;top:calc(72px + env(safe-area-inset-top,0px));z-index:12;width:266px;max-height:calc(100% - 170px);background:var(--pill);border:1px solid var(--pbd);border-radius:16px;box-shadow:var(--psh);backdrop-filter:blur(14px);overflow:auto;transition:none}
+#main.lefty #panel{left:auto;right:28px;border:1px solid var(--pbd)}
+#panel.closed{display:none}
+.sec h3{background:none;border:0;padding:12px 14px 4px;font-size:10px;letter-spacing:.14em;color:var(--mu)}
+.bd{border:0;width:100%;padding:6px 10px 10px}
+#bcur{background:var(--box);border:0;border-radius:10px}
+/* floating windows (navigator, reference) */
+.win{border-radius:16px;border:1px solid var(--pbd);background:var(--pill);box-shadow:var(--psh);backdrop-filter:blur(14px);overflow:hidden}
+.wt{background:none;border:0;min-height:38px;padding:0 8px 0 14px;font-size:10px;letter-spacing:.14em;color:var(--mu)}
+.wt button{background:none;border:0;box-shadow:none;border-radius:50%;color:var(--mu)}
+.wb{padding:0 8px 8px}
+.wb canvas{border-radius:8px}
+#refw .wb{padding:0;margin:0 8px 8px;border-radius:8px}
+/* size & opacity: one slim bar at the bottom – a label, a ruler with a knob and the value in a little box */
+#dock{width:min(640px,calc(100% - 40px));gap:6px;padding:8px 14px;border-radius:18px;background:var(--pill);border:1px solid var(--pbd);box-shadow:var(--psh);backdrop-filter:blur(14px);pointer-events:auto;bottom:calc(18px + env(safe-area-inset-bottom))}
+.hs{grid-template-columns:auto 1fr auto;column-gap:12px;align-items:center;--bar:var(--ac);--trk:var(--tick)}
+.hs h4{grid-column:1;grid-row:1;font-size:12px;letter-spacing:0;text-transform:none;color:var(--tx);opacity:1;text-shadow:none!important;font-weight:600;line-height:1.15}
+.hs h4:after{display:block;font-size:10px;font-weight:400;color:var(--mu)}
+#vsz h4:after{content:"Brush size"}#vop h4:after{content:"Stroke strength"}#vev h4:after{content:"Stops"}#vga h4:after{content:"Midtones"}
+.hs .tr{grid-column:2;grid-row:1;height:28px}
+.hs .tr:before{height:3px!important;margin-top:-1.5px!important;background:var(--tick);border-radius:2px}
+.hs .tr:after{content:"";position:absolute;left:0;right:0;top:3px;height:5px;background:repeating-linear-gradient(90deg,var(--tick) 0 1px,transparent 1px 100%) 0 0/calc(100%/20) 100%;pointer-events:none}
+.hs .fl{height:3px!important;margin-top:-1.5px!important;min-width:0;background:var(--ac);box-shadow:none}
+.hs .th{display:block;position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--knob);box-shadow:0 1px 4px #0006,0 0 0 1px #00000026;pointer-events:none}
+.hs output{grid-column:3;grid-row:1;min-width:54px;text-align:center;padding:6px 8px;border-radius:8px;background:var(--box);font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;text-shadow:none!important}
+#me{width:34px;height:34px;border-radius:50%;box-shadow:none;background:var(--box);border:0}
+#me.on{background:var(--onbg);color:var(--onfg)}
+#hint{top:76px}
+#st{bottom:calc(96px + env(safe-area-inset-bottom))}
+dialog{border-radius:16px;border:1px solid var(--pbd)}
+/* labels: shown on wide screens, icons only below */
+.pill .sb span,.menu .sb span{display:inline}#steps svg{display:block!important}
+/* narrower screens: icons only, then the media go to a second row */
+@media(max-width:1250px){#pr .sb span,#mnu span{display:none}#pr .sb button:first-child{width:34px;padding:0;justify-content:center}}
+@media(max-width:980px){#steps span,#play span{display:none}#steps button{width:36px;padding:0;justify-content:center}#bar{padding:10px 12px 0}}
+@media(max-width:640px){#bar{flex-wrap:wrap;row-gap:8px}#pc{order:3;margin:0 auto}#lut{top:120px}#panel{top:120px;left:12px}#dock{width:calc(100% - 20px)}}
+#steps button.on{color:var(--onfg)}
+#play span{display:inline}
+.pill button,.pill .sb button{padding:0 10px;gap:6px}
+#bar{gap:8px}
+#mnu.on,#shr.on{background:var(--hov)!important;color:var(--tx)!important;border-color:transparent!important}
+.menu .mi.on{background:none;color:var(--tx)}
+.menu .mi.on:after{content:"";margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.menu .sb button.on{background:none;color:var(--tx)}
+.menu .sb button.on:after{content:"";margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+@media(max-width:1380px){.pill .sep{margin:0 3px}#st-val .more{display:none}}
+.pill button,.pill .sb button{padding:0 9px}
+.pill .sep{margin:0 3px}
+#bar{padding-left:20px;padding-right:20px}
+#bar{gap:6px}.pill{padding:4px}
+@media(max-width:1400px){#mnu span,#rv svg{display:none}#mnu{width:34px;padding:0;justify-content:center}}
+@media(max-width:1100px){#steps span,#play span{display:none}#steps button{width:36px;padding:0;justify-content:center}}
+@media(max-width:640px){.hs h4:after{display:none}.hs{column-gap:8px}.hs output{min-width:44px;padding:5px 6px}#dock{padding:6px 10px}}

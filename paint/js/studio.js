@@ -18,17 +18,17 @@ function tool(id,label,key,tip,popFn,{hold}={}){const b=el('button',{title:tip,'
 if(hold){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(id,true)};b.onpointerup=b.onpointercancel=()=>press(id,false)}else b.onclick=()=>act(id);
 const sb=el('div',{class:'sb'},b),g=el('div',{class:'sg'},sb);B[id]=b;
 if(popFn){const p=el('div',{class:'pop',hidden:''},...popFn());const m=el('button',{class:'more',title:label+' options','aria-label':label+' options',onclick:()=>{const h=p.hidden;pops.forEach(q=>q.hidden=true);p.hidden=!h}});sb.append(m);g.append(p);pops.push(p)}
-$('#studio').append(g)}
+($('#st-'+id)||document.body).append(g)}
 const act=id=>{if(id==='flip')Input.flip('f');else if(id==='guides'){P.guides=!P.guides;if(P.guides&&!GD.some(([k])=>P.set[k]))P.set.thirds=true;save();sync()}else if(id==='nav'){P.nav=!P.nav;save();sync()}else if(id==='ref'){P.ref=!P.ref;save();sync()}else if(id==='adj'){P.lutOpen=!P.lutOpen;save();sync()}};
 tool('val','Values','G','Values (G) – see your painting in black and white to judge light and dark without color. Tap to toggle, hold to peek.',
 ()=>[el('h4',{},'Show as'),seg([['gray','Grayscale'],['3','3 values'],['5','5 values']],v=>P.valMode===v,v=>{P.valMode=v;T.val=true;save();sync()}),el('small',{},'3 or 5 values simplify your painting into big light and dark shapes (notan) – the quickest composition check.')],{hold:1});
-let flipSeg;tool('flip','Flip','M','Flip (M or Ctrl/Cmd+F) – mirror the view to spot drawing mistakes with fresh eyes. Your painting is not changed.',
+let flipSeg;tool('flip','Flip H','M','Flip (M or Ctrl/Cmd+F) – mirror the view to spot drawing mistakes with fresh eyes. Your painting is not changed.',
 ()=>[el('h4',{},'Mirror'),flipSeg=seg([['f','Horizontal'],['fy','Vertical']],a=>View[a]<0,a=>Input.flip(a),1)]);
 let gSeg,colSeg,gxRows=[],adjHook=null;
 /* fine slider bound to an object key; double-click resets it */
 const DEF={r:0,s:100,x:0,y:0,ev:0,gamma:1,sat:1};
 const rf=(lab,min,max,step,o,k,fmt,after)=>{const i=el('input',{type:'range',min,max,step}),out=el('output',{style:'width:42px'});const up=()=>{i.value=o[k];out.textContent=fmt(+o[k])};
-i.oninput=()=>{o[k]=+i.value;if(after)after();save();up();sync()};i.ondblclick=()=>{o[k]=DEF[k];save();up();sync()};up();const r=el('div',{class:'row',title:'Double-click to reset'},el('span',{},lab),i,out);r.up=up;return r};tool('guides','Guides','O','Guides (O) – composition overlays like the rule of thirds and golden ratio. Only shown on screen, never painted or exported.',
+i.oninput=()=>{o[k]=+i.value;if(after)after();save();up();sync()};i.ondblclick=()=>{o[k]=DEF[k];save();up();sync()};up();const r=el('div',{class:'row',title:'Double-click to reset'},el('span',{},lab),i,out);r.up=up;return r};tool('guides','Guide','O','Guides (O) – composition overlays like the rule of thirds and golden ratio. Only shown on screen, never painted or exported.',
 ()=>[el('h4',{},'Show'),gSeg=seg(GD,k=>!!P.set[k],k=>{P.set[k]=!P.set[k];P.guides=GD.some(([q])=>P.set[q]);save();sync()}),
 el('button',{title:'Turn the golden spiral to start in another corner',onclick:()=>{P.spiral=(P.spiral+1)%4;P.set.spiral=P.guides=true;save();sync()}},'↻ Spiral corner'),el('h4',{},'Own composition'),...(gxRows=[rf('Rotate',-180,180,1,P.gx,'r',v=>Math.round(v)+'°'),rf('Scale',25,300,1,P.gx,'s',v=>Math.round(v)+'%'),rf('Move X',-50,50,.5,P.gx,'x',v=>Math.round(v)+'%'),rf('Move Y',-50,50,.5,P.gx,'y',v=>Math.round(v)+'%')]),el('button',{onclick:()=>{Object.assign(P.gx,{r:0,s:100,x:0,y:0});save();sync()}},'Reset position'),
 range('Opacity',10,100,()=>P.gridOp,v=>{P.gridOp=v;save();sync()}),el('h4',{},'Line color'),colSeg=seg([['auto','Auto'],['light','Light'],['dark','Dark'],['accent','Accent']],v=>P.gridCol===v,v=>{P.gridCol=v;save();sync()})]);
