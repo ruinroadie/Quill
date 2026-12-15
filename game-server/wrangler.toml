@@ -1,0 +1,13 @@
+# Quill game server – a tiny Cloudflare Worker that passes drawings between up to 4 players of one game.
+# Deploy: npx wrangler deploy   (needs a Cloudflare account; free plan is enough)
+name = "quill-game"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
