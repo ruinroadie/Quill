@@ -667,7 +667,7 @@ cvEl.width=D.w;cvEl.height=D.h;layers();layout();setTool('draw');U.flipState();d
 View.fit();
 /* ================= game/ : "Folded paper" – up to 4 players draw one figure together through a tiny Cloudflare game server ================= */
 const Game=(()=>{const E=Engine,D=E.D,U=UI,q=s=>document.querySelector(s);
-const QS=new URLSearchParams(location.search),GS=(QS.get('gs')||localStorage.getItem('quill.gs')||'wss://quill-game.SUBDOMAIN.workers.dev').replace(/\/$/,'');
+const QS=new URLSearchParams(location.search),GS=(QS.get('gs')||localStorage.getItem('quill.gs')||'wss://quill-game.eikeoetjen.workers.dev').replace(/\/$/,'');
 const A=['Space','Viking','Ninja','Pirate','Zombie','Robot','Royal','Steampunk','Samurai','Cyberpunk','Ghost','Wizard','Desert','Arctic','Jungle','Disco','Medieval','Underwater','Punk','Cowboy','Knight','Astronaut','Detective','Chef','Vampire','Superhero','Rockstar','Sumo','Gladiator','Aztec','Greek','Norse','Lumberjack','Ballet','Wrestler','Hippie','Goth','Grandpa','Baby','Fairy','Clockwork','Crystal','Lava','Cloud','Mushroom','Swamp','Thunder','Circus','Kung Fu','Mafia'];
 const B=['Cowboy','Octopus','Unicorn','Grandma','Dragon','Penguin','Minotaur','Mermaid','Gorilla','Chef','Knight','Witch','Cyclops','Sloth','Yeti','Centaur','Owl','Medusa','Boxer','Werewolf','Astronaut','Ballerina','Frog','Goblin','Troll','Elf','Sphinx','Griffin','Kraken','Phoenix','Hamster','Giraffe','Crocodile','Flamingo','Bulldog','Cat','Shark','Bear','Kangaroo','Rooster','Snail','Beetle','Moose','Pharaoh','Viking','Monk','Clown','Mummy','Satyr','Golem'];
 const roll=()=>{let a,b;do{a=A[Math.random()*A.length|0];b=B[Math.random()*B.length|0]}while(a===b);return a+' '+b};
