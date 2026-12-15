@@ -8,8 +8,10 @@ Der Nutzer ist Einsteiger: Erklärungen auf Deutsch, kurz und ohne Fachjargon.
   - Spiele: `js/game.js` (bringt sein HTML selbst mit), `css/game.css`, Server in `game-server/`.
   - Power-ups (Speedpaint): `js/powerups.js` + `css/powerups.css` – hängt nur an `Game.listen/send` und den Malhaken `Input.mod` (Pinsel/Punkte eines Strichs ändern), `View.j` (Ansicht wackeln/zoomen) und `Studio.fx` (Ansichtsfilter).
   - Schnittstelle zwischen beiden (nur hier müssen Malen und Spiele zusammenpassen): `Engine.onStroke/replay/group/hook/lock/clear`, Strich-Format `{l,o,seed,pts}`, und die UI-Haken `UI.onClear/onWiped/leaveCanvas/signFor/fresh/msg`. Ändert eine Paint-Aufgabe nur das Aussehen der Pinsel, sind die Spiele nicht betroffen; ändert sie das Strich-Format oder diese Funktionen, kurz `game.js` prüfen.
-- `social/` – Social Hub, soll später das Paint-Tool beeinflussen (noch Platzhalter)
-- `shared/` – Code, den beide Teile nutzen
+- `social/` – Social Hub: Profilseite (`index.html`, `profile.js`, `social.css`). Stufe 1: Konten, Profil, eigene Beiträge.
+- `shared/` – Code, den beide Teile nutzen: `hub.js` (Konto, Anmeldefenster, Posten, Bild-Links).
+- Server: `game-server/worker.js` (Spiele) leitet `/api/*` und `/img/*` an `game-server/hub.js` weiter (ein Durable Object mit SQLite: users, sessions, posts, images). Passwörter nur als PBKDF2-Hash, Token nur als Hash.
+- In Quill hängt das Posten nur über `paint/js/publish.js` an `UI.signedPicture`; sonst weiß Paint nichts vom Social Hub.
 - `index.html` – Startseite mit Links zu beiden Teilen
 - Ziel: zuerst Web, später als App auf mehreren Geräten (geplanter Weg: PWA, dann Capacitor/Tauri). Deshalb nur Web-Standards, keine Abhängigkeiten ohne Rücksprache.
 

@@ -103,7 +103,7 @@ $('#tp').onclick=()=>setQ('panel',!Q.panel);
 for(const[b,m]of[['#mnu','#menu'],['#shr','#shpop']])$(b).onclick=()=>{const h=$(m).hidden;$('#menu').hidden=$('#shpop').hidden=true;$(m).hidden=!h;$(b).classList.toggle('on',h)};
 const closeMenus=()=>{$('#menu').hidden=$('#shpop').hidden=true;$('#mnu').classList.remove('on');$('#shr').classList.remove('on')};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mw'))closeMenus()});$('#shpop').addEventListener('click',e=>{if(e.target.closest('.mi'))closeMenus()});
-['#cl','#tp','#scal'].forEach(s=>$(s).addEventListener('click',closeMenus));$('#tr').onclick=()=>setQ('rail',!Q.rail);
+['#cl','#tp','#scal','#acc'].forEach(s=>$(s).addEventListener('click',closeMenus));$('#tr').onclick=()=>setQ('rail',!Q.rail);
 /* floating cards (layers, chat): drag them by the title bar; where you put them is kept. The side switch swaps them back to their sides. */
 U.float=(el,h,key)=>{const par=()=>el.offsetParent||el.parentElement;
 const put=()=>{const g=Q.fl?.[key];if(!g||getComputedStyle(el).position==='static'){el.style.left=el.style.top=el.style.right=el.style.bottom='';return}const p=par();
@@ -148,21 +148,22 @@ const sp=e=>{const r=sc.getBoundingClientRect();return[+(e.clientX-r.left).toFix
 sc.onpointerdown=e=>{sc.setPointerCapture(e.pointerId);cur={pen:sg.pen,c:sg.col,p:[sp(e)]};sg.strokes.push(cur);sigPad()};
 sc.onpointermove=e=>{if(!cur)return;for(const c of e.getCoalescedEvents?.()||[e])cur.p.push(sp(c));sigPad()};sc.onpointerup=sc.onpointercancel=()=>cur=null;
 [...$('#sigp').children].forEach(b=>b.onclick=()=>{sg.pen=b.dataset.v;sigPad()});$('#sigcol').oninput=()=>{sg.col=$('#sigcol').value;sigPad()};
-$('#sigclr').onclick=()=>{sg.strokes=[];sigPad()};$('#sigx').onclick=()=>{U.afterSave=null;$('#sig').close()};$('#sig').addEventListener('cancel',()=>U.afterSave=null);
+$('#sigclr').onclick=()=>{sg.strokes=[];sigPad()};$('#sigx').onclick=()=>{U.afterSave=null;U.sigThen=null;$('#sig').close()};$('#sig').addEventListener('cancel',()=>{U.afterSave=null;U.sigThen=null});
 $('#sv').onclick=()=>{leaveTf();if(U.signed){exportPNG(false);return}$('#sig').showModal();sigPad()};
 $('#sig').oncancel=e=>{if(U.onSign)e.preventDefault()};
-$('#sigok').onclick=()=>{if(!sg.strokes.length)return;try{localStorage.setItem(SK,JSON.stringify(sg))}catch(e){}$('#sig').close();if(U.onSign){const f=U.onSign;U.onSign=null;f(sg);return}exportPNG(true)};
-function exportPNG(sig){const c=E.exportCanvas(View.f,View.fy),x=c.getContext('2d');if(sig){const pts=sg.strokes.flatMap(t=>t.p.map(q=>[q[0],q[1],PEN[t.pen](q[2])/2]));
+$('#sigok').onclick=()=>{if(!sg.strokes.length)return;try{localStorage.setItem(SK,JSON.stringify(sg))}catch(e){}$('#sig').close();if(U.sigThen){const f=U.sigThen;U.sigThen=null;f(picture(true));return}if(U.onSign){const f=U.onSign;U.onSign=null;f(sg);return}exportPNG(true)};
+/* the finished picture as you see it (mirrored like the view), with your signature in the corner when sig is on */
+function picture(sig){const c=E.exportCanvas(View.f,View.fy),x=c.getContext('2d');if(sig){const pts=sg.strokes.flatMap(t=>t.p.map(q=>[q[0],q[1],PEN[t.pen](q[2])/2]));
 const x0=Math.min(...pts.map(q=>q[0]-q[2])),y0=Math.min(...pts.map(q=>q[1]-q[2])),x1=Math.max(...pts.map(q=>q[0]+q[2])),y1=Math.max(...pts.map(q=>q[1]+q[2]));
-const m=Math.round(Math.min(D.w,D.h)*.035),k=Math.min(D.w*.2/(x1-x0||1),D.h*.1/(y1-y0||1));sigDraw(x,sg.strokes,k,D.w-m-(x1-x0)*k-x0*k,D.h-m-(y1-y0)*k-y0*k)}
-c.toBlob(blob=>{const a=document.createElement('a'),t=new Date(),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(blob);
+const m=Math.round(Math.min(D.w,D.h)*.035),k=Math.min(D.w*.2/(x1-x0||1),D.h*.1/(y1-y0||1));sigDraw(x,sg.strokes,k,D.w-m-(x1-x0)*k-x0*k,D.h-m-(y1-y0)*k-y0*k)}return c}
+function exportPNG(sig){const c=picture(sig);c.toBlob(blob=>{const a=document.createElement('a'),t=new Date(),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(blob);
 a.download=`quill-${U.signed?'game-':''}${String(t.getFullYear()).slice(2)}${z(t.getMonth()+1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);msg('Signed PNG saved');U.unsaved=false;const f=U.afterSave;U.afterSave=null;f?.()},'image/png')}
 /* unsaved work: remembered after every change; leaving the picture (a game, closing the tab) offers to save it first */
 U.unsaved=false;E.hook(()=>{if(!U.signed)U.unsaved=true});const hasArt=()=>D.layers.some(l=>!l.paper&&E.has(l));
 U.leaveCanvas=(go,why)=>{if(!U.unsaved||!hasArt())return go();$('#lvp').textContent=why||'Your current picture will be replaced.';const d=$('#lvd');d.showModal();
 $('#lvx').onclick=()=>d.close();$('#lvn').onclick=()=>{d.close();U.unsaved=false;go()};$('#lvs').onclick=()=>{d.close();U.afterSave=go;$('#sv').click()}};
 addEventListener('beforeunload',e=>{if(U.unsaved&&hasArt()){e.preventDefault();e.returnValue=''}});
-Object.assign(U,{sigDraw,PEN,ref,fresh:()=>{cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw');ref()},
+Object.assign(U,{sigDraw,PEN,ref,signedPicture:f=>{leaveTf();if(U.signed)return f(picture(false));U.sigThen=f;$('#sig').showModal();sigPad()},fresh:()=>{cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw');ref()},
 signFor(f,title,txt,ok){const h=$('#sig h3'),sm=$('#sig small'),b=$('#sigok'),x=$('#sigx'),old=[h.textContent,sm.textContent,b.textContent];h.textContent=title;sm.textContent=txt;b.textContent=ok;x.hidden=true;
 const back=()=>{[h.textContent,sm.textContent,b.textContent]=old;x.hidden=false};U.onSign=v=>{back();f(v)};U.unsign=()=>{if(U.onSign){U.onSign=null;back();$('#sig').close()}};$('#sig').showModal();sigPad()}});
 cvEl.width=D.w;cvEl.height=D.h;layers();layout();setTool('draw');U.flipState();dirty();return U})();

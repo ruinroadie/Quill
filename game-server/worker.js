@@ -18,9 +18,17 @@ const PARTS = {
 const clamp = (v, a, b, d) => Number.isFinite(+v) ? Math.max(a, Math.min(b, +v)) : d;
 const norm = t => String(t || '').trim().toLowerCase();
 
+import { Hub, CORS } from './hub.js';
+export { Hub };
+
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url), m = url.pathname.match(/^\/room\/([A-Za-z0-9]{4,10})$/);
+    const url = new URL(req.url);
+    if (/^\/(api|img)\//.test(url.pathname)) {                                   // Social Hub: accounts, profiles, pictures (hub.js)
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+      return env.HUB.get(env.HUB.idFromName('hub')).fetch(req);
+    }
+    const m = url.pathname.match(/^\/room\/([A-Za-z0-9]{4,10})$/);
     if (m && req.headers.get('Upgrade') === 'websocket') return env.ROOMS.get(env.ROOMS.idFromName(m[1].toUpperCase())).fetch(req);
     return new Response('Quill game server is running.', { headers: { 'content-type': 'text/plain', 'access-control-allow-origin': '*' } });
   }

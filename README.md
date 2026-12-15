@@ -30,6 +30,7 @@ Quill hat vier Medien wie auf echtem Papier – jedes hat seine eigene Ebene, al
   - Nach dem Spiel bringt „New / Clear“ das normale Quill zurück.
   - Wer ein Spiel startet (oder den Tab schließt), während ein ungespeichertes Bild auf der Leinwand ist, wird gefragt, ob er es vorher als PNG speichern will.
 - **Timelapse** – speichert das ganze Bild als kurzes MP4 (höchstens 30 Sekunden), auch fertige Spielbilder (dann wird jeder Strich aller Spieler in der Reihenfolge gezeigt, in der er gemalt wurde). Bei Spielen sind die Pinsel der Spieler mit Namen eingeblendet. Browser ohne MP4 bekommen WebM.
+- **Konten & Profilseite** (Social Hub, Stufe 1) – Gäste malen und spielen wie bisher. Wer ein Konto anlegt (Benutzername + Passwort, noch ohne E-Mail), kann über **Teilen → Post to your profile** Bilder veröffentlichen (mit Unterschrift, Titel und Text, auf Wunsch erst versteckt). Die Profilseite (`social/index.html?u=name`) zeigt Profilbild, Name, Beschreibung und ein Raster aller Bilder; der Besitzer kann Titel/Text ändern, Bilder verstecken, als Profilbild wählen, herunterladen und löschen – und sein ganzes Konto samt Bildern löschen. Menü → „Sign in / Your profile“.
 - **Kein Rückgängig** – wie auf echtem Papier
 - **Nickname** wird beim Öffnen abgefragt und schimmert oben links neben dem Logo (Klick darauf ändert ihn)
 - **Pinsel-Umriss** statt Mauszeiger: zeigt, wo und wie groß die Spitze aufsetzt (bei der Feder als schräge Ellipse)
@@ -68,8 +69,9 @@ Die frühere Vollversion (Farben, freie Ebenen, Masken, Text, 8 Pinsel) ist im B
 | Ordner | Inhalt |
 |---|---|
 | `paint/` | Quill (Mal-App) |
-| `social/` | Social Hub (in Planung) |
-| `shared/` | Gemeinsamer Code |
+| `social/` | Social Hub: Profilseite (`index.html`, `profile.js`, `social.css`) |
+| `shared/` | Gemeinsamer Code: `hub.js` (Konto, Anmelden, Posten – für Quill und die Profilseite) |
+| `game-server/` | Cloudflare-Server: Spiele (`worker.js`) und Social Hub mit eigener kleiner Datenbank (`hub.js`) |
 
 ## So wird gearbeitet
 
