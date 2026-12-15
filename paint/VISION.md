@@ -20,7 +20,7 @@ Was etablierte Programme heute bieten und wo sie hakeln:
 ## Entscheidungen
 - **Desktop zuerst**, Tablet immer mitgedacht: Bedienelemente mindestens 40 px hoch, damit sie mit Maus und Finger gleich gut funktionieren.
 - **Oberfläche auf Englisch.**
-- **Name:** Quill. **Akzentfarbe:** Grün `#4e9655`.
+- **Name:** Quill. **Akzentfarbe:** Orange `#e8853a` (hell: `#c8641a`) – Buttons, Leuchten und Regler-Schimmer in denselben Orangetönen.
 - **Viewer-Regler** (Exposure/Gamma/Saturation) sind nur eine Vorschau wie eine LUT – sie verändern nie Pixel.
 
 ## Stand
@@ -32,6 +32,7 @@ Was etablierte Programme heute bieten und wo sie hakeln:
 - ✅ **Radierer, Lasso, schimmernde Regler** (Dez. 2026): Werkzeuggruppe oben (Pinsel B, Radierer E, Lasso L, Transform T). Der Radierer hat eigene Spitze, Größe und Deckkraft. Die Auswahl begrenzt Malen, Radieren, Löschen und Transformieren. Die Regler schimmern in der Komplementärfarbe des Bildes, im hellen Design dunkler für Lesbarkeit. Viewer-LUT liegt jetzt auf V (E = Radierer wie in Photoshop).
 - ✅ **Invertieren, Masken-Werkzeuge, Handy-Layout** (Dez. 2026): Invertieren-Knopf (Strg/Cmd+I) für Ebene oder Maske. Masken: Show all / Hide all / Invert / Transform, Verknüpfung (Kette) mit der Ebene beim Transformieren. Navigator-Schalter gegen horizontales Spiegeln. Standard-Pinsel Charcoal. Auf Handys (z. B. iPhone 14 Pro, Safari) zweizeilige bzw. scrollbare Leiste, Panel als Schublade über der Leinwand, Menüs in voller Breite.
 - ✅ **Drei Schritte statt freier Ebenen** (14.12.2026): Sketch (Bleistift, einzig radierbar) → Shade (Kohle) → Ink (Feder). Jeder Schritt hat eine feste Ebene; vorwärts nur Schritt für Schritt, zurück jederzeit; beim ersten Tuschen wird die Skizze auf 60 % abgeschwächt; am Ende „Erase the pencil sketch“. Entfernt: Farben (Farbrad, Pipette), freie Ebenen, Masken, Mischmodi, Invertieren, Text, Viewer-Saturation. Alles davon liegt im Branch `backup/261214-vollversion`.
+- ✅ **Regler am Bildrand, Orange, echte Medien** (15.12.2026): Größe/Deckkraft als waagerechte Schimmer-Regler unten am Bild, Exposure/Gamma als Leiste oben. Umgebungslicht und Akzent jetzt orange (keine Komplementärfarbe mehr). Medien reagieren auf Tempo, Druck und Neigung; die Feder spritzt bei hastigen Strichen kleine Tintentropfen.
 - ✅ **Fokus Zeichnen** (14.12.2026): nur noch Bleistift, Kohle (Standard) und Feder; Papier-Grundebene aus erzeugter Textur (keine Bilddatei), deren Körnung Bleistift- und Kohlestriche aufnimmt; Format 4:5 (1600×2000, groß 2400×3000). Radierer radiert sauber ohne Körnung. Sicherung der Vollversion: Branch `backup/261214-vollversion`.
 - ✅ **Freie Schimmer-Regler & Text** (Dez. 2026): Größe/Deckkraft als freistehende, wabernde Lichtsäulen (Halo + Kern, Haarlinien-Skala, scharfe Indexlinie) ohne Kasten. Text-Werkzeug (W): Textebenen bleiben scharf und editierbar (Schrift, Größe, fett/kursiv, Ausrichtung, Zeilenabstand, Laufweite, Textbox mit Umbruch, Fit in Auswahl/Leinwand); Transform skaliert/dreht verlustfrei; Malen darauf rastert automatisch.
 - ✅ **Oberfläche im Nuke-Stil** (Dez. 2026): Regler-Leiste, einklappbares Panel mit Farbrad, Linkshänder-Layout, Zentimeter-Raster.

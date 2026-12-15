@@ -15,7 +15,9 @@ Quill führt durch drei Schritte wie auf echtem Papier – jeder Schritt hat sei
 - Vorwärts geht es Schritt für Schritt (der nächste Schritt öffnet sich erst, wenn der vorige begonnen ist), zurück jederzeit.
 - **Papier-Grundebene** mit Körnung, die Bleistift und Kohle aufnehmen; Format **4:5**. Keine Farben – Graphit, Kohle und Tusche haben feste Töne.
 - Lasso-Auswahl und Transformieren für den aktuellen Schritt
-- **Studio-Leiste** (nur Ansicht, verändert nie das Bild): Werte-Check, Spiegeln, Kompositions-Raster, Unschärfe-Check, Viewer (Exposure, Gamma), Navigator- und Referenzfenster
+- **Studio-Leiste** (nur Ansicht, verändert nie das Bild): Werte-Check, Spiegeln, Kompositions-Raster, Unschärfe-Check, Navigator- und Referenzfenster
+- **Regler direkt am Bild:** unten Größe und Deckkraft (in der Mitte das aktuelle Medium), oben die Viewer-Leiste mit Exposure und Gamma (nur Vorschau, Doppelklick setzt zurück)
+- **Echtes Medien-Gefühl:** Bleistift wird bei schnellen Strichen heller und mit geneigtem Stift breiter, Kohle staubt, die Feder wird mit Tempo dünner, sammelt Tinte beim Verweilen, läuft bei langen Strichen leicht aus – und spritzt, wenn man zu hastig zieht
 - PNG-Export so, wie die Ansicht gespiegelt ist, **immer signiert**; helles/dunkles Design; Linkshänder-Layout; Zentimeter-Raster; waberndes Umgebungslicht; Handy-Layout
 
 Die frühere Vollversion (Farben, freie Ebenen, Masken, Text, 8 Pinsel) ist im Branch `backup/261214-vollversion` gesichert.
@@ -46,7 +48,7 @@ Die frühere Vollversion (Farben, freie Ebenen, Masken, Text, 8 Pinsel) ist im B
 | M oder Strg/Cmd+F | Ansicht spiegeln |
 | O | Kompositions-Raster |
 | Q | Unschärfe-Check |
-| V | Viewer (Exposure, Gamma) |
+| V | Viewer-Leiste oben an/aus (Exposure, Gamma) |
 | N / P | Navigator / Referenzfenster |
 | Tab | Oberfläche aus-/einblenden |
 
