@@ -19,7 +19,10 @@ Quill führt durch vier Schritte wie auf echtem Papier – jeder Schritt hat sei
 - **Studio-Leiste** (nur Ansicht, verändert nie das Bild): Werte-Check, Spiegeln, Kompositions-Raster, Unschärfe-Check, Navigator- und Referenzfenster
 - **Regler direkt am Bild:** unten Größe und Deckkraft als schlichte helle Balken (in der Mitte das aktuelle Medium)
 - **Viewer-Leiste** (Taste V): gleitet unter der Werkzeugleiste herein – Exposure und Gamma, nur Vorschau, mit Reset
-- **Play together** (Multiplayer): bis zu 4 Spieler zeichnen gemeinsam eine zufällige Figur („Space Cowboy“). Jeder bekommt ein Körperteil (Kopf, Oberkörper mit Armen, Beine, Füße) und sieht nur seinen Streifen – wie bei gefaltetem Papier. Orange Markierungen zeigen, wo die Teile aneinanderstoßen. Nach 5 Minuten unterschreiben alle, dann wird das Blatt aufgeklappt. Der Host bekommt einen Link zum Verschicken. Server: `game-server/`
+- **Play** – zwei Multiplayer-Spiele (Server: `game-server/`). Nur der Host erstellt das Spiel und den Link, alle können den Link weitergeben. Der Host stellt die Zeit ein – auch „Open end“. Jeder kann mit „Hand in“ vorzeitig abgeben; bei Open end erinnert nach 30 Sekunden ohne Zeichnen ein roter Hinweis „You want to ship this?“.
+  - **Foldink** (2–4 Spieler): jeder bekommt ein Körperteil und eine eigene, zufällige Figur (oder schreibt eine eigene) und sieht nur seinen Streifen – wie gefaltetes Papier. Orange Markierungen zeigen die Übergänge. Am Ende unterschreiben alle, dann wird aufgeklappt.
+  - **Sweepcomic** (2–8 Spieler): ein Comic Panel für Panel (4:3, dicker Rahmen), 8–16 Panels, Reihenfolge per Los. Der erste Spieler bekommt eine Story-Idee. Man sieht nur das Panel davor und zeichnet sein eigenes; mit Text-Werkzeug und Sprechblasen. Wer wartet, sieht alle Timer und wer gerade zeichnet. Am Ende entsteht die ganze Comic-Seite.
+  - Nach dem Spiel bringt „New / Clear“ das normale Quill zurück.
 - **Kein Rückgängig** – wie auf echtem Papier
 - **Nickname** wird beim Öffnen abgefragt und schimmert oben links neben dem Logo (Klick darauf ändert ihn)
 - **Pinsel-Umriss** statt Mauszeiger: zeigt, wo und wie groß die Spitze aufsetzt (bei der Feder als schräge Ellipse)

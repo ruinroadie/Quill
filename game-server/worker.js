@@ -1,12 +1,17 @@
 /* Quill game server – one "Room" per game (a Cloudflare Durable Object).
-   It only passes messages around: who is in the lobby, the character, the start time,
-   every finished stroke and the signatures. Nothing is saved after the game. */
-const MAX = 4, SIGN_WAIT = 75000;
+   It only passes messages around: lobby, settings, characters, start times, every finished stroke
+   and the signatures. Nothing is kept after the game.
+   Two games:
+   - Foldink: up to 4 players, each draws one body part of a figure on folded paper, all at the same time.
+   - Sweepcomic: up to 8 players take turns; each draws one comic panel and only sees the panel before. */
+const MAX = { fold: 4, sweep: 8 }, SIGN_WAIT = 75000, GRACE = 900, PAUSE = 2500;
 const PARTS = {
   2: [['Head & torso', 0, .5], ['Legs & feet', .5, 1]],
   3: [['Head', 0, .26], ['Torso & arms', .26, .62], ['Legs & feet', .62, 1]],
   4: [['Head', 0, .24], ['Torso & arms', .24, .55], ['Legs', .55, .82], ['Feet', .82, 1]]
 };
+const clamp = (v, a, b, d) => Number.isFinite(+v) ? Math.max(a, Math.min(b, +v)) : d;
+const norm = t => String(t || '').trim().toLowerCase();
 
 export default {
   async fetch(req, env) {
@@ -18,7 +23,11 @@ export default {
 
 export class Room {
   constructor(state) { this.state = state; this.reset(); }
-  reset() { this.players = []; this.phase = 'lobby'; this.desc = ''; this.t0 = 0; this.dur = 0; this.strokes = []; this.sigs = {}; clearTimeout(this.tm); }
+  reset() {
+    clearTimeout(this.tm);
+    Object.assign(this, { players: [], mode: 'fold', phase: 'lobby', set: { dur: 300000, turn: 60000, panels: 8 }, t0: 0, dur: 0,
+      strokes: [], sigs: {}, parts: null, order: [], turn: 0, plot: '' });
+  }
 
   async fetch() {
     const [client, server] = Object.values(new WebSocketPair());
@@ -32,57 +41,88 @@ export class Room {
   send(ws, o) { try { ws.send(JSON.stringify(o)) } catch (e) {} }
   all(o, except) { for (const p of this.players) if (p.ws && p.ws !== except) this.send(p.ws, o) }
   me(ws) { return this.players.find(p => p.ws === ws) }
-  state_() {
-    return { t: 'state', phase: this.phase, desc: this.desc, t0: this.t0, dur: this.dur, now: Date.now(),
-      players: this.players.map(p => ({ id: p.id, name: p.name, host: p.host, online: !!p.ws, part: p.part ?? null, signed: !!this.sigs[p.id] })),
-      parts: this.parts || null };
+  view() {
+    return { t: 'state', mode: this.mode, phase: this.phase, set: this.set, t0: this.t0, dur: this.dur, now: Date.now(),
+      parts: this.parts, order: this.order, turn: this.turn, plot: this.plot,
+      players: this.players.map(p => ({ id: p.id, name: p.name, host: p.host, online: !!p.ws, part: p.part ?? null, desc: p.desc || '', signed: !!this.sigs[p.id] })) };
   }
-  push() { for (const p of this.players) if (p.ws) this.send(p.ws, { ...this.state_(), you: p.id }) }
+  push() { const v = this.view(); for (const p of this.players) if (p.ws) this.send(p.ws, { ...v, you: p.id }) }
+  taken(text, p) { const n = norm(text); return !!n && this.players.some(q => q !== p && norm(q.desc) === n) }
+  active() { return this.order.length ? this.order[this.turn % this.order.length] : null }
 
   msg(ws, m) {
     const p = this.me(ws);
     if (m.t === 'hello') {
       const name = String(m.name || 'Guest').slice(0, 20), id = String(m.id || '').slice(0, 40);
-      if (!this.players.length && this.phase !== 'lobby') this.reset();           // an old, abandoned game
+      if (!this.players.length && this.phase !== 'lobby') this.reset();          // an old, abandoned game
       const old = this.players.find(q => q.id === id);
       if (old) { if (old.ws && old.ws !== ws) try { old.ws.close(1000, 'replaced') } catch (e) {} old.ws = ws; old.name = name; }
       else {
-        if (!this.players.length && !m.create) return this.send(ws, { t: 'error', code: 'notfound' });
+        if (!this.players.length) { if (!m.create) return this.send(ws, { t: 'error', code: 'notfound' }); this.mode = m.mode === 'sweep' ? 'sweep' : 'fold'; }
         if (this.phase !== 'lobby') return this.send(ws, { t: 'error', code: 'started' });
-        if (this.players.length >= MAX) return this.send(ws, { t: 'error', code: 'full' });
-        this.players.push({ id, name, ws, host: !this.players.length });
-        if (m.desc && !this.desc) this.desc = String(m.desc).slice(0, 80);
+        if (this.players.length >= MAX[this.mode]) return this.send(ws, { t: 'error', code: 'full' });
+        const np = { id, name, ws, host: !this.players.length, desc: '' };
+        this.players.push(np);
+        if (this.mode === 'fold') { const d = String(m.desc || '').slice(0, 80); if (d && !this.taken(d, np)) np.desc = d; else this.send(ws, { t: 'reroll' }); }
       }
       this.push();
       if (old && this.phase !== 'lobby') for (const s of this.strokes) this.send(ws, { t: 'stroke', pid: s.pid, s: s.s });
-      if (old && this.phase === 'done') this.send(ws, { t: 'reveal', sigs: this.sigList() });
+      if (old && this.phase === 'done' && this.mode === 'fold') this.send(ws, { t: 'reveal', sigs: this.sigList() });
       return;
     }
     if (!p) return;
-    if (m.t === 'desc' && p.host && this.phase === 'lobby') { this.desc = String(m.text || '').slice(0, 80); this.push(); }
-    else if (m.t === 'start' && p.host && this.phase === 'lobby') {
+    const lobby = this.phase === 'lobby';
+    if (m.t === 'desc' && lobby && this.mode === 'fold') {
+      const d = String(m.text || '').slice(0, 80);
+      if (this.taken(d, p)) return this.send(ws, { t: 'error', code: 'dup' });
+      p.desc = d; this.push();
+    }
+    else if (m.t === 'set' && p.host && lobby) {
+      const s = this.set;
+      if ('dur' in m) s.dur = +m.dur === 0 ? 0 : clamp(m.dur, 20000, 900000, s.dur);        // 0 = open end: players hand in themselves
+      if ('turn' in m) s.turn = +m.turn === 0 ? 0 : clamp(m.turn, 15000, 600000, s.turn);
+      if ('panels' in m) s.panels = Math.round(clamp(m.panels, 8, 16, s.panels));
+      this.push();
+    }
+    else if (m.t === 'start' && p.host && lobby) {
       const on = this.players.filter(q => q.ws);
       if (on.length < 2) return this.send(ws, { t: 'error', code: 'alone' });
       this.players = on;
-      const parts = PARTS[on.length], order = on.map((q, i) => i).sort(() => Math.random() - .5);
-      order.forEach((k, i) => on[k].part = i);
-      this.parts = parts; this.phase = 'draw'; this.dur = Math.max(20000, Math.min(600000, +m.dur || 300000)); this.t0 = Date.now() + 3500;
-      this.push();
-      this.tm = setTimeout(() => this.timeUp(), this.t0 + this.dur - Date.now() + 800);
+      const order = on.map(q => q.id).sort(() => Math.random() - .5);
+      if (this.mode === 'fold') {
+        this.parts = PARTS[on.length]; order.forEach((id, i) => on.find(q => q.id === id).part = i);
+        this.phase = 'draw'; this.dur = this.set.dur; this.t0 = Date.now() + 3500;
+        this.push(); if (this.dur) this.later(() => this.timeUp(), this.t0 + this.dur - Date.now() + GRACE);
+      } else { this.order = order; this.turn = 0; this.phase = 'plot'; this.dur = this.set.turn; this.push(); }
+    }
+    else if (m.t === 'plot' && this.phase === 'plot' && p.id === this.order[0]) {
+      this.plot = String(m.text || '').slice(0, 200); this.phase = 'draw'; this.turn = 0; this.t0 = Date.now() + 1500;
+      this.push(); if (this.dur) this.later(() => this.nextTurn(), this.t0 + this.dur - Date.now() + GRACE);
     }
     else if (m.t === 'stroke' && this.phase === 'draw') {
+      if (this.mode === 'sweep' && (p.id !== this.active() || !m.s || m.s.panel !== this.turn)) return;
       const s = { pid: p.id, s: m.s }; this.strokes.push(s); this.all({ t: 'stroke', pid: p.id, s: m.s }, ws);
     }
-    else if (m.t === 'sig' && (this.phase === 'sign' || this.phase === 'draw')) {
+    else if (m.t === 'sig' && this.mode === 'fold' && (this.phase === 'sign' || this.phase === 'draw')) {
       this.sigs[p.id] = String(m.png || '').slice(0, 200000); this.push();
-      if (this.phase === 'sign' && this.players.every(q => this.sigs[q.id] || !q.ws)) this.reveal();
+      if (this.players.every(q => this.sigs[q.id] || !q.ws)) this.reveal();               // everybody handed in early or signed
     }
+    else if (m.t === 'done' && this.mode === 'sweep' && this.phase === 'draw' && p.id === this.active() && Date.now() >= this.t0) this.nextTurn(); // handed in early
     else if (m.t === 'leave') { this.drop(p, true); try { ws.close(1000, 'left') } catch (e) {} }
   }
-  timeUp() { if (this.phase !== 'draw') return; this.phase = 'sign'; this.push(); this.tm = setTimeout(() => this.reveal(), SIGN_WAIT);
+  later(f, ms) { clearTimeout(this.tm); this.tm = setTimeout(f, Math.max(0, ms)) }
+  /* Foldink */
+  timeUp() { if (this.phase !== 'draw') return; this.phase = 'sign'; this.push(); this.later(() => this.reveal(), SIGN_WAIT);
     if (this.players.every(q => this.sigs[q.id] || !q.ws)) this.reveal(); }
   sigList() { return this.players.filter(q => this.sigs[q.id]).map(q => ({ id: q.id, name: q.name, png: this.sigs[q.id] })) }
   reveal() { if (this.phase === 'done') return; clearTimeout(this.tm); this.phase = 'done'; this.push(); this.all({ t: 'reveal', sigs: this.sigList() }); }
+  /* Sweepcomic: the panel passes on to the next player in the order */
+  nextTurn() {
+    if (this.phase !== 'draw') return;
+    if (this.turn + 1 >= this.set.panels) { this.phase = 'done'; this.push(); return; }
+    this.turn++; this.t0 = Date.now() + PAUSE; this.push();
+    if (this.dur) this.later(() => this.nextTurn(), this.t0 + this.dur - Date.now() + GRACE);
+  }
   drop(p, left) {
     if (this.phase === 'lobby' || left && this.phase === 'done') {
       this.players = this.players.filter(q => q !== p);

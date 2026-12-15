@@ -56,7 +56,14 @@ h4{margin:2px 0 0;font-size:10px;text-transform:uppercase;letter-spacing:.08em;c
 #gdesc{font-size:22px;font-weight:600;color:var(--ac);margin:2px 0 8px}#gown{flex:1;min-width:0}
 #gov{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;overflow:visible;z-index:2}#gov .cov,#gov .seam{transition:opacity 1.4s ease}#gov.open .cov,#gov.open .seam{opacity:0}
 #ghud{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:12px;align-items:baseline;background:#000c;color:#fff;padding:7px 16px;border-radius:18px;font-size:13px;white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-#ghud[hidden]{display:none}#ghud b{color:#ffb347}#gtm{font:600 15px ui-monospace,Menlo,monospace;color:#ff8a3d}#ghud.hurry #gtm{color:#ff5e2b;animation:hur 1s ease-in-out infinite alternate}@keyframes hur{to{opacity:.45}}
+#ghud[hidden]{display:none}#ghud b{color:#ffb347}#ghud button{pointer-events:auto;min-height:26px;height:26px;border-radius:13px;padding:0 12px;font-size:12px}#ghud{align-items:center}
+#gdone{background:var(--ac);color:var(--act);border-color:transparent}#gship{background:#c62828;color:#fff;border-color:transparent;animation:hur 1.1s ease-in-out infinite alternate}#gdone[hidden],#gship[hidden],#ttx[hidden]{display:none}
+#gpls{position:absolute;left:12px;top:54px;z-index:6;background:#000b;color:#eee;border-radius:10px;padding:8px 12px;font-size:12px;line-height:1.6;pointer-events:none;max-width:min(340px,62%)}#gpls[hidden]{display:none}
+#gpls .a{color:#ffb347}#gpls small{color:#aaa}#gpls .me b:after{content:" (you)";font-weight:400;color:#aaa}
+#tbox{position:absolute;z-index:7;background:var(--pn);border:1px solid var(--bd);border-radius:6px;padding:8px;box-shadow:0 8px 24px #0008;width:min(340px,80vw)}#tbox[hidden]{display:none}#tbox .row{gap:6px;margin-top:6px}
+#tbt{width:100%;box-sizing:border-box;font:700 18px "Comic Sans MS","Chalkboard SE","Marker Felt",system-ui,sans-serif;background:#fff;color:#111;border:1px solid var(--bd);border-radius:3px;resize:vertical}
+#gmc .gm{display:block;width:100%;text-align:left;margin-top:10px;padding:12px 14px;min-height:0;height:auto}#gmc .gm b{display:block;font-size:17px;color:var(--ac);margin-bottom:3px}#gmc .gm span{font-size:12px;color:var(--mu);white-space:normal}
+#gpi{width:100%;box-sizing:border-box;margin-top:10px;font-size:16px}#gsets .row{margin:4px 0}#gsets select{flex:1}#gpl li em{margin-left:auto;font-style:normal;color:var(--ac);font-size:12px}#gtm{font:600 15px ui-monospace,Menlo,monospace;color:#ff8a3d}#ghud.hurry #gtm{color:#ff5e2b;animation:hur 1s ease-in-out infinite alternate}@keyframes hur{to{opacity:.45}}
 @media(max-width:1380px){#play span{display:none}#play{padding:0 9px}}
 /* size · medium · opacity float at the bottom of the picture */
 #dock{position:absolute;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:18px;pointer-events:none;bottom:calc(12px + env(safe-area-inset-bottom));width:min(760px,calc(100% - 28px))}
@@ -177,7 +184,7 @@ input[type=text],input[type=number],select,#txs{font-size:16px}dialog{max-width:
 <div id="bar">
 <div class="logo">Quill<b id="nk" title="Your nickname – click to change"></b></div>
 
-<div class="grp" id="steps"><button title="Step 1 – Sketch with the pencil (1). The only step you can erase."><svg class="i" viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/></svg><span><i>1</i>Sketch</span></button><button title="Step 2 – Shade with charcoal (2)"><svg class="i" viewBox="0 0 24 24"><path d="M14 3.5l6.5 6.5-8 8-6.5-6.5z" fill="currentColor" fill-opacity=".35"/><path d="M6 11.5L3.5 20.5 12.5 18"/></svg><span><i>2</i>Shade</span></button><button title="Step 3 – Bold blacks with the felt marker (3)"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 3.5l6 6-8.5 8.5-6-6z"/><path d="M6 12l-2.5 5.5 3 3L12 18" fill="currentColor"/></svg><span><i>3</i>Marker</span></button><button title="Step 4 – Ink with the nib pen (4)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l5 8-5 10-5-10z"/><path d="M12 11v10"/><circle cx="12" cy="11" r="1.3"/></svg><span><i>4</i>Ink</span></button></div><div class="grp" id="tools"><button id="ter" class="ic" title="Eraser (E) – step 1: erases the pencil sketch · step 2: smudges the charcoal like a finger. Marker and ink are permanent."><svg class="i" viewBox="0 0 24 24"><path d="M8 20.5 3.2 15.7a1.5 1.5 0 0 1 0-2.1L13.4 3.4a1.5 1.5 0 0 1 2.1 0l5.1 5.1a1.5 1.5 0 0 1 0 2.1L10.7 20.5z"/><path d="M21 20.5H8M8.3 8.5l7.2 7.2"/></svg></button><button id="tls" class="ic" title="Lasso (L) – draw around an area to select it. Painting, erasing, Delete and Transform then only affect the selection. Shift + drag adds · Ctrl/Cmd+D deselects · Ctrl/Cmd+A selects all"><svg class="i" viewBox="0 0 24 24"><path d="M8 16.2C5 15.3 3 13.3 3 11c0-3.3 4-6 9-6s9 2.7 9 6-4 6-9 6c-.9 0-1.8-.1-2.6-.2" stroke-dasharray="2.6 2.2"/><circle cx="7.5" cy="17.3" r="1.7"/><path d="M7.2 19c-.1 1.4-.9 2.3-2.2 2.8"/></svg></button><button id="ttf" class="ic" title="Transform (T) – move, scale and rotate what you drew in this step, or only the selection"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" stroke-dasharray="3 2"/><rect x="3.5" y="3.5" width="4" height="4"/><rect x="16.5" y="3.5" width="4" height="4"/><rect x="3.5" y="16.5" width="4" height="4"/><rect x="16.5" y="16.5" width="4" height="4"/></svg></button></div><button id="play" title="Play together – up to 4 players draw one figure, everyone a different body part, like on folded paper"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2M15 14.2c2.6-.3 4.9 1.2 5.5 4.8"/></svg><span>Play together</span></button><div id="bx"><div id="studio"></div>
+<div class="grp" id="steps"><button title="Step 1 – Sketch with the pencil (1). The only step you can erase."><svg class="i" viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/></svg><span><i>1</i>Sketch</span></button><button title="Step 2 – Shade with charcoal (2)"><svg class="i" viewBox="0 0 24 24"><path d="M14 3.5l6.5 6.5-8 8-6.5-6.5z" fill="currentColor" fill-opacity=".35"/><path d="M6 11.5L3.5 20.5 12.5 18"/></svg><span><i>2</i>Shade</span></button><button title="Step 3 – Bold blacks with the felt marker (3)"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 3.5l6 6-8.5 8.5-6-6z"/><path d="M6 12l-2.5 5.5 3 3L12 18" fill="currentColor"/></svg><span><i>3</i>Marker</span></button><button title="Step 4 – Ink with the nib pen (4)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l5 8-5 10-5-10z"/><path d="M12 11v10"/><circle cx="12" cy="11" r="1.3"/></svg><span><i>4</i>Ink</span></button></div><div class="grp" id="tools"><button id="ter" class="ic" title="Eraser (E) – step 1: erases the pencil sketch · step 2: smudges the charcoal like a finger. Marker and ink are permanent."><svg class="i" viewBox="0 0 24 24"><path d="M8 20.5 3.2 15.7a1.5 1.5 0 0 1 0-2.1L13.4 3.4a1.5 1.5 0 0 1 2.1 0l5.1 5.1a1.5 1.5 0 0 1 0 2.1L10.7 20.5z"/><path d="M21 20.5H8M8.3 8.5l7.2 7.2"/></svg></button><button id="ttx" class="ic" hidden title="Text – click inside your panel to write, with an optional speech bubble"><svg class="i" viewBox="0 0 24 24"><path d="M5 7V4h14v3M12 4v16M9 20h6"/></svg></button><button id="tls" class="ic" title="Lasso (L) – draw around an area to select it. Painting, erasing, Delete and Transform then only affect the selection. Shift + drag adds · Ctrl/Cmd+D deselects · Ctrl/Cmd+A selects all"><svg class="i" viewBox="0 0 24 24"><path d="M8 16.2C5 15.3 3 13.3 3 11c0-3.3 4-6 9-6s9 2.7 9 6-4 6-9 6c-.9 0-1.8-.1-2.6-.2" stroke-dasharray="2.6 2.2"/><circle cx="7.5" cy="17.3" r="1.7"/><path d="M7.2 19c-.1 1.4-.9 2.3-2.2 2.8"/></svg></button><button id="ttf" class="ic" title="Transform (T) – move, scale and rotate what you drew in this step, or only the selection"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" stroke-dasharray="3 2"/><rect x="3.5" y="3.5" width="4" height="4"/><rect x="16.5" y="3.5" width="4" height="4"/><rect x="3.5" y="16.5" width="4" height="4"/><rect x="16.5" y="16.5" width="4" height="4"/></svg></button></div><button id="play" title="Play together – Foldink (2–4 players, folded paper) or Sweepcomic (2–8 players, a comic panel by panel)"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2M15 14.2c2.6-.3 4.9 1.2 5.5 4.8"/></svg><span>Play</span></button><div id="bx"><div id="studio"></div>
 <button id="rv" title="Fit canvas to view (0)"><span id="zl"></span></button>
 <button id="cl" title="Clear the canvas or start a new one">New / Clear</button>
 <button id="sv" title="Save flattened PNG">Save PNG</button>
@@ -188,7 +195,7 @@ input[type=text],input[type=number],select,#txs{font-size:16px}dialog{max-width:
 </div>
 <div id="lut"><div><div class="in"><div class="hs" id="vev" title="Exposure in stops – a preview only. Double-click resets."></div><div class="hs" id="vga" title="Gamma – a preview only. Double-click resets."></div><button id="lrs" title="Reset exposure and gamma">Reset</button></div></div></div>
 <div id="main">
-<div id="vw"><div id="amb"><i></i><i></i><i></i></div><canvas id="cv"></canvas><svg id="ov"></svg><svg id="gov"></svg><svg id="sel"></svg><svg id="tf"></svg><div id="bc" hidden></div><div id="st"></div><div id="ghud" hidden><b id="gdn"></b><span id="gpt"></span><span id="gtm"></span></div><div id="dock"><div class="hs" id="vsz" title="Brush size – drag left or right ([ and ] keys)"></div><button id="me"></button><div class="hs" id="vop" title="Brush opacity – drag left or right"></div></div><div id="dyn" hidden><b></b></div><div id="hint">Press Tab to show the interface</div>
+<div id="vw"><div id="amb"><i></i><i></i><i></i></div><canvas id="cv"></canvas><svg id="ov"></svg><svg id="gov"></svg><svg id="sel"></svg><svg id="tf"></svg><div id="bc" hidden></div><div id="st"></div><div id="ghud" hidden><b id="gdn"></b><span id="gpt"></span><span id="gtm"></span><button id="gdone" hidden title="Lock your work and hand it in now">Hand in</button><button id="gship" hidden>You want to ship this?</button></div><div id="gpls" hidden></div><div id="tbox" hidden><textarea id="tbt" rows="2" placeholder="Type your text…"></textarea><div class="row"><button id="tbm" title="Smaller text">A−</button><button id="tbp" title="Bigger text">A+</button><label class="row" style="gap:4px"><input type="checkbox" id="tbb" checked> Bubble</label><span style="flex:1"></span><button id="tbx">Cancel</button><button id="tbo" class="on">Place</button></div></div><div id="dock"><div class="hs" id="vsz" title="Brush size – drag left or right ([ and ] keys)"></div><button id="me"></button><div class="hs" id="vop" title="Brush opacity – drag left or right"></div></div><div id="dyn" hidden><b></b></div><div id="hint">Press Tab to show the interface</div>
 <div id="selbar" hidden><b>Selection</b><small>Shift + drag adds · Ctrl/Cmd+D deselects</small><button id="sld" title="Erase the pencil sketch inside the selection (Delete key)">Erase inside</button><button id="slx" class="on" title="Deselect (Ctrl/Cmd+D)">Deselect</button></div><div id="tfbar" hidden><b>Transform</b><small>Drag inside to move · handles to scale (Shift: free) · outside to rotate (Shift: 15° steps)</small><button id="tfc">Cancel</button><button id="tfa" class="on">Apply</button></div></div>
 <aside id="panel">
 <section class="sec" data-k="steps"><h3>Steps</h3><div class="bd"><div id="stl"></div><small id="shint"></small><button id="snext"></button></div></section>
@@ -208,11 +215,16 @@ input[type=text],input[type=number],select,#txs{font-size:16px}dialog{max-width:
 <select id="sc" style="width:100%"><option value="layer">Clear this step</option><option value="all">Clear all steps (the paper stays)</option><option value="new1600x2000">New canvas 1600×2000 (4:5)</option><option value="new2400x3000">New canvas 2400×3000 (4:5, large)</option></select>
 <div class="row end" style="margin-top:14px"><button id="dc">Cancel</button><button id="dk" class="on">Clear</button></div></dialog>
 <dialog id="nkd"><form method="dialog"><h3>Welcome to Quill</h3><p>What should we call you?</p><input type="text" id="nki" maxlength="20" placeholder="Your nickname" autocomplete="nickname" required style="width:100%"><div class="row end" style="margin-top:14px"><button id="nko" class="on" value="ok">Start drawing</button></div></form></dialog>
-<dialog id="gmd"><h3>Play together</h3><small>Up to 4 players draw one figure. Everyone gets a different part and only sees their own strip – like folded paper. 5 minutes, then everybody signs and the paper is unfolded.</small>
-<div class="gs"><b>Invite – send this link</b><div class="row"><input type="text" id="glink" readonly><button id="gcopy">Copy</button></div></div>
+<dialog id="gmd"><h3 id="gmt">Foldink</h3><small id="gex"></small>
+<div class="gs"><b id="glb">Invite</b><div class="row"><input type="text" id="glink" readonly><button id="gcopy">Copy</button></div></div>
 <div class="gs"><b>Players</b><ol id="gpl"></ol></div>
-<div class="gs"><b>Character</b><div id="gdesc"></div><div class="row" id="ghost"><button id="groll" title="Roll a new random character">New idea</button><input type="text" id="gown" maxlength="60" placeholder="…or write your own"></div></div>
-<div class="row end" style="margin-top:14px"><small id="gwait">Waiting for the host to start…</small><span style="flex:1"></span><button id="gleave">Leave</button><button id="gstart" class="on">Start · 5 min</button></div></dialog>
+<div class="gs" id="gch"><b>Your character</b><div id="gdesc"></div><div class="row"><button id="groll" title="Roll a new random character">New idea</button><input type="text" id="gown" maxlength="60" placeholder="…or write your own"></div></div>
+<div class="gs"><b>Settings</b><div id="gsets"></div></div>
+<div class="row end" style="margin-top:14px"><small id="gwait">Waiting for the host to start…</small><span style="flex:1"></span><button id="gleave">Leave</button><button id="gstart" class="on">Start</button></div></dialog>
+<dialog id="gmc"><h3>Play together</h3><small>Pick a game. You are the host: you get a link to send to your friends.</small>
+<button class="gm" data-m="fold"><b>Foldink</b><span>2–4 players · everyone draws one body part of a different character on folded paper – nobody sees the others until it is unfolded</span></button>
+<button class="gm" data-m="sweep"><b>Sweepcomic</b><span>2–8 players · take turns drawing comic panels – you only see the panel right before yours</span></button><div class="row end" style="margin-top:12px"><button id="gmcx">Cancel</button></div></dialog>
+<dialog id="gpd"><h3>You start the comic!</h3><small>Here is an idea for the first panel – keep it, roll a new one or write your own. Everybody gets to see it.</small><textarea id="gpi" rows="3" maxlength="200"></textarea><div class="row end" style="margin-top:12px"><button id="gpr">New idea</button><span style="flex:1"></span><button id="gps" class="on">Start sweep</button></div></dialog>
 <dialog id="ask"><h3 id="askt"></h3><p id="askp"></p><div class="row end" style="margin-top:14px"><button id="askn">Cancel</button><button id="asky" class="on">OK</button></div></dialog>
 <dialog id="sig"><h3>Sign your artwork</h3><small>Every export is signed. Your signature is placed in the bottom right corner with a little space to the edges.</small>
 <canvas id="sigc"></canvas>
@@ -307,9 +319,18 @@ const x=c.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(k,0,0);[bx,S]=sv}
 const has=l=>{const t=cv(64,80),x=t.getContext('2d');x.drawImage(l.c,0,0,64,80);const d=x.getImageData(0,0,64,80).data;for(let i=3;i<d.length;i+=4)if(d[i]>8)return true;return false};
 reset(1600,2000);
 /* multiplayer: redraw another player's stroke exactly, inside that player's strip */
-function replay(st,clip){if(S||!st.pts?.length)return false;const l=D.layers[st.l];if(!l||l.paper)return false;const a=D.act,sel=D.sel,gc=D.gclip,v=l.vis;D.act=l;D.sel=null;D.gclip=clip;l.vis=true;
-const[x,y,p,,t]=st.pts[0];if(begin(x,y,p,{...st.o,tilt:t,seed:st.seed,replay:true})){for(let i=1;i<st.pts.length;i++)move(...st.pts[i]);end()}D.act=a;D.sel=sel;D.gclip=gc;l.vis=v;return true}
-return{D,BR,STAGES,preview,has,replay,onStroke:f=>onStroke=f,lock:v=>lock=v,drawing:()=>!!S,copy:l=>crop(l.c,0,0,D.w,D.h),snap,commit,struct,begin,move,end,cancel,render,hook:f=>onCommit=f,
+/* tf = {ox,oy,k}: place a panel somewhere else on the page and scale it (Sweepcomic) */
+function replay(st,clip,tf){if(S||!st)return false;if(st.k==='text'){drawText(tf?{...st,x:tf.ox+st.x*tf.k,y:tf.oy+st.y*tf.k,size:st.size*tf.k}:st,clip);return true}
+if(!st.pts?.length)return false;const l=D.layers[st.l];if(!l||l.paper)return false;const a=D.act,sel=D.sel,gc=D.gclip,v=l.vis;D.act=l;D.sel=null;D.gclip=clip;l.vis=true;
+const pts=tf?st.pts.map(p=>[tf.ox+p[0]*tf.k,tf.oy+p[1]*tf.k,p[2],p[3],p[4]]):st.pts,o=tf?{...st.o,size:st.o.size*tf.k}:st.o;
+const[x,y,p,,t]=pts[0];if(begin(x,y,p,{...o,tilt:t,seed:st.seed,replay:true})){for(let i=1;i<pts.length;i++)move(...pts[i]);end()}D.act=a;D.sel=sel;D.gclip=gc;l.vis=v;return true}
+/* comic lettering: bold hand-lettered text, optionally in a white speech bubble with a tail */
+function drawText(t,clip){const l=D.layers[t.l]||D.layers[D.layers.length-1],c=l.x,L=String(t.text).split('\n'),fs=t.size,lh=fs*1.15;c.save();if(clip)c.clip(clip);
+c.font=`700 ${fs}px "Comic Sans MS","Chalkboard SE","Marker Felt","Comic Neue",system-ui,sans-serif`;c.textBaseline='top';const w=Math.max(...L.map(z=>c.measureText(z).width)),h=L.length*lh;
+if(t.bubble){const rx=w/2+fs*.9,ry=h/2+fs*.75,cx=t.x+w/2,cy=t.y+h/2;c.lineWidth=Math.max(3,fs*.09);c.strokeStyle='#111';c.fillStyle='#fff';c.lineJoin='round';
+c.beginPath();c.moveTo(cx-rx*.35,cy+ry*.8);c.lineTo(cx-rx*.62,cy+ry*1.55);c.lineTo(cx+rx*.02,cy+ry*.9);c.closePath();c.fill();c.stroke();c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,7);c.fill();c.stroke()}
+c.fillStyle='#111';L.forEach((z,i)=>c.fillText(z,t.x,t.y+i*lh));c.restore();onCommit()}
+return{D,BR,STAGES,preview,has,replay,drawText,isLocked:()=>lock,onStroke:f=>onStroke=f,lock:v=>lock=v,drawing:()=>!!S,copy:l=>crop(l.c,0,0,D.w,D.h),snap,commit,struct,begin,move,end,cancel,render,hook:f=>onCommit=f,
 stage(i){const l=D.layers[i+1];if(D.act!==l||i>D.reached)struct(()=>{D.act=l;D.reached=Math.max(D.reached,i)})},
 /* selection: list of closed polygons (same winding = union), Path2D for clipping */
 setSel(polys){if(!polys||!polys.length){D.sel=null;return}polys=polys.map(q=>{let a=0;for(let i=0;i<q.length;i++){const[x0,y0]=q[i],[x1,y1]=q[(i+1)%q.length];a+=x0*y1-x1*y0}return a<0?q.slice().reverse():q});
@@ -340,7 +361,7 @@ const flip=(ax='f')=>{const b=vw.getBoundingClientRect();View.set({[ax]:-View[ax
 vw.onpointerdown=e=>{e.preventDefault();vw.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.pointerType});const T=tch();
 if(e.pointerType==='touch'&&T.length>=2){if(mode==='draw')Engine.cancel(),UI.dirty();mode='gest';g=gs(T);return}
 if(mode)return;pid=e.pointerId;if(space||e.button===1){mode='pan';return}if(rot){mode='rot';const b=vw.getBoundingClientRect();rc=[b.left+b.width/2,b.top+b.height/2];ra=Math.atan2(e.clientY-rc[1],e.clientX-rc[0]);return}if(e.button>0)return;
-if(UI.tool==='lasso'){mode='lasso';Sel.down(e);return}if(UI.tool==='tf'){if(Xform.down(e))mode='tf';return}if(e.shiftKey||e.ctrlKey||e.metaKey){mode='dyn';UI.dyn(e,1);return}
+if(UI.tool==='text'){UI.textAt?.(e);return}if(UI.tool==='lasso'){mode='lasso';Sel.down(e);return}if(UI.tool==='tf'){if(Xform.down(e))mode='tf';return}if(e.shiftKey||e.ctrlKey||e.metaKey){mode='dyn';UI.dyn(e,1);return}
 st={x:e.clientX,y:e.clientY,t:e.timeStamp,p:.45,v:0};const[x,y]=View.toDoc(e.clientX,e.clientY);
 if(Engine.begin(x,y,pr(e,e.clientX,e.clientY,e.timeStamp),{...UI.opts(),tilt:tilt(e)}))mode='draw';UI.dirty()};
 vw.onpointermove=e=>{const q=P.get(e.pointerId);if(!q){if(UI.tool==='tf')Xform.hover(e);return}
@@ -575,7 +596,7 @@ Object.assign(bc.style,{width:d+'px',height:h+'px',transform:`translate(${rp.x-r
 vw.addEventListener('pointermove',ring);vw.addEventListener('pointerdown',ring);vw.addEventListener('pointerleave',()=>{rp=null;ring()});View.on.push(()=>ring());
 U.opts=()=>({erase:isEr(),i:bi(),size:cs().size,op:cs().op/100,flow:cs().flow/100});
 const setTool=U.setTool=t=>{if(t==='erase'&&si()>1){msg('Marker and ink are permanent – only the pencil can be erased and the charcoal smudged');t='draw'}
-if(U.tool==='tf'&&t!=='tf')Xform.apply();if(t==='tf'&&U.tool!=='tf'&&!Xform.start())t='draw';U.tool=t;vw.classList.toggle('lasso',t==='lasso');
+if(U.tool==='tf'&&t!=='tf')Xform.apply();if(t==='tf'&&U.tool!=='tf'&&!Xform.start())t='draw';U.tool=t;vw.classList.toggle('lasso',t==='lasso');vw.classList.toggle('txt',t==='text');$('#ttx').classList.toggle('on',t==='text');
 $('#ter').classList.toggle('on',t==='erase');$('#ter').disabled=si()>1;$('#ter').title=si()===1?'Smudge (E) – blend the charcoal like with a finger or paper stump':'Eraser (E) – step 1: erases the pencil sketch · step 2: smudges the charcoal like a finger. Marker and ink are permanent.';$('#tls').classList.toggle('on',t==='lasso');$('#ttf').classList.toggle('on',t==='tf');selUI();brushUI()};
 const leaveTf=()=>{if(U.tool==='tf')setTool('draw')};U.msg=msg;
 const selUI=U.selUI=()=>{$('#selbar').hidden=!D.sel||U.tool==='tf';$('#sld').hidden=si()!==0};
@@ -637,7 +658,7 @@ let vb=vw.getBoundingClientRect();new ResizeObserver(()=>{const b=vw.getBounding
 U.undo=()=>{if(U.tool==='tf'){Xform.cancel();setTool('draw');return}E.undo();setTool(U.tool);ref()};U.redo=()=>{leaveTf();E.redo();setTool(U.tool);ref()};U.flipState=()=>Studio.sync();
 $('#rv').onclick=()=>View.fit();
 $('#cl').onclick=()=>$('#dg').showModal();$('#dc').onclick=()=>$('#dg').close();
-$('#dk').onclick=()=>{leaveTf();const sc=$('#sc').value;$('#dg').close();E.clear(sc);if(sc.startsWith('new')){cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();Sel.draw();setTool('draw')}ref()};
+$('#dk').onclick=()=>{leaveTf();U.onClear?.();const sc=$('#sc').value;$('#dg').close();E.clear(sc);if(sc.startsWith('new')){cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();Sel.draw();setTool('draw')}ref()};
 /* export: always signed – signature pad (vector strokes), placed bottom right with a margin; exported as seen (flipped view = flipped PNG) */
 const SK='quill.sig',PEN={fine:()=>2.2,ink:p=>1.2+4*p,marker:()=>7};let sg={strokes:[],pen:'ink',col:'#111111'};
 try{Object.assign(sg,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
@@ -665,38 +686,52 @@ signFor(f,title,txt,ok){const h=$('#sig h3'),sm=$('#sig small'),b=$('#sigok'),x=
 const back=()=>{[h.textContent,sm.textContent,b.textContent]=old;x.hidden=false};U.onSign=v=>{back();f(v)};U.unsign=()=>{if(U.onSign){U.onSign=null;back();$('#sig').close()}};$('#sig').showModal();sigPad()}});
 cvEl.width=D.w;cvEl.height=D.h;layers();layout();setTool('draw');U.flipState();dirty();return U})();
 View.fit();
-/* ================= game/ : "Folded paper" – up to 4 players draw one figure together through a tiny Cloudflare game server ================= */
+/* ================= game/ : Foldink and Sweepcomic – multiplayer through a tiny Cloudflare game server ================= */
 const Game=(()=>{const E=Engine,D=E.D,U=UI,q=s=>document.querySelector(s);
 const QS=new URLSearchParams(location.search),GS=(QS.get('gs')||localStorage.getItem('quill.gs')||'wss://quill-game.eikeoetjen.workers.dev').replace(/\/$/,'');
 const A=['Space','Viking','Ninja','Pirate','Zombie','Robot','Royal','Steampunk','Samurai','Cyberpunk','Ghost','Wizard','Desert','Arctic','Jungle','Disco','Medieval','Underwater','Punk','Cowboy','Knight','Astronaut','Detective','Chef','Vampire','Superhero','Rockstar','Sumo','Gladiator','Aztec','Greek','Norse','Lumberjack','Ballet','Wrestler','Hippie','Goth','Grandpa','Baby','Fairy','Clockwork','Crystal','Lava','Cloud','Mushroom','Swamp','Thunder','Circus','Kung Fu','Mafia'];
 const B=['Cowboy','Octopus','Unicorn','Grandma','Dragon','Penguin','Minotaur','Mermaid','Gorilla','Chef','Knight','Witch','Cyclops','Sloth','Yeti','Centaur','Owl','Medusa','Boxer','Werewolf','Astronaut','Ballerina','Frog','Goblin','Troll','Elf','Sphinx','Griffin','Kraken','Phoenix','Hamster','Giraffe','Crocodile','Flamingo','Bulldog','Cat','Shark','Bear','Kangaroo','Rooster','Snail','Beetle','Moose','Pharaoh','Viking','Monk','Clown','Mummy','Satyr','Golem'];
 const roll=()=>{let a,b;do{a=A[Math.random()*A.length|0];b=B[Math.random()*B.length|0]}while(a===b);return a+' '+b};
+const ACT=['finds a mysterious map','loses their favourite hat','wakes up with superpowers','opens a tiny café','gets stuck in an elevator','discovers a secret door','adopts a very strange pet','enters a dance competition','receives a letter from the future','tries to fix a broken robot','is chased by a swarm of bees','wins the lottery','meets their evil twin','plants a magic seed','starts a rock band','has to babysit a dragon egg','is late for the most important meeting ever','gets a mysterious phone call'];
+const PLC=['in a busy train station','on the moon','at grandma’s birthday party','in a haunted library','at the bottom of the ocean','in a supermarket at midnight','on a pirate ship','in a sleepy desert town','at a royal wedding','on a snowy mountain top','inside a giant whale','in a crowded laundromat','at a dinosaur museum','on a floating island','in a tiny apartment in Tokyo'];
+const pick=a=>a[Math.random()*a.length|0],plotIdea=()=>{const c=roll().toLowerCase();return`${/^[aeiou]/.test(c)?'An':'A'} ${c} ${pick(ACT)} ${pick(PLC)}.`};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const gid=sessionStorage.getItem('quill.gid')||(()=>{const v=Math.random().toString(36).slice(2,12);sessionStorage.setItem('quill.gid',v);return v})();
 const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
 const link=r=>location.href.split(/[?#]/)[0]+'?game='+r+(QS.get('gs')?'&gs='+encodeURIComponent(QS.get('gs')):'');
 const setUrl=r=>{const u=new URL(location.href);if(r)u.searchParams.set('game',r);else u.searchParams.delete('game');history.replaceState(null,'',u)};
+const NAME={fold:'Foldink',sweep:'Sweepcomic'},MAX={fold:4,sweep:8},PAUSE=2500;
+const EXP={fold:'Up to 4 players draw one figure. Everyone gets a different body part and their own character, and only sees their own strip – like folded paper. When the time is up, everybody signs and the paper is unfolded.',
+sweep:'Up to 8 players draw a comic together, one panel after the other in a random order. You only see the panel right before yours. The first player gets a story idea to start with.'};
 let G=null,tk=0;const send=o=>{if(G?.ws?.readyState===1)G.ws.send(JSON.stringify(o))};
-const dlg=q('#gmd'),gov=q('#gov'),hud=q('#ghud');View.on.push(()=>gov.style.transform=cvEl.style.transform);
-function join(room,create){if(G)leave(true);G={room,create,phase:'lobby',players:[],queue:[],off:0,tries:0,desc:create?roll():''};setUrl(room);ui();dlg.showModal();connect()}
+const dlg=q('#gmd'),gov=q('#gov'),hud=q('#ghud'),pls=q('#gpls');View.on.push(()=>gov.style.transform=cvEl.style.transform);
+const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const now=()=>Date.now()+(G?.off||0),pname=id=>G.players.find(p=>p.id===id)?.name||'?',rect=(x,y,w,h)=>{const p=new Path2D();p.rect(x,y,w,h);return p};
+/* ---------- connection ---------- */
+function join(room,create,mode){if(G)leave(true);G={room,create,mode:mode||'fold',phase:'lobby',players:[],queue:[],strokes:[],off:0,tries:0,set:{},order:[],turn:0,desc:roll()};setUrl(room);ui();dlg.showModal();connect()}
 function connect(){const g=G;let ws;try{ws=new WebSocket(GS+'/room/'+g.room)}catch(e){return fail('Could not reach the game server')}g.ws=ws;
-ws.onopen=()=>{g.tries=0;ws.send(JSON.stringify({t:'hello',id:gid,name:U.nick()||'Guest',create:g.create,desc:g.desc}))};
+ws.onopen=()=>{g.tries=0;ws.send(JSON.stringify({t:'hello',id:gid,name:U.nick()||'Guest',create:g.create,mode:g.mode,desc:g.desc}))};
 ws.onmessage=e=>{if(G!==g)return;let m;try{m=JSON.parse(e.data)}catch(x){return}on(m)};
 ws.onclose=()=>{if(G!==g||g.left)return;if(++g.tries>6)return fail('Lost the connection to the game');setTimeout(()=>{if(G===g)connect()},700*g.tries)}}
 function fail(t){leave(true);U.ask('Play together',t,'OK',()=>{})}
 function on(m){const g=G;
-if(m.t==='error'){const t={notfound:'This game does not exist (anymore). Ask for a new link.',started:'This game has already started.',full:'This game is full – 4 players at most.',alone:'Wait for at least one more player.'}[m.code]||'Something went wrong.';if(m.code==='alone')return U.msg(t);return fail(t)}
-if(m.t==='state'){Object.assign(g,{me:m.you,players:m.players,desc:m.desc,parts:m.parts,off:m.now-Date.now(),dur:m.dur,t0:m.t0,host:!!m.players.find(p=>p.id===m.you)?.host});
-const mine=m.players.find(p=>p.id===m.you);if(mine?.signed)g.signed=true;
-if(m.phase!=='lobby'&&!g.began)start(m);g.phase=m.phase;if(m.phase==='sign'&&!g.signed&&!g.signing)timeUp();ui();return}
-if(m.t==='stroke'){if(m.pid===g.me&&!E.drawing())apply(m);else g.queue.push(m);return}
+if(m.t==='error'){const t={notfound:'This game does not exist (anymore). Ask for a new link.',started:'This game has already started.',full:'This game is full.',alone:'Wait for at least one more player.',dup:'Another player already has this character – pick a different one.'}[m.code]||'Something went wrong.';if(m.code==='alone'||m.code==='dup')return U.msg(t);return fail(t)}
+if(m.t==='reroll'){g.desc=roll();send({t:'desc',text:g.desc});return}
+if(m.t==='state'){Object.assign(g,{me:m.you,players:m.players,mode:m.mode,set:m.set,parts:m.parts,order:m.order||[],turn:m.turn,plot:m.plot,dur:m.dur,t0:m.t0,off:m.now-Date.now(),host:!!m.players.find(p=>p.id===m.you)?.host});
+const mine=m.players.find(p=>p.id===m.you);if(mine?.desc)g.desc=mine.desc;if(mine?.signed)g.signed=true;
+if(g.mode==='fold'){if(m.phase!=='lobby'&&!g.began)foldStart(m);g.phase=m.phase;if(m.phase==='sign'&&!g.signed&&!g.signing)timeUp()}else{g.phase=m.phase;sweep()}
+ui();list();return}
+if(m.t==='stroke'){if(g.mode==='sweep'){g.strokes.push(m);if(m.pid===g.me&&g.view==='turn'&&m.s.panel===g.turn&&!E.drawing())slotReplay(m.s,SLOT[1]);return}
+if(m.pid===g.me&&!E.drawing())apply(m);else g.queue.push(m);return}
 if(m.t==='reveal')reveal(m.sigs||[])}
-/* the strips of the folded paper */
-const strip=i=>{const[,a,b]=G.parts[i],p=new Path2D();p.rect(-50,a*D.h,D.w+100,(b-a)*D.h);return p};
+E.onStroke(st=>{const g=G;if(!g?.began||g.phase!=='draw')return;if(g.mode==='fold')return send({t:'stroke',s:st});if(g.view==='turn')sendPanel(st)});
+/* ---------- Foldink: folded paper ---------- */
+const strip=i=>{const[,a,b]=G.parts[i];return rect(-50,a*D.h,D.w+100,(b-a)*D.h)};
 const apply=m=>{const p=G.players.find(x=>x.id===m.pid);E.replay(m.s,p&&p.part!=null?strip(p.part):null)};
-function start(m){const g=G;g.began=true;dlg.close();E.clear('new1600x2000');D.reached=3;U.fresh();const me=m.players.find(p=>p.id===m.you);g.part=me?.part??0;D.gclip=strip(g.part);cover();hud.hidden=false;U.ref();
-clearInterval(tk);tk=setInterval(tick,250);tick();if(m.phase==='draw')U.msg('Your part: '+g.parts[g.part][0])}
-function cover(){const g=G,W=D.w,H=D.h;gov.classList.remove('open');gov.setAttribute('width',W);gov.setAttribute('height',H);gov.setAttribute('viewBox',`0 0 ${W} ${H}`);gov.style.transform=cvEl.style.transform;
+function foldStart(m){const g=G;g.began=true;dlg.close();E.clear('new1600x2000');D.reached=3;U.fresh();const me=m.players.find(p=>p.id===m.you);g.part=me?.part??0;D.gclip=strip(g.part);cover();hud.hidden=false;pls.hidden=false;U.ref();
+clearInterval(tk);tk=setInterval(tick,250);tick();if(m.phase==='draw')U.msg('Your part: '+g.parts[g.part][0]+' of a '+g.desc)}
+function svgSize(){gov.classList.remove('open');gov.setAttribute('width',D.w);gov.setAttribute('height',D.h);gov.setAttribute('viewBox',`0 0 ${D.w} ${D.h}`);gov.style.transform=cvEl.style.transform}
+function cover(){const g=G,W=D.w,H=D.h;svgSize();
 let o=`<defs><pattern id="gfp" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="26" height="26" fill="#e4ddcf"/><path d="M0 0V26" stroke="#d8cfbf" stroke-width="9"/></pattern><linearGradient id="gsd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><linearGradient id="gsu" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>`;
 const P=g.parts,[myN,ma,mb]=P[g.part],who=i=>g.players.find(p=>p.part===i)?.name||'';
 P.forEach(([nm,a,b],i)=>{if(i===g.part)return;const y0=a*H,y1=b*H;o+=`<g class="cov"><rect x="0" y="${y0}" width="${W}" height="${y1-y0}" fill="url(#gfp)"/><text x="${W/2}" y="${(y0+y1)/2}" text-anchor="middle" dominant-baseline="middle" font-size="58" fill="#0005" font-family="system-ui,sans-serif">${esc(nm)} · ${esc(who(i))}</text></g>`});
@@ -706,37 +741,107 @@ const seam=(y,up,lo,top)=>{let s=`<g class="seam"><rect x="0" y="${top?y:y-40}" 
 for(const dx of ticks(up,lo))s+=`<path d="M${W/2+dx} ${y-48}V${y+48}" stroke="#e8853a" stroke-width="8" stroke-linecap="round"/>`;
 return s+`<text x="40" y="${top?y+44:y-22}" font-size="28" fill="#c85a12" font-family="system-ui,sans-serif">${top?'↑ '+esc(up):'↓ '+esc(lo)} connects here</text></g>`};
 if(ma>0)o+=seam(ma*H,P[g.part-1][0],myN,true);if(mb<1)o+=seam(mb*H,myN,P[g.part+1][0],false);gov.innerHTML=o}
-const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-function tick(){const g=G;if(!g?.began)return;const now=Date.now()+g.off,left=g.t0+g.dur-now;q('#gdn').textContent=g.desc;q('#gpt').textContent=g.phase==='done'?'':'Your part: '+g.parts[g.part][0];hud.classList.remove('hurry');
-if(g.phase==='done'){q('#gtm').textContent='';return}
-if(now<g.t0){E.lock(true);q('#gtm').textContent='Get ready… '+Math.ceil((g.t0-now)/1000);return}
-if(left>0&&g.phase==='draw'){E.lock(false);q('#gtm').textContent=fmt(left);hud.classList.toggle('hurry',left<30000);return}
-q('#gtm').textContent=g.signed?'Waiting for the others to sign…':'Time is up!';if(!g.signed&&!g.signing)timeUp()}
 function timeUp(){const g=G;g.signing=true;E.lock(true);if(E.drawing()){E.end();U.dirty()}
 U.signFor(sg=>{g.signing=false;g.signed=true;send({t:'sig',png:sigPNG(sg)});tick()},'Time is up – sign your part','Your signature is placed small in the bottom right corner, next to the other players’ signatures.','Sign')}
 function sigPNG(sg){const pts=sg.strokes.flatMap(t=>t.p.map(p=>[p[0],p[1],U.PEN[t.pen](p[2])/2])),x0=Math.min(...pts.map(p=>p[0]-p[2])),y0=Math.min(...pts.map(p=>p[1]-p[2])),x1=Math.max(...pts.map(p=>p[0]+p[2])),y1=Math.max(...pts.map(p=>p[1]+p[2]));
 const k=Math.min(140/Math.max(1,y1-y0),700/Math.max(1,x1-x0)),c=document.createElement('canvas');c.width=Math.ceil((x1-x0)*k)+6;c.height=Math.ceil((y1-y0)*k)+6;U.sigDraw(c.getContext('2d'),sg.strokes,k,3-x0*k,3-y0*k);return c.toDataURL('image/png')}
 function reveal(sigs){const g=G;if(g.revealed)return;g.revealed=true;g.phase='done';U.unsign?.();for(const m of g.queue)apply(m);g.queue=[];D.gclip=null;
 const ord=g.players.filter(p=>p.part!=null).sort((a,b)=>a.part-b.part).map(p=>p.id);sigs.sort((a,b)=>ord.indexOf(a.id)-ord.indexOf(b.id));bake(sigs);
-gov.classList.add('open');setTimeout(()=>{if(G===g)gov.innerHTML=''},1600);U.signed=true;U.ref();tick();
-U.msg('Unfolded! '+g.desc+' – by '+g.players.map(p=>p.name).join(', '))}
+gov.classList.add('open');setTimeout(()=>{if(G===g)gov.innerHTML=''},1600);U.signed=true;U.ref();tick();list();U.msg('Unfolded! Drawn by '+g.players.map(p=>p.name).join(', '))}
 /* signatures: small, side by side, bottom right, never overlapping, with room to the edges */
 function bake(sigs){const t=D.top.getContext('2d');t.clearRect(0,0,D.w,D.h);if(!sigs.length)return;
 Promise.all(sigs.map(s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s.png}))).then(ims=>{ims=ims.filter(Boolean);if(!ims.length)return;
 const h0=D.h*.045,m=Math.round(D.w*.04),gap=D.w*.025,ws=ims.map(i=>Math.min(D.w*.2,i.width*h0/i.height)),tot=ws.reduce((a,b)=>a+b,0)+gap*(ims.length-1),k=Math.min(1,D.w*.6/tot);
 let x=D.w-m;for(let j=ims.length-1;j>=0;j--){const w=ws[j]*k,h=w*ims[j].height/ims[j].width;x-=w;t.drawImage(ims[j],x,D.h-m-h,w,h);x-=gap*k}U.dirty()})}
-function leave(silent){const g=G;if(!g)return;g.left=true;send({t:'leave'});try{g.ws?.close()}catch(e){}G=null;clearInterval(tk);hud.hidden=true;gov.innerHTML='';D.gclip=null;E.lock(false);U.signed=false;U.unsign?.();if(dlg.open)dlg.close();setUrl(null);ui();if(!silent)U.msg('You left the game')}
-/* lobby */
-function ui(){const g=G;q('#play').classList.toggle('on',!!g);if(!g)return;q('#glink').value=link(g.room);
-const pl=g.players.map(p=>`<li>${esc(p.name)}<small>${p.host?'host':''}${p.id===g.me?(p.host?' · ':'')+'you':''}${p.online?'':' · away'}</small></li>`);while(pl.length<4)pl.push('<li class="open">open seat</li>');q('#gpl').innerHTML=pl.join('');
-q('#gdesc').textContent=g.desc||'…';q('#ghost').hidden=!g.host;q('#gstart').hidden=!g.host;q('#gwait').hidden=g.host;q('#gstart').disabled=g.players.filter(p=>p.online).length<2;
-q('#gstart').title=q('#gstart').disabled?'Wait for at least one more player':'Start the 5 minutes'}
-q('#play').onclick=()=>{if(!G)return join(newCode(),true);if(G.phase==='lobby')return dlg.showModal();if(G.phase==='done')return U.ask('Leave the game?','The unfolded picture stays on your canvas. You can still show or hide steps and save it.','Leave',()=>leave());U.msg('The game is running – draw your part!')};
-q('#gcopy').onclick=()=>{const v=q('#glink').value;(navigator.share&&matchMedia('(pointer:coarse)').matches?navigator.share({title:'Quill – play together',url:v}):navigator.clipboard.writeText(v)).then(()=>U.msg('Link copied – send it to up to 3 friends'),()=>{q('#glink').select()})};
+/* ---------- Sweepcomic: one panel after the other ---------- */
+const PW=1400,PH=1050,SLOT=[{x:100,y:150},{x:100,y:1330}],PAGE='new1600x2500';
+const active=()=>G.order.length?G.order[G.turn%G.order.length]:null;
+const slotClip=s=>rect(s.x,s.y,PW,PH);
+const slotReplay=(st,s,k=1)=>E.replay(st,rect(s.x,s.y,PW*k,PH*k),{ox:s.x,oy:s.y,k});
+function sendPanel(st){const g=G,s=SLOT[1],o=st.k==='text'?{...st,x:st.x-s.x,y:st.y-s.y}:{...st,pts:st.pts.map(p=>[+(p[0]-s.x).toFixed(2),+(p[1]-s.y).toFixed(2),p[2],p[3],p[4]])};o.panel=g.turn;g.strokes.push({pid:g.me,s:o});send({t:'stroke',s:o})}
+const wrap=(t,n)=>{const w=String(t).split(/\s+/),L=[];let l='';for(const x of w){if((l+' '+x).trim().length>n){if(l)L.push(l);l=x}else l=(l+' '+x).trim()}if(l)L.push(l);return L};
+function sweep(){const g=G,ph=g.phase;if(ph==='lobby')return;
+if(!g.began){g.began=true;dlg.close();hud.hidden=false;pls.hidden=false;clearInterval(tk);tk=setInterval(tick,250)}
+if(ph==='plot'){waitPage();if(g.order[0]===g.me&&!g.plotAsked){g.plotAsked=true;q('#gpi').value=plotIdea();q('#gpd').showModal()}}
+else if(ph==='draw'){q('#gpd').open&&q('#gpd').close();if(active()===g.me){if(g.view!=='turn'||g.setupFor!==g.turn)turnPage()}else waitPage()}
+else if(ph==='done'&&g.view!=='done')compose();tick()}
+function waitPage(){const g=G;if(g.view==='wait')return;g.view='wait';g.setupFor=null;E.lock(true);E.clear(PAGE);U.fresh();D.gclip=null;textTool(false);svgSize();
+gov.innerHTML=`<text x="800" y="1150" text-anchor="middle" font-size="64" fill="#0006" font-family="system-ui,sans-serif">Sweepcomic</text><text x="800" y="1240" text-anchor="middle" font-size="36" fill="#0005" font-family="system-ui,sans-serif">Wait for your turn – the panel before yours will appear here.</text>`;U.ref()}
+function turnPage(){const g=G,k=g.turn,[a,b]=SLOT;g.view='turn';g.setupFor=k;E.lock(true);E.clear(PAGE);D.reached=3;U.fresh();
+const prev=g.strokes.filter(m=>m.s.panel===k-1);for(const m of prev)slotReplay(m.s,a);for(const m of g.strokes.filter(m=>m.s.panel===k&&m.pid===g.me))slotReplay(m.s,b);
+g.act=Date.now();D.gclip=slotClip(b);svgSize();const lab=(s,t,c)=>`<text x="${s.x}" y="${s.y-30}" font-size="46" fill="${c}" font-family="system-ui,sans-serif">${esc(t)}</text>`;
+let o=`<rect x="${a.x}" y="${a.y}" width="${PW}" height="${PH}" fill="${k?'none':'#f3eee4'}" stroke="#111" stroke-width="14"/><rect x="${b.x}" y="${b.y}" width="${PW}" height="${PH}" fill="none" stroke="#111" stroke-width="14"/>`;
+o+=k?lab(a,`Panel ${k} · by ${pname(g.order[(k-1)%g.order.length])} · read only – continue the story below`,'#555'):lab(a,'The story starts like this:','#555')+wrap(g.plot||'…',44).slice(0,6).map((l,i)=>`<text x="${a.x+70}" y="${a.y+170+i*78}" font-size="56" fill="#333" font-family="system-ui,sans-serif">${esc(l)}</text>`).join('');
+o+=lab(b,`Panel ${k+1} of ${g.set.panels} · your turn`,'#c85a12');gov.innerHTML=o;textTool(true);U.ref();U.msg('Your turn! Draw panel '+(k+1))}
+function compose(){const g=G,N=g.set.panels,cols=N<=8?2:3,m=50,top=190,pw=(1600-(cols+1)*m)/cols,ph=pw*.75,rows=Math.ceil(N/cols),H=Math.round(top+rows*(ph+m+34)+m);
+g.view='done';E.lock(true);E.clear('new1600x'+H);U.fresh();D.gclip=null;textTool(false);gov.innerHTML='';
+const t=D.top.getContext('2d');t.fillStyle='#222';t.font='600 44px system-ui,sans-serif';wrap(g.plot||'Sweepcomic',58).slice(0,2).forEach((l,i)=>t.fillText(l,m,70+i*54));
+t.font='22px system-ui,sans-serif';t.fillStyle='#777';t.fillText('Sweepcomic by '+g.order.map(pname).join(', '),m,top-30);
+for(let i=0;i<N;i++){const x=m+(i%cols)*(pw+m),y=top+Math.floor(i/cols)*(ph+m+34),k=pw/PW;for(const s of g.strokes.filter(z=>z.s.panel===i))slotReplay(s.s,{x,y},k);
+t.lineWidth=8;t.strokeStyle='#111';t.strokeRect(x,y,pw,ph);t.fillStyle='#666';t.font='22px system-ui,sans-serif';t.fillText(`${i+1} · ${pname(g.order[i%g.order.length])}`,x,y+ph+28)}
+U.signed=true;U.ref();U.dirty();U.msg('The comic is finished – save it with “Save PNG”')}
+q('#gpr').onclick=()=>q('#gpi').value=plotIdea();q('#gps').onclick=()=>{const v=q('#gpi').value.trim()||plotIdea();q('#gpd').close();send({t:'plot',text:v})};q('#gpd').oncancel=e=>e.preventDefault();
+/* ---------- text tool (Sweepcomic): comic lettering with an optional speech bubble, always on the ink layer ---------- */
+const tb=q('#tbox'),tt=q('#tbt');let tAt=null,tSize=56;
+function textTool(on){q('#ttx').hidden=!on;if(!on){tb.hidden=true;if(U.tool==='text')U.setTool('draw')}}
+q('#ttx').onclick=()=>U.setTool(U.tool==='text'?'draw':'text');
+U.textAt=e=>{if(!G||G.view!=='turn'||E.isLocked())return;const[x,y]=View.toDoc(e.clientX,e.clientY),b=SLOT[1];if(x<b.x||y<b.y||x>b.x+PW||y>b.y+PH)return U.msg('Write inside your own panel');
+tAt=[x,y];const r=vw.getBoundingClientRect();tb.hidden=false;tb.style.left=Math.min(e.clientX-r.left,r.width-tb.offsetWidth-8)+'px';tb.style.top=Math.min(e.clientY-r.top,r.height-tb.offsetHeight-8)+'px';tt.value='';tsz();setTimeout(()=>tt.focus(),0)};
+const tsz=()=>tt.style.fontSize=Math.max(12,Math.min(40,tSize*View.s))+'px';
+tb.onpointerdown=e=>e.stopPropagation();q('#tbm').onclick=()=>{tSize=Math.max(20,tSize/1.25);tsz()};q('#tbp').onclick=()=>{tSize=Math.min(200,tSize*1.25);tsz()};q('#tbx').onclick=()=>tb.hidden=true;
+q('#tbo').onclick=()=>{const v=tt.value.trim();tb.hidden=true;if(!v||!tAt||E.isLocked())return;const it={k:'text',l:D.layers.length-1,x:tAt[0],y:tAt[1],size:Math.round(tSize),text:v.slice(0,300),bubble:q('#tbb').checked};E.drawText(it,D.gclip);U.ref();sendPanel(it)};
+tt.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();q('#tbo').click()}if(e.key==='Escape')tb.hidden=true;e.stopPropagation()};
+/* ---------- timers and the player list ---------- */
+function tick(){const g=G;if(!g?.began)return;const n=now(),T=q('#gtm'),dn=q('#gdn'),pt=q('#gpt');hud.classList.remove('hurry');
+const hd=q('#gdone'),sh=q('#gship');sh.hidden=true;const idle=()=>{if(!g.act)g.act=Date.now();sh.hidden=!(!g.dur&&Date.now()-g.act>30000)};if(g.mode==='fold'){const left=g.dur?g.t0+g.dur-n:Infinity;dn.textContent=g.desc;pt.textContent=g.phase==='done'?'':'Your part: '+g.parts[g.part][0];
+hd.hidden=true;if(g.phase==='done'){T.textContent='';return}if(n<g.t0){E.lock(true);T.textContent='Get ready… '+Math.ceil((g.t0-n)/1000);return}
+if(g.signed||g.signing){E.lock(true);T.textContent=g.signed?'Handed in – waiting for the others…':'Sign your part…';return}
+if(left>0&&g.phase==='draw'){E.lock(false);T.textContent=g.dur?fmt(left):'Open end';hud.classList.toggle('hurry',left<30000);hd.hidden=false;idle();return}
+T.textContent='Time is up!';if(!g.signed&&!g.signing)timeUp();return}
+dn.textContent='Sweepcomic';const N=g.set.panels,act=active(),mine=act===g.me;
+if(g.phase==='plot'){pt.textContent=g.order[0]===g.me?'You start – pick the story':pname(g.order[0])+' is choosing the story…';T.textContent='';list();return}
+if(g.phase==='done'){pt.textContent=N+' panels';T.textContent='';E.lock(true);list();return}
+hd.hidden=true;const left=g.dur?g.t0+g.dur-n:Infinity;pt.textContent=`Panel ${g.turn+1}/${N} · `+(mine?'your turn!':pname(act)+' is drawing');
+if(n<g.t0){E.lock(true);T.textContent='starts in '+Math.ceil((g.t0-n)/1000)}else if(left>0){const h=g.handed===g.turn;E.lock(!mine||g.view!=='turn'||h);T.textContent=g.dur?fmt(left):'Open end';hud.classList.toggle('hurry',mine&&left<20000);hd.hidden=!(mine&&g.view==='turn'&&!h);if(!hd.hidden)idle()}
+else{T.textContent='0:00';if(mine&&!E.isLocked()){E.lock(true);if(E.drawing()){E.end();U.dirty()}tb.hidden=true}}list()}
+function list(){const g=G;if(!g?.began){pls.hidden=true;return}pls.hidden=false;const n=now();let h='';
+if(g.mode==='fold'){const ps=g.players.filter(p=>p.part!=null).sort((a,b)=>a.part-b.part);
+h=ps.map(p=>`<div class="${p.id===g.me?'me':''}">${esc(g.parts[p.part][0])}: <b>${esc(p.name)}</b>${g.phase==='done'?` <small>– ${esc(p.desc)}</small>`:''}${p.online?'':' <small>· away</small>'}${g.phase==='sign'&&p.signed?' ✓':''}</div>`).join('')}
+else{const L=g.order.length,N=g.set.panels,cur=g.turn;h=g.order.map((id,i)=>{const p=g.players.find(x=>x.id===id),pan=[];for(let j=i;j<N;j+=L)pan.push(j+1);let st='';
+if(g.phase==='plot')st=i===0?'choosing the story':'waits';else if(g.phase==='done')st='done';else{const nx=pan.map(x=>x-1).find(j=>j>=cur);
+if(nx==null)st='done';else if(nx===cur)st=n<g.t0?'next':'drawing'+(g.dur?' '+fmt(g.t0+g.dur-n):'');else st=g.dur?'in '+fmt(g.t0+g.dur-n+(nx-cur-1)*(g.dur+PAUSE)+PAUSE):'waits'}
+return`<div class="${id===g.me?'me ':''}${g.phase==='draw'&&id===active()?'a':''}">${i+1}. <b>${esc(p?.name||'?')}</b> <small>panel ${pan.join(', ')} · ${st}${p&&!p.online?' · away':''}</small></div>`}).join('')}
+pls.innerHTML=h}
+/* ---------- leaving ---------- */
+function leave(silent){const g=G;if(!g)return;g.left=true;send({t:'leave'});try{g.ws?.close()}catch(e){}G=null;clearInterval(tk);hud.hidden=true;pls.hidden=true;gov.innerHTML='';D.gclip=null;E.lock(false);U.signed=false;U.unsign?.();textTool(false);
+for(const d of['#gmd','#gpd'])if(q(d).open)q(d).close();setUrl(null);ui();if(!silent)U.msg('You left the game')}
+/* ---------- lobby ---------- */
+const DUR=[[0,'Open end – everyone hands in'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[480,'8 min'],[600,'10 min']],TURN=[[0,'Open end – hand in when done'],[30,'30 s'],[45,'45 s'],[60,'1 min'],[90,'1.5 min'],[120,'2 min'],[180,'3 min'],[300,'5 min']];
+const sel=(id,opts,val,lab,fn)=>{const o=opts.some(x=>x[0]===val)?opts:[...opts,[val,lab(val)]];return`<div class="row"><span>${id}</span><select data-k="${fn}">${o.map(([v,l])=>`<option value="${v}"${v===val?' selected':''}>${l}</option>`).join('')}</select></div>`};
+const tl=v=>v===0?'Open end':fmt(v??300000);
+function ui(){const g=G;q('#play').classList.toggle('on',!!g);if(!g)return;const sw=g.mode==='sweep',s=g.set||{};
+q('#gmt').textContent=NAME[g.mode];q('#gex').textContent=EXP[g.mode];q('#glink').value=link(g.room);q('#glb').textContent=g.host?'Invite – send this link to your friends':'Invite link – you can share it too';
+const pl=g.players.map(p=>`<li>${esc(p.name)}<small>${[p.host?'host':'',p.id===g.me?'you':'',p.online?'':'away'].filter(Boolean).join(' · ')}</small>${sw?'':`<em>${esc(p.desc||'…')}</em>`}</li>`);while(pl.length<MAX[g.mode])pl.push('<li class="open">open seat</li>');q('#gpl').innerHTML=pl.join('');
+q('#gch').hidden=sw;q('#gdesc').textContent=g.desc||'…';
+const sec=x=>Math.round(x/1000);q('#gsets').innerHTML=g.host?(sw?sel('Time per panel',TURN,sec(s.turn??60000),v=>v+' s','turn')+sel('Panels',Array.from({length:9},(_,i)=>[8+i,String(8+i)]),s.panels||8,String,'panels'):sel('Time',DUR,sec(s.dur??300000),v=>v+' s','dur')):
+`<div>${sw?`Time per panel: <b>${tl(s.turn)}</b> · Panels: <b>${s.panels||8}</b>`:`Time: <b>${tl(s.dur)}</b>`}</div><small>Only the host can change this.</small>`;
+q('#gsets').querySelectorAll('select').forEach(x=>x.onchange=()=>{const k=x.dataset.k,v=+x.value;send({t:'set',[k]:k==='panels'?v:v*1000})});
+q('#gstart').hidden=!g.host;q('#gwait').hidden=g.host;const on=g.players.filter(p=>p.online).length;q('#gstart').disabled=on<2;q('#gstart').textContent=sw?'Start':'Start · '+tl(s.dur);q('#gstart').title=on<2?'Wait for at least one more player':''}
+q('#play').onclick=()=>{if(!G)return q('#gmc').showModal();if(G.phase==='lobby')return dlg.showModal();if(G.phase==='done')return U.ask('Leave the game?','The finished picture stays on your canvas. You can still show or hide steps and save it.','Leave',()=>leave());
+U.ask('Leave the game?','The game is still running. If you leave now, you cannot come back into it.','Leave',()=>leave())};
+document.querySelectorAll('#gmc .gm').forEach(b=>b.onclick=()=>{q('#gmc').close();join(newCode(),true,b.dataset.m)});q('#gmcx').onclick=()=>q('#gmc').close();
+q('#gcopy').onclick=()=>{const v=q('#glink').value;(navigator.share&&matchMedia('(pointer:coarse)').matches?navigator.share({title:'Quill – play together',url:v}):navigator.clipboard.writeText(v)).then(()=>U.msg('Link copied – send it to your friends'),()=>{q('#glink').select()})};
 q('#groll').onclick=()=>{G.desc=roll();q('#gown').value='';send({t:'desc',text:G.desc});ui()};
-let dt=0;q('#gown').oninput=()=>{clearTimeout(dt);dt=setTimeout(()=>{const v=q('#gown').value.trim();if(v){G.desc=v;send({t:'desc',text:v});ui()}},350)};
-q('#gstart').onclick=()=>send({t:'start',dur:QS.get('gt')?QS.get('gt')*1000:300000});q('#gleave').onclick=()=>leave();
-E.onStroke(st=>{if(G?.began&&G.phase==='draw')send({t:'stroke',s:st})});
+let dt=0;q('#gown').oninput=()=>{clearTimeout(dt);dt=setTimeout(()=>{const v=q('#gown').value.trim();if(v){G.desc=v;send({t:'desc',text:v});ui()}},400)};
+q('#gstart').onclick=()=>send({t:'start'});
+/* hand in early – in Foldink you sign right away, in Sweepcomic the panel goes to the next player */
+q('#gdone').onclick=()=>{const g=G;if(!g)return;if(g.mode==='fold')U.ask('Hand in your part?','Your part is locked and you sign it now. When everybody has handed in, the paper is unfolded.','Hand in',()=>{if(G===g&&!g.signed&&!g.signing)timeUp()});
+else U.ask('Hand in your panel?','Your panel is locked and passed on to the next player.','Hand in',()=>{if(G!==g)return;g.handed=g.turn;E.lock(true);if(E.drawing()){E.end();U.dirty()}tb.hidden=true;send({t:'done'});tick()})};
+/* open end: after 30 s without drawing a small red reminder asks whether the work is finished */
+hud.onpointerdown=e=>e.stopPropagation();
+const touch=()=>{if(G)G.act=Date.now()};vw.addEventListener('pointerdown',touch);vw.addEventListener('pointermove',e=>{if(e.buttons)touch()});q('#gship').onclick=()=>{touch();q('#gdone').click()};
+/* clearing the canvas after a game brings back the normal Quill */
+U.onClear=()=>{if(G&&(G.phase==='done'||G.view==='done')){leave(true);D.top.getContext('2d').clearRect(0,0,D.w,D.h)}};q('#gleave').onclick=()=>leave();
 const r=QS.get('game');if(r){const go=()=>join(r.toUpperCase(),false);q('#nkd').open?q('#nkd').addEventListener('close',go,{once:true}):go()}
 return{get:()=>G}})();
 </script></body></html>
