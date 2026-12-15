@@ -3,7 +3,10 @@
 Der Nutzer ist Einsteiger: Erklärungen auf Deutsch, kurz und ohne Fachjargon.
 
 ## Aufbau
-- `paint/` – Quill, die Mal-App (`paint/index.html`). **Bauplan: `paint/VISION.md`** – vor jeder Paint-Arbeit lesen.
+- `paint/` – Quill, die Mal-App. **Bauplan: `paint/VISION.md`** – vor jeder Paint-Arbeit lesen. Aufgeteilt, damit Malen und Spiele getrennt bearbeitet werden können – nur die Dateien lesen, die die Aufgabe betrifft:
+  - Malen: `index.html` (Grundgerüst), `css/quill.css`, `js/engine.js` (Pinsel, Ebenen, Striche), `js/input.js` (Ansicht, Stift/Maus), `js/studio.js` (Maler-Hilfen), `js/ui.js` (Bedienung, Speichern, Unterschrift), `js/timelapse.js`.
+  - Spiele: `js/game.js` (bringt sein HTML selbst mit), `css/game.css`, Server in `game-server/`.
+  - Schnittstelle zwischen beiden (nur hier müssen Malen und Spiele zusammenpassen): `Engine.onStroke/replay/group/hook/lock/clear/drawText`, Strich-Format `{l,o,seed,pts}`, und die UI-Haken `UI.onClear/onWiped/textAt/leaveCanvas/signFor/fresh/msg`. Ändert eine Paint-Aufgabe nur das Aussehen der Pinsel, sind die Spiele nicht betroffen; ändert sie das Strich-Format oder diese Funktionen, kurz `game.js` prüfen.
 - `social/` – Social Hub, soll später das Paint-Tool beeinflussen (noch Platzhalter)
 - `shared/` – Code, den beide Teile nutzen
 - `index.html` – Startseite mit Links zu beiden Teilen

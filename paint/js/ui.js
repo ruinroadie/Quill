@@ -1,0 +1,144 @@
+"use strict";
+/* ================= ui/ : themeable English interface – rail, panel, color wheel, layers, settings ================= */
+const UI=(()=>{const E=Engine,D=E.D,U={tool:'draw'};let dr=0;
+const KEY='quill.ui',Q={panel:true,rail:true,lefty:false,theme:'dark',grid:true,amb:true,cm:0,secs:{},cmode:'HSB'};
+try{Object.assign(Q,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Q))}catch(e){}};
+const _h2r=(h,s,v)=>{s/=100;v/=100;const f=n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1))))};return[f(5),f(3),f(1)]};
+const msg=t=>{$('#st').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('#st').textContent='',2500)};
+const dirty=U.dirty=()=>dr||(dr=requestAnimationFrame(()=>{dr=0;E.render(dx);Studio.paint();U.ambDirty?.()}));
+function sl(label,min,max,fn,cls=''){const r=document.createElement('div');r.className='row '+cls;r.innerHTML=`<span>${label}</span><input type="range" min="${min}" max="${max}"><output></output>`;const i=r.children[1],o=r.children[2];i.oninput=()=>fn(+i.value);r.inp=i;r.set=v=>{i.value=v;o.textContent=Math.round(v)};return r}
+/* horizontal shimmer slider – absolute position, optional curve for finer control at small values, step, double-click resets */
+function hslider(el,{label,min,max,curve=1,step=1,def,get,set,fmt}){el.innerHTML=`<h4>${label}</h4><output></output><div class="tr"><div class="fl"></div><div class="th"></div></div>`;
+const tr=el.querySelector('.tr'),fl=el.querySelector('.fl'),th=el.querySelector('.th'),out=el.querySelector('output');let drag=false;
+const q=v=>+(Math.round(cl(v,min,max)/step)*step).toFixed(3),pos=()=>Math.pow((get()-min)/(max-min),1/curve);
+const upd=()=>{const t=pos()*100;fl.style.width=t+'%';th.style.left=t+'%';out.textContent=fmt(get())};
+const mv=e=>{const r=tr.getBoundingClientRect(),t=cl((e.clientX-r.left)/r.width,0,1);set(q(min+(max-min)*Math.pow(t,curve)));upd()};
+tr.onpointerdown=e=>{drag=true;tr.setPointerCapture(e.pointerId);mv(e)};tr.onpointermove=e=>{if(drag)mv(e)};tr.onpointerup=tr.onpointercancel=()=>drag=false;
+if(def!=null)el.ondblclick=()=>{set(def);upd()};
+el.addEventListener('wheel',e=>{e.preventDefault();const t=pos()+(e.deltaY<0||e.deltaX>0?.03:-.03);set(q(min+(max-min)*Math.pow(cl(t,0,1),curve)));upd()},{passive:false});
+return{upd}}
+/* stages: sketch (pencil, the only thing that can be erased) → shade (charcoal) → ink (nib pen). Each stage draws on its own fixed layer. */
+const ST=E.STAGES,si=()=>D.layers.indexOf(D.act)-1,bi=()=>ST[si()].bi;
+const BS=E.BR.map(b=>({size:b.sz,op:100,flow:Math.round((b.fl||1)*100)})),ES={size:40,op:100,flow:100};
+const isEr=()=>U.tool==='erase',cs=()=>isEr()?ES:BS[bi()];
+const vsz=hslider($('#vsz'),{label:'Size',min:1,max:300,curve:2.2,get:()=>cs().size,set:v=>{cs().size=v;U.ring?.()},fmt:v=>v+' px'});
+const vop=hslider($('#vop'),{label:'Opacity',min:1,max:100,get:()=>cs().op,set:v=>cs().op=v,fmt:v=>v+'%'});
+/* viewer strip on top: exposure and gamma, a preview only (like a LUT in Nuke) */
+const VA=Studio.adj,vev=hslider($('#vev'),{label:'Exposure',min:-5,max:5,step:.1,def:0,get:()=>VA.v().ev,set:v=>VA.set('ev',v),fmt:v=>(v>0?'+':'')+v.toFixed(1)}),
+vga=hslider($('#vga'),{label:'Gamma',min:.2,max:3,step:.01,def:1,get:()=>VA.v().gamma,set:v=>VA.set('gamma',v),fmt:v=>v.toFixed(2)});
+$('#lrs').onclick=()=>VA.reset();VA.hook(()=>{vev.upd();vga.upd();$('#lut').classList.toggle('open',VA.open())});
+$('#dock').onpointerdown=e=>e.stopPropagation();
+const flowS=sl('Flow',1,100,v=>{cs().flow=v;flowS.set(v)});$('#bflow').append(flowS);
+const ink=()=>Q.theme==='light'?[45,45,45]:[222,222,222];
+function brushUI(){U.ring?.();const c=$('#bprev');E.preview(bi(),c,ink());$('#bname').textContent=isEr()?(si()===1?'Smudge – blends the charcoal':'Eraser – pencil only'):E.BR[bi()].n;c.style.opacity=isEr()?.45:1;flowS.set(cs().flow);vsz.upd();vop.upd();
+$('#me').innerHTML=isEr()?ERS:ICON[si()];$('#me').classList.toggle('on',isEr());$('#me').title=si()===0?(isEr()?'Eraser is on – tap to draw with the pencil again (E)':'Pencil – tap to switch to the eraser (E)'):si()===1?(isEr()?'Smudging – tap to draw with charcoal again (E)':'Charcoal – tap to smudge it (E)'):`${E.BR[bi()].n} – permanent, cannot be erased`}
+U.size=f=>{const s=cs();s.size=cl(Math.round(s.size*f),1,300);vsz.upd();U.ring?.()};
+/* Shift + drag up/down: size · Ctrl/Cmd + drag up/down: opacity */
+let dn=null;U.dyn=(e,start,stop)=>{const el=$('#dyn'),b=vw.getBoundingClientRect(),s=cs();
+if(start){dn={k:e.shiftKey?'size':'op',y:e.clientY,v:e.shiftKey?s.size:s.op};el.style.left=e.clientX-b.left+'px';el.style.top=e.clientY-b.top+'px';el.hidden=false}
+if(stop||!dn){el.hidden=true;dn=null;return}const dy=e.clientY-dn.y;
+if(dn.k==='size'){s.size=Math.round(cl(dn.v*Math.exp(-dy*.012),1,300));vsz.upd();const d=Math.max(4,s.size*View.s);Object.assign(el.style,{width:d+'px',height:d+'px',background:'none'});el.firstChild.textContent=s.size+' px'}
+else{s.op=Math.round(cl(dn.v-dy*.4,1,100));vop.upd();Object.assign(el.style,{width:'84px',height:'84px',background:`rgba(${E.BR[bi()].rgb},${s.op/100})`});el.firstChild.textContent='Opacity '+s.op+'%'}};
+/* brush outline: follows mouse or hovering pen, sized to the tip at full pressure, nib shown as its slanted ellipse */
+const bc=$('#bc');let rp=null;
+const ring=U.ring=e=>{if(e)rp=e.pointerType==='touch'||e.target.closest?.('#dock,#selbar,#tfbar')?null:{x:e.clientX,y:e.clientY};
+const on=rp&&(U.tool==='draw'||U.tool==='erase')&&!vw.classList.contains('pan')&&!vw.classList.contains('rot');vw.classList.toggle('ring',!!on);bc.hidden=!on;if(!on)return;
+const r=vw.getBoundingClientRect(),b=E.BR[bi()],d=Math.max(5,cs().size*View.s),nib=!isEr()&&b.asp,h=nib?Math.max(3,d*b.asp):d,mir=View.f*View.fy<0,an=(nib?(mir?-b.nib:b.nib)*180/Math.PI:0)+View.r;
+Object.assign(bc.style,{width:d+'px',height:h+'px',transform:`translate(${rp.x-r.left-d/2}px,${rp.y-r.top-h/2}px) rotate(${an}deg)`});bc.classList.toggle('dot',d<14);bc.style.borderRadius=!isEr()&&b.rect?'1px':''};
+vw.addEventListener('pointermove',ring);vw.addEventListener('pointerdown',ring);vw.addEventListener('pointerleave',()=>{rp=null;ring()});View.on.push(()=>ring());
+U.opts=()=>({erase:isEr(),i:bi(),size:cs().size,op:cs().op/100,flow:cs().flow/100});
+const setTool=U.setTool=t=>{if(t==='erase'&&si()>1){msg('Marker and ink are permanent – only the pencil can be erased and the charcoal smudged');t='draw'}
+U.tool=t;vw.classList.toggle('txt',t==='text');$('#ttx').classList.toggle('on',t==='text');
+$('#ter').classList.toggle('on',t==='erase');$('#ter').disabled=si()>1;$('#ter').title=si()===1?'Smudge (E) – blend the charcoal like with a finger or paper stump':'Eraser (E) – step 1: erases the pencil sketch · step 2: smudges the charcoal like a finger. Marker and ink are permanent.';brushUI()};
+const leaveTf=()=>{};U.msg=msg;
+$('#ter').onclick=()=>setTool(isEr()?'draw':'erase');
+$('#me').onclick=()=>{if(si()<2)setTool(isEr()?'draw':'erase');else msg('Marker and ink are permanent')};
+const ICON=[...document.querySelectorAll('#steps button svg')].map(x=>x.outerHTML),ERS=$('#ter').innerHTML;
+/* moving between the steps: forward one step at a time (like on real paper), back any time */
+const NEXT=['Next: shade with charcoal','Next: bold blacks with the marker','Next: ink with the nib pen'];
+const stage=U.stage=i=>{if(i===si())return;if(i>D.reached+1){msg('One step at a time – first '+ST[D.reached+1].verb.toLowerCase());return}
+if(i>D.reached&&i===1&&!E.has(D.layers[1])){msg('Sketch something with the pencil first');return}
+leaveTf();const first=i>D.reached;E.stage(i);if(first&&i===2&&D.layers[1].op>.6){E.struct(()=>D.layers[1].op=.6);msg('Your sketch was faded a little – draw over it')}else msg(ST[i].verb);if(U.tool==='erase')U.tool='draw';setTool(U.tool==='lasso'?'lasso':'draw');ref()};
+document.querySelectorAll('#steps button').forEach((b,i)=>b.onclick=()=>stage(i));
+const EYE='<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEX='<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" opacity=".5"/><path d="M4 4l16 16"/></svg>';
+let pend=null;
+const layers=U.layers=()=>{const cur=si();document.querySelectorAll('#steps button').forEach((b,i)=>{b.classList.toggle('on',i===cur);b.classList.toggle('lock',i>D.reached+1||(i>D.reached&&i===1&&!E.has(D.layers[1])&&false));b.classList.toggle('done',i<cur)});
+const box=$('#stl');box.innerHTML='';ST.forEach((t,i)=>{const l=D.layers[i+1],r=document.createElement('div');r.className='stg'+(i===cur?' on':'')+(i>D.reached+1?' lock':'');
+const th=document.createElement('canvas');th.width=64;th.height=80;{const x=th.getContext('2d');x.drawImage(D.layers[0].c,0,0,64,80);x.drawImage(l.c,0,0,64,80)}
+const v=document.createElement('button');v.className='eye'+(l.vis?'':' off');v.innerHTML=l.vis?EYE:EYEX;v.title=l.vis?'Hide this step':'Show this step';v.onclick=ev=>{ev.stopPropagation();E.struct(()=>l.vis=!l.vis);ref()};
+const tx=document.createElement('div');tx.className='tx';tx.innerHTML=`<b><i>${i+1}</i> ${t.name}</b><small>${E.BR[t.bi].n}${i===0?' · can be erased':''}</small>`;
+const op=document.createElement('input');op.type='range';op.min=0;op.max=100;op.value=Math.round(l.op*100);op.title=i===0?'Fade the sketch':'Strength of this step';
+op.onpointerdown=op.onkeydown=ev=>{ev.stopPropagation();pend=pend||E.snap()};op.oninput=()=>{l.op=op.value/100;dirty()};op.onchange=()=>{if(pend)E.commit(pend);pend=null};op.onclick=ev=>ev.stopPropagation();
+tx.append(op);r.append(th,tx,v);r.onclick=()=>stage(i);box.append(r)});
+const nx=$('#snext');if(E.stepsOn()&&cur<3){nx.textContent=NEXT[cur]+' →';nx.onclick=()=>stage(cur+1);nx.className='on'}else{nx.textContent='Erase the pencil sketch…';nx.className='';nx.onclick=()=>ask('Erase the pencil sketch?','Like on paper after inking: the pencil lines are removed and only charcoal and ink stay. This cannot be undone.','Erase sketch',()=>{E.eraseSketch();U.onWiped?.([1]);ref()})}
+$('#shint').textContent=['Rough out shapes and proportions lightly. This is the only step you can erase.','Build up values with charcoal over your sketch. The eraser turns into a smudger here – blend with it like with a finger.','Set bold, flat blacks with the broad felt marker – shadows, silhouettes, accents. The marker is permanent.','Finish with the nib pen: decisive lines, hatching and accents. Ink is permanent.'][cur]};
+const ref=()=>{layers();dirty()};
+/* nickname: asked every time Quill opens (pre-filled with the last one), shown after the logo with a slow orange shimmer */
+const NK='quill.nick',showNick=()=>{$('#nk').textContent=localStorage.getItem(NK)||''};U.nick=()=>localStorage.getItem(NK)||'';
+const askNick=()=>{$('#nki').value=localStorage.getItem(NK)||'';$('#nkd').showModal();$('#nki').select()};
+$('#nkd').addEventListener('close',()=>{const v=$('#nki').value.trim().slice(0,20);if(v)localStorage.setItem(NK,v);else if(!localStorage.getItem(NK))localStorage.setItem(NK,'Guest');showNick()});
+$('#nk').onclick=askNick;showNick();askNick();
+const ask=U.ask=(t,txt,ok,fn)=>{$('#askt').textContent=t;$('#askp').textContent=txt;$('#asky').textContent=ok;$('#asky').onclick=()=>{$('#ask').close();fn()};$('#ask').showModal()};$('#askn').onclick=()=>$('#ask').close();
+/* layout & settings: collapsible panel/rail, left-handed mirror, theme, centimeter grid */
+function layout(){const r=document.documentElement;r.dataset.theme=Q.theme;r.style.setProperty('--cm',Q.cm?Q.cm+'px':'1cm');
+$('#main').classList.toggle('lefty',Q.lefty);$('#panel').classList.toggle('closed',!Q.panel);$('#dock').classList.toggle('closed',!Q.rail);
+$('#tp').classList.toggle('on',Q.panel);$('#tr').classList.toggle('on',Q.rail);$('#tb').classList.toggle('on',Q.panel&&Q.rail);vw.classList.toggle('nogrid',!Q.grid);$('#sgr').checked=Q.grid;vw.classList.toggle('noamb',!Q.amb);$('#samb').checked=Q.amb;
+$('#tlh').classList.toggle('on',Q.lefty);$('#tth').innerHTML=Q.theme==='dark'?'<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>':'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('closed',!!Q.secs[s.dataset.k]));Studio.paint();U.amb?.()}
+const setQ=(k,v)=>{Q[k]=v;save();layout()};
+$('#tp').onclick=()=>setQ('panel',!Q.panel);$('#tb').onclick=()=>{const v=!(Q.panel||Q.rail);Q.panel=Q.rail=v;save();layout()};
+$('#tgs').onclick=()=>$('#gpop').hidden=!$('#gpop').hidden;document.addEventListener('pointerdown',e=>{if(!e.target.closest('#gpop,#tgs'))$('#gpop').hidden=true});$('#tr').onclick=()=>setQ('rail',!Q.rail);
+$('#tth').onclick=()=>{setQ('theme',Q.theme==='dark'?'light':'dark');brushUI()};$('#tlh').onclick=()=>setQ('lefty',!Q.lefty);
+$('#sgr').onchange=()=>setQ('grid',$('#sgr').checked);U.ambDirty=()=>ambDirty();$('#samb').onchange=()=>{setQ('amb',$('#samb').checked);amb()};
+/* Ambient light: soft orange blobs behind the canvas that waver slowly (pure CSS); here only their position follows the view */
+const amb=U.amb=()=>{},ambDirty=()=>{};
+const ambPos=()=>{const{w,h}=E.D,m=View.m(),p=[[0,0],[w,0],[0,h],[w,h]].map(([x,y])=>m.transformPoint({x,y})),xs=p.map(q=>q.x),ys=p.map(q=>q.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),st=$('#amb').style;
+st.setProperty('--cx',(x0+x1)/2+'px');st.setProperty('--cy',(y0+y1)/2+'px');st.setProperty('--cw',Math.max(160,(x1-x0)*1.05)+'px');st.setProperty('--ch',Math.max(160,(y1-y0)*1.05)+'px')};View.on.push(ambPos);ambPos();
+document.querySelectorAll('.sec h3').forEach(h=>h.onclick=()=>{const k=h.parentNode.dataset.k;Q.secs[k]=!Q.secs[k];save();layout()});
+const DEFCM=96/2.54,calUp=()=>{const v=Q.cm||DEFCM;$('#calr').value=v;$('#calv').textContent=v.toFixed(1)+' px'};
+$('#scal').onclick=()=>{calUp();$('#cal').showModal()};$('#calr').oninput=()=>{Q.cm=+$('#calr').value;save();layout();calUp()};
+$('#calx').onclick=()=>{Q.cm=0;save();layout();calUp()};$('#calok').onclick=()=>$('#cal').close();
+let ht;U.focus=()=>{const f=document.body.classList.toggle('focus');$('#hint').classList.toggle('show',f);clearTimeout(ht);if(f)ht=setTimeout(()=>$('#hint').classList.remove('show'),1800)};
+/* keep the picture centered when panels open/close or the window resizes */
+const compact=()=>matchMedia('(max-width:900px),(max-height:520px)').matches;if(compact())Q.panel=false;
+new ResizeObserver(()=>document.documentElement.style.setProperty('--barh',$('#bar').getBoundingClientRect().bottom+'px')).observe($('#bar'));
+vw.addEventListener('pointerdown',()=>{if(compact()&&Q.panel)setQ('panel',false)},true);
+let vb=vw.getBoundingClientRect();new ResizeObserver(()=>{const b=vw.getBoundingClientRect();View.x+=(b.width-vb.width)/2;View.y+=(b.height-vb.height)/2;vb=b;View.apply()}).observe(vw);
+/* toolbar */
+U.undo=()=>{E.undo();setTool(U.tool);ref()};U.redo=()=>{leaveTf();E.redo();setTool(U.tool);ref()};U.flipState=()=>Studio.sync();
+$('#rv').onclick=()=>View.fit();
+$('#cl').onclick=()=>$('#dg').showModal();$('#dc').onclick=()=>$('#dg').close();
+$('#dk').onclick=()=>{leaveTf();const sc=U.onClear?.($('#sc').value)||$('#sc').value;$('#dg').close();E.clear(sc);if(sc.startsWith('new')){U.unsaved=false;cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw')}else U.onWiped?.(sc==='all'?D.layers.map((l,i)=>i).filter(i=>i):[D.layers.indexOf(D.act)]);ref()};
+/* export: always signed – signature pad (vector strokes), placed bottom right with a margin; exported as seen (flipped view = flipped PNG) */
+const SK='quill.sig',PEN={fine:()=>2.2,ink:p=>1.2+4*p,marker:()=>7};let sg={strokes:[],pen:'ink',col:'#111111'};
+try{Object.assign(sg,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
+const sc=$('#sigc'),sx2=sc.getContext('2d');let cur=null;
+function sigDraw(x,strokes,k,ox,oy){x.lineCap=x.lineJoin='round';for(const st of strokes){x.strokeStyle=st.c;const P=st.p;if(P.length===1){x.fillStyle=st.c;x.beginPath();x.arc(ox+P[0][0]*k,oy+P[0][1]*k,PEN[st.pen](P[0][2])*k/2,0,7);x.fill();continue}
+for(let i=1;i<P.length;i++){x.lineWidth=PEN[st.pen]((P[i-1][2]+P[i][2])/2)*k;x.beginPath();x.moveTo(ox+P[i-1][0]*k,oy+P[i-1][1]*k);x.lineTo(ox+P[i][0]*k,oy+P[i][1]*k);x.stroke()}}}
+function sigPad(){const r=sc.getBoundingClientRect(),d=devicePixelRatio||1;sc.width=Math.round(r.width*d);sc.height=Math.round(r.height*d);sx2.setTransform(d,0,0,d,0,0);sx2.clearRect(0,0,r.width,r.height);sigDraw(sx2,sg.strokes,1,0,0);
+$('#sigok').disabled=!sg.strokes.length;[...$('#sigp').children].forEach(b=>b.classList.toggle('on',b.dataset.v===sg.pen));$('#sigcol').value=sg.col;
+$('#sigk').replaceChildren(...['#111111','#4a4a4a','#ffffff','#7a1f1f'].filter((c,i,a)=>a.indexOf(c)===i).map(c=>{const i=document.createElement('i');i.style.background=c;i.title=c;i.className=c===sg.col?'on':'';i.onclick=()=>{sg.col=c;sigPad()};return i}))}
+const sp=e=>{const r=sc.getBoundingClientRect();return[+(e.clientX-r.left).toFixed(1),+(e.clientY-r.top).toFixed(1),e.pointerType==='pen'?(e.pressure||.5):.55]};
+sc.onpointerdown=e=>{sc.setPointerCapture(e.pointerId);cur={pen:sg.pen,c:sg.col,p:[sp(e)]};sg.strokes.push(cur);sigPad()};
+sc.onpointermove=e=>{if(!cur)return;for(const c of e.getCoalescedEvents?.()||[e])cur.p.push(sp(c));sigPad()};sc.onpointerup=sc.onpointercancel=()=>cur=null;
+[...$('#sigp').children].forEach(b=>b.onclick=()=>{sg.pen=b.dataset.v;sigPad()});$('#sigcol').oninput=()=>{sg.col=$('#sigcol').value;sigPad()};
+$('#sigclr').onclick=()=>{sg.strokes=[];sigPad()};$('#sigx').onclick=()=>{U.afterSave=null;$('#sig').close()};$('#sig').addEventListener('cancel',()=>U.afterSave=null);
+$('#sv').onclick=()=>{leaveTf();if(U.signed){exportPNG(false);return}$('#sig').showModal();sigPad()};
+$('#sig').oncancel=e=>{if(U.onSign)e.preventDefault()};
+$('#sigok').onclick=()=>{if(!sg.strokes.length)return;try{localStorage.setItem(SK,JSON.stringify(sg))}catch(e){}$('#sig').close();if(U.onSign){const f=U.onSign;U.onSign=null;f(sg);return}exportPNG(true)};
+function exportPNG(sig){const c=E.exportCanvas(View.f,View.fy),x=c.getContext('2d');if(sig){const pts=sg.strokes.flatMap(t=>t.p.map(q=>[q[0],q[1],PEN[t.pen](q[2])/2]));
+const x0=Math.min(...pts.map(q=>q[0]-q[2])),y0=Math.min(...pts.map(q=>q[1]-q[2])),x1=Math.max(...pts.map(q=>q[0]+q[2])),y1=Math.max(...pts.map(q=>q[1]+q[2]));
+const m=Math.round(Math.min(D.w,D.h)*.035),k=Math.min(D.w*.2/(x1-x0||1),D.h*.1/(y1-y0||1));sigDraw(x,sg.strokes,k,D.w-m-(x1-x0)*k-x0*k,D.h-m-(y1-y0)*k-y0*k)}
+c.toBlob(blob=>{const a=document.createElement('a'),t=new Date(),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(blob);
+a.download=`quill-${U.signed?'game-':''}${String(t.getFullYear()).slice(2)}${z(t.getMonth()+1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);msg('Signed PNG saved');U.unsaved=false;const f=U.afterSave;U.afterSave=null;f?.()},'image/png')}
+/* unsaved work: remembered after every change; leaving the picture (a game, closing the tab) offers to save it first */
+U.unsaved=false;E.hook(()=>{if(!U.signed)U.unsaved=true});const hasArt=()=>D.layers.some(l=>!l.paper&&E.has(l));
+U.leaveCanvas=(go,why)=>{if(!U.unsaved||!hasArt())return go();$('#lvp').textContent=why||'Your current picture will be replaced.';const d=$('#lvd');d.showModal();
+$('#lvx').onclick=()=>d.close();$('#lvn').onclick=()=>{d.close();U.unsaved=false;go()};$('#lvs').onclick=()=>{d.close();U.afterSave=go;$('#sv').click()}};
+addEventListener('beforeunload',e=>{if(U.unsaved&&hasArt()){e.preventDefault();e.returnValue=''}});
+Object.assign(U,{sigDraw,PEN,ref,fresh:()=>{cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw');ref()},
+signFor(f,title,txt,ok){const h=$('#sig h3'),sm=$('#sig small'),b=$('#sigok'),x=$('#sigx'),old=[h.textContent,sm.textContent,b.textContent];h.textContent=title;sm.textContent=txt;b.textContent=ok;x.hidden=true;
+const back=()=>{[h.textContent,sm.textContent,b.textContent]=old;x.hidden=false};U.onSign=v=>{back();f(v)};U.unsign=()=>{if(U.onSign){U.onSign=null;back();$('#sig').close()}};$('#sig').showModal();sigPad()}});
+cvEl.width=D.w;cvEl.height=D.h;layers();layout();setTool('draw');U.flipState();dirty();return U})();
+View.fit();

@@ -1,0 +1,37 @@
+"use strict";
+/* ================= input/ : pointer, stylus pressure, Space pan, Ctrl/Cmd+F flip, touch gestures, wheel ================= */
+const vw=$('#vw'),cvEl=$('#cv'),dx=cvEl.getContext('2d');
+const View={x:0,y:0,s:1,r:0,f:1,fy:1,on:[],
+m(){const{w,h}=Engine.D;return new DOMMatrix().translate(this.x,this.y).rotate(this.r).scale(this.s).translate(w/2,h/2).scale(this.f,this.fy).translate(-w/2,-h/2)},
+apply(){cvEl.style.transform=this.m().toString();$('#zl').textContent=Math.round(this.s*100)+'% · '+(r=>(r>0?'+':'')+r)(Math.round((((this.r+180)%360)+360)%360-180))+'°';this.on.forEach(f=>f())},
+toDoc(cx,cy){const b=vw.getBoundingClientRect(),p=this.m().inverse().transformPoint({x:cx-b.left,y:cy-b.top});return[p.x,p.y]},
+set(ch,ax,ay,bx=ax,by=ay){const b=vw.getBoundingClientRect(),[px,py]=this.toDoc(ax,ay);Object.assign(this,ch);const q=this.m().transformPoint({x:px,y:py});this.x+=bx-b.left-q.x;this.y+=by-b.top-q.y;this.apply()},
+fit(){const b=vw.getBoundingClientRect(),{w,h}=Engine.D,hh=id=>{const e=document.getElementById(id);return e&&e.offsetParent?e.offsetHeight+16:8},t=8,u=hh('dock'),H=Math.max(60,b.height-t-u);Object.assign(this,{s:Math.min(b.width*.94/w,H*.96/h),r:0,x:0,y:0});const q=this.m().transformPoint({x:w/2,y:h/2});this.x=b.width/2-q.x;this.y=t+H/2-q.y;this.apply()}};
+const Input=(()=>{const P=new Map();let mode=null,pid=0,space=false,rot=false,rc,ra,st,g;
+/* pressure (simulated from speed for mouse/finger), hand speed on screen in px/ms, pen tilt 0..1 */
+const pr=(e,x,y,t)=>{const v=Math.hypot(x-st.x,y-st.y)/Math.max(1,t-st.t);st.v+=(Math.min(v,8)-st.v)*.3;st.x=x;st.y=y;st.t=t;if(e.pointerType==='pen')return e.pressure||.5;st.p+=(cl(1.15-st.v*.4,.35,1)-st.p)*.25;return st.p},tilt=e=>e.pointerType==='pen'?Math.min(1,Math.hypot(e.tiltX||0,e.tiltY||0)/60):0;
+const tch=()=>[...P.values()].filter(q=>q.t==='touch'),gs=T=>{const[a,b]=T;return{cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1,a:Math.atan2(b.y-a.y,b.x-a.x)}};
+const flip=(ax='f')=>{const b=vw.getBoundingClientRect();View.set({[ax]:-View[ax]},b.left+b.width/2,b.top+b.height/2);UI.flipState()};
+vw.onpointerdown=e=>{e.preventDefault();vw.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.pointerType});const T=tch();
+if(e.pointerType==='touch'&&T.length>=2){if(mode==='draw')Engine.cancel(),UI.dirty();mode='gest';g=gs(T);return}
+if(mode)return;pid=e.pointerId;if(space||e.button===1){mode='pan';return}if(rot){mode='rot';const b=vw.getBoundingClientRect();rc=[b.left+b.width/2,b.top+b.height/2];ra=Math.atan2(e.clientY-rc[1],e.clientX-rc[0]);return}if(e.button>0)return;
+if(UI.tool==='text'){UI.textAt?.(e);return}if(e.shiftKey||e.ctrlKey||e.metaKey){mode='dyn';UI.dyn(e,1);return}
+st={x:e.clientX,y:e.clientY,t:e.timeStamp,p:.45,v:0};const[x,y]=View.toDoc(e.clientX,e.clientY);
+if(Engine.begin(x,y,pr(e,e.clientX,e.clientY,e.timeStamp),{...UI.opts(),tilt:tilt(e)}))mode='draw';UI.dirty()};
+vw.onpointermove=e=>{const q=P.get(e.pointerId);if(!q)return;
+if(mode==='gest'){q.x=e.clientX;q.y=e.clientY;const T=tch();if(T.length>=2){const n=gs(T);View.set({s:cl(View.s*n.d/g.d,.05,16),r:View.r+(n.a-g.a)*180/Math.PI},g.cx,g.cy,n.cx,n.cy);g=n}return}
+if(e.pointerId===pid){if(mode==='pan'){View.x+=e.clientX-q.x;View.y+=e.clientY-q.y;View.apply()}else if(mode==='rot'){const a=Math.atan2(e.clientY-rc[1],e.clientX-rc[0]);View.set({r:View.r+(a-ra)*180/Math.PI},rc[0],rc[1]);ra=a}else if(mode==='dyn')UI.dyn(e);
+else if(mode==='draw'){const ce=e.getCoalescedEvents?.()||[];for(const c of ce.length?ce:[e]){const[x,y]=View.toDoc(c.clientX,c.clientY);Engine.move(x,y,pr(c,c.clientX,c.clientY,c.timeStamp),st.v,tilt(c))}UI.dirty()}}
+q.x=e.clientX;q.y=e.clientY};
+const up=e=>{P.delete(e.pointerId);if(mode==='gest'){if(!P.size)mode=null;return}if(e.pointerId!==pid)return;
+if(mode==='draw'){e.type==='pointerup'?Engine.end():Engine.cancel();UI.dirty();UI.layers()}if(mode==='dyn')UI.dyn(e,0,1);mode=null};
+vw.onpointerup=vw.onpointercancel=up;vw.oncontextmenu=e=>e.preventDefault();
+vw.addEventListener('wheel',e=>{e.preventDefault();if(e.altKey)View.set({r:View.r+e.deltaY*.2},e.clientX,e.clientY);else View.set({s:cl(View.s*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),.05,16)},e.clientX,e.clientY)},{passive:false});
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+const typing=e=>/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='range'&&e.target.type!=='checkbox'||e.target.isContentEditable;
+addEventListener('keydown',e=>{const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+if(mod&&k==='f'){e.preventDefault();flip();return}if(typing(e))return;if(k==='tab'){e.preventDefault();UI.focus();return}
+if(e.code==='Space'){e.preventDefault();space=true;vw.classList.add('pan');return}if(mod)return;
+if(k==='r'){if(!e.repeat){rot=true;vw.classList.add('rot')}return}if(k==='e'){UI.setTool('erase');return}if(k>='1'&&k<='4'){UI.stage(+k-1);return}if(Studio.key(k,true,e))return;if(k==='b')UI.setTool('draw');else if(k==='0')View.fit();else if(k==='['||k===']')UI.size(k==='['?.85:1.18)});
+addEventListener('keyup',e=>{if(e.key.toLowerCase()==='r'){rot=false;vw.classList.remove('rot')}if(e.code==='Space'){e.preventDefault();space=false;vw.classList.remove('pan')}Studio.key(e.key.toLowerCase(),false,e)});
+addEventListener('blur',()=>{space=false;rot=false;vw.classList.remove('rot');vw.classList.remove('pan');Studio.release()});return{flip}})();

@@ -6,24 +6,24 @@ Digitale Zeichen-App (Bleistift, Kohle, Filzmarker, Feder) für Grafiktabletts, 
 
 ## Funktionen
 
-Quill führt durch vier Schritte wie auf echtem Papier – jeder Schritt hat sein eigenes Medium und seine eigene Ebene:
+Quill hat vier Medien wie auf echtem Papier – jedes hat seine eigene Ebene, alle sind von Anfang an frei:
 
-1. **Sketch – Bleistift:** leicht vorzeichnen. Der einzige Schritt, der radiert werden kann.
+1. **Sketch – Bleistift:** leicht vorzeichnen. Das einzige Medium, das radiert werden kann.
 2. **Shade – Kohle:** Werte aufbauen, von hell nach dunkel. Der Radierer wird hier zum Wischer: er verwischt die Kohle wie ein Finger.
 3. **Marker – schwarzer Filzmarker:** breite, eckige Spitze für flächiges Schwarz. Nicht radierbar.
 4. **Ink – Feder & Tusche:** fein ausarbeiten. Beim ersten Wechsel wird die Skizze etwas blasser; am Ende kann die Bleistiftskizze wie auf Papier wegradiert werden.
 
-- Vorwärts geht es Schritt für Schritt (der nächste Schritt öffnet sich erst, wenn der vorige begonnen ist), zurück jederzeit.
 - **Papier-Grundebene** mit Körnung, die Bleistift und Kohle aufnehmen; Format **4:5**. Keine Farben – Graphit, Kohle und Tusche haben feste Töne.
 - **Studio-Leiste** (nur Ansicht, verändert nie das Bild): Werte-Check, Spiegeln, Kompositions-Raster, Unschärfe-Check, Navigator- und Referenzfenster
 - **Regler direkt am Bild:** unten Größe und Deckkraft als schlichte helle Balken (in der Mitte das aktuelle Medium)
 - **Viewer-Leiste** (Taste V): gleitet unter der Werkzeugleiste herein – Exposure und Gamma, nur Vorschau, mit Reset
 - **Play** – vier Multiplayer-Spiele (Server: `game-server/`). Nur der Host erstellt das Spiel und den Link, alle können den Link weitergeben. In der Lobby drückt jeder „Ready up“ (erst wenn Figur bzw. Thema feststeht); der Host kann erst starten, wenn alle bereit sind. Jeder Spieler hat eine eigene Farbe. In allen Spielen sieht man die Pinsel der anderen live – Umriss in ihrer Farbe mit kleinem Namen, auch wenn man ihr Bild nicht sieht. Der Host stellt die Zeit ein – auch „Open end“ (nicht bei Speedpaint). Jedes Spiel endet damit, dass alle unterschreiben. Jeder kann mit „Hand in“ vorzeitig abgeben; bei Open end erinnert nach 30 Sekunden ohne Zeichnen ein roter Hinweis „You want to ship this?“.
-  - **Free roaming** (2–4 Spieler): eine gemeinsame Leinwand, alle zeichnen gleichzeitig auf eigenen Ebenen – niemand kann die anderen übermalen oder wegradieren. Kein Zeitlimit; wer fertig ist, gibt ab und unterschreibt.
+  - **Free roaming** (2–4 Spieler): eine gemeinsame Leinwand – auch direkt aus dem eigenen Bild heraus („Free roaming – with my picture“), alle zeichnen gleichzeitig auf eigenen Ebenen – niemand kann die anderen übermalen oder wegradieren. Kein Zeitlimit; wer fertig ist, gibt ab und unterschreibt. „New / Clear“ leert dabei nur die eigenen Ebenen – auch bei den anderen.
   - **Foldink Character** (2–4 Spieler): jeder bekommt ein Körperteil und eine eigene, zufällige Figur (oder schreibt eine eigene) und sieht nur seinen Streifen – wie gefaltetes Papier. Orange Markierungen zeigen die Übergänge. Am Ende unterschreiben alle, dann wird aufgeklappt.
   - **Sweepcomic** (2–8 Spieler): ein Comic Panel für Panel (4:3, dicker Rahmen), 8–16 Panels, Reihenfolge per Los. Der erste Spieler bekommt eine Story-Idee. Man sieht nur das Panel davor und zeichnet sein eigenes; mit Text-Werkzeug und Sprechblasen. Wer wartet, sieht alle Timer und wer gerade zeichnet. Am Ende unterschreiben alle, dann entsteht die ganze Comic-Seite.
   - **Classic Speedpaint** (2–10 Spieler): alle malen gleichzeitig dasselbe Thema (Adjektiv + Nomen) gegen die Uhr. Der Host wählt das Thema – oder jeder wirft einen Vorschlag in den Hut und eins wird für alle sichtbar ausgelost. Am Ende: Galerie aller Bilder mit Namen und Unterschriften; Umschalten auf das eigene Bild. Wer die Ansicht um 90° dreht, um quer zu malen, bekommt sein Bild auch quer gezeigt und gespeichert.
   - Nach dem Spiel bringt „New / Clear“ das normale Quill zurück.
+  - Wer ein Spiel startet (oder den Tab schließt), während ein ungespeichertes Bild auf der Leinwand ist, wird gefragt, ob er es vorher als PNG speichern will.
 - **Timelapse** – speichert das ganze Bild als kurzes MP4 (höchstens 30 Sekunden), auch fertige Spielbilder (dann wird jeder Strich aller Spieler in der Reihenfolge gezeigt, in der er gemalt wurde). Bei Spielen sind die Pinsel der Spieler mit Namen eingeblendet. Browser ohne MP4 bekommen WebM.
 - **Kein Rückgängig** – wie auf echtem Papier
 - **Nickname** wird beim Öffnen abgefragt und schimmert oben links neben dem Logo (Klick darauf ändert ihn)
@@ -35,13 +35,13 @@ Die frühere Vollversion (Farben, freie Ebenen, Masken, Text, 8 Pinsel) ist im B
 
 ## Starten
 
-`paint/index.html` im Browser öffnen – oder die Vorschau-Seite nutzen (siehe unten).
+`paint/index.html` im Browser öffnen (die Dateien in `paint/css/` und `paint/js/` gehören dazu) – oder die Vorschau-Seite nutzen (siehe unten).
 
 ## Tastenkürzel
 
 | Taste | Aktion |
 |---|---|
-| 1 / 2 / 3 / 4 | Schritt: Skizze (Bleistift) / Schattieren (Kohle) / Marker / Tusche (Feder) |
+| 1 / 2 / 3 / 4 | Medium: Skizze (Bleistift) / Schattieren (Kohle) / Marker / Tusche (Feder) |
 | B / E | Zeichnen / Radierer (Schritt 1) bzw. Wischer (Schritt 2) |
 | Leertaste + Ziehen | Ansicht verschieben |
 | R halten + Ziehen | Ansicht drehen |

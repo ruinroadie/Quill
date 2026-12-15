@@ -30,7 +30,7 @@ export class Room {
   reset() {
     clearTimeout(this.tm);
     Object.assign(this, { players: [], mode: 'fold', phase: 'lobby', set: { dur: 300000, turn: 60000, panels: 8, pick: 'host' }, t0: 0, dur: 0,
-      strokes: [], sigs: {}, parts: null, order: [], turn: 0, plot: '', theme: '', themeBy: '' });
+      strokes: [], sigs: {}, parts: null, order: [], turn: 0, plot: '', theme: '', themeBy: '', base: [] });
   }
 
   async fetch() {
@@ -73,6 +73,7 @@ export class Room {
         if (this.mode === 'fold') { const d = String(m.desc || '').slice(0, 80); if (d && !this.taken(d, np)) np.desc = d; else rr = true; }
         if (this.mode === 'speed') rr = true;                                       // the client rolls a theme for the hat
       }
+      for (const b of this.base) this.send(ws, b);                             // the host's picture (Free roaming with a picture)
       this.push(); if (rr) this.send(ws, { t: 'reroll' });
       if (old && this.phase !== 'lobby') for (const s of this.strokes) this.send(ws, { t: 'stroke', pid: s.pid, s: s.s });
       if (old && this.phase === 'done') this.send(ws, { t: 'reveal', sigs: this.sigList() });
@@ -128,6 +129,10 @@ export class Room {
       if (this.players.every(q => this.sigs[q.id] || !q.ws)) this.reveal();               // everybody handed in early or signed
     }
     else if (m.t === 'done' && this.mode === 'sweep' && this.phase === 'draw' && p.id === this.active() && Date.now() >= this.t0) this.nextTurn(); // handed in early
+    else if (m.t === 'base' && p.host && lobby && this.mode === 'free' && this.base.length < 200) {   // in pieces of at most 400 kB
+      const b = { t: 'base', owner: p.id, w: m.w | 0, h: m.h | 0, l: m.l | 0, i: m.i | 0, n: m.n | 0, end: !!m.end, d: String(m.d || '').slice(0, 400000) };
+      this.base.push(b); this.all(b, ws);
+    }
     else if (m.t === 'cur' && this.phase !== 'lobby' && this.phase !== 'done')                     // where the others' brushes are – passed on, never kept
       this.all({ t: 'cur', pid: p.id, x: +m.x || 0, y: +m.y || 0, s: +m.s || 0, i: m.i | 0, e: !!m.e, d: !!m.d, h: !!m.h }, ws);
     else if (m.t === 'leave') { this.drop(p, true); try { ws.close(1000, 'left') } catch (e) {} }
