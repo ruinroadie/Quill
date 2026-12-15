@@ -16,7 +16,7 @@ E.hook(note);
 async function fromBuild(b,prog){const sv=E.save(),out=[];try{E.clear(b.page);b.pre?.();const N=b.ops.length,n=Math.min(N,360)+1;let k=0;
 const at={},who=b.who||(()=>({name:'',col:'#888'}));   /* where each player's brush was last, in page coordinates */
 for(let i=0;i<n&&!stop;i++){const to=n>1?Math.round(i*N/(n-1)):N;while(k<to){const[o,c,t,key,pid]=b.ops[k++];E.replay(o,c,t,key);
-if(pid!=null){const q=o.k==='text'?[o.x,o.y]:o.pts?.[o.pts.length-1];if(q){const[a,bb]=t?E.turn(t,q[0],q[1]):q,kk=t?.k||1;at[pid]={x:t?t.ox+a*kk:a,y:t?t.oy+bb*kk:bb,s:(o.o?.size||o.size||10)*kk,i:o.o?.i??0,e:!!o.o?.erase,f:i}}}}
+if(pid!=null){const q=o.pts?.[o.pts.length-1];if(q){const[a,bb]=t?E.turn(t,q[0],q[1]):q,kk=t?.k||1;at[pid]={x:t?t.ox+a*kk:a,y:t?t.oy+bb*kk:bb,s:(o.o?.size||o.size||10)*kk,i:o.o?.i??0,e:!!o.o?.erase,f:i}}}}
 const last=i===n-1;if(last)await b.top(D.top.getContext('2d'));out.push(await shot(false,last?[]:Object.entries(at).filter(([,m])=>i-m.f<10).map(([pid,m])=>({...m,...who(pid)}))));prog(i/n);if(i%3===2)await new Promise(r=>setTimeout(r))}}
 finally{E.load(sv);U.dirty()}return out}
 /* the pictures are played into a video: spread over up to 28.5 s, then the finished picture stays for 1.5 s */

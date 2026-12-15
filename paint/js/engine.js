@@ -92,17 +92,10 @@ function group(key){let g=D.groups.find(x=>x.key===key);if(!g){g={key,layers:D.l
 const turn=(tf,x,y)=>tf.r===1?[tf.H-y,x]:tf.r===2?[tf.W-x,tf.H-y]:tf.r===3?[y,tf.W-x]:[x,y];
 function replay(st,clip,tf,key){if(S||!st)return false;
 /* a player cleared some of their own layers (Free roaming) */
-if(st.k==='wipe'){const L=key==null?D.layers:group(key);for(const i of st.ls||[])if(L[i]&&!L[i].paper)wipe(L[i],clip);onCommit();return true}if(st.k==='text'){drawText(tf?{...st,x:tf.ox+st.x*tf.k,y:tf.oy+st.y*tf.k,size:st.size*tf.k}:st,clip);return true}
-if(!st.pts?.length)return false;const l=(key==null?D.layers:group(key))[st.l];if(!l||l.paper)return false;const a=D.act,sel=D.sel,gc=D.gclip,v=l.vis;D.act=l;D.sel=null;D.gclip=clip;l.vis=true;
+if(st.k==='wipe'){const L=key==null?D.layers:group(key);for(const i of st.ls||[])if(L[i]&&!L[i].paper)wipe(L[i],clip);onCommit();return true}if(!st.pts?.length)return false;const l=(key==null?D.layers:group(key))[st.l];if(!l||l.paper)return false;const a=D.act,sel=D.sel,gc=D.gclip,v=l.vis;D.act=l;D.sel=null;D.gclip=clip;l.vis=true;
 const pts=tf?st.pts.map(p=>{const[a,b]=turn(tf,p[0],p[1]);return[tf.ox+a*tf.k,tf.oy+b*tf.k,p[2],p[3],p[4]]}):st.pts,o=tf?{...st.o,size:st.o.size*tf.k,rot:(tf.r||0)*Math.PI/2}:st.o;
 const[x,y,p,,t]=pts[0];if(begin(x,y,p,{...o,tilt:t,seed:st.seed,replay:true})){for(let i=1;i<pts.length;i++)move(...pts[i]);end()}D.act=a;D.sel=sel;D.gclip=gc;l.vis=v;return true}
-/* comic lettering: bold hand-lettered text, optionally in a white speech bubble with a tail */
-function drawText(t,clip){const l=D.layers[t.l]||D.layers[D.layers.length-1],c=l.x,L=String(t.text).split('\n'),fs=t.size,lh=fs*1.15;c.save();if(clip)c.clip(clip);
-c.font=`700 ${fs}px "Comic Sans MS","Chalkboard SE","Marker Felt","Comic Neue",system-ui,sans-serif`;c.textBaseline='top';const w=Math.max(...L.map(z=>c.measureText(z).width)),h=L.length*lh;
-if(t.bubble){const rx=w/2+fs*.9,ry=h/2+fs*.75,cx=t.x+w/2,cy=t.y+h/2;c.lineWidth=Math.max(3,fs*.09);c.strokeStyle='#111';c.fillStyle='#fff';c.lineJoin='round';
-c.beginPath();c.moveTo(cx-rx*.35,cy+ry*.8);c.lineTo(cx-rx*.62,cy+ry*1.55);c.lineTo(cx+rx*.02,cy+ry*.9);c.closePath();c.fill();c.stroke();c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,7);c.fill();c.stroke()}
-c.fillStyle='#111';L.forEach((z,i)=>c.fillText(z,t.x,t.y+i*lh));c.restore();onCommit()}
-return{D,BR,STAGES,preview,has,replay,drawText,isLocked:()=>lock,onStroke:f=>onStroke=f,lock:v=>lock=v,drawing:()=>!!S,copy:l=>crop(l.c,0,0,D.w,D.h),snap,commit,struct,begin,move,end,cancel,render,hook:f=>hooks.push(f),steps:v=>stepMode=!!v,stepsOn:()=>stepMode,group,
+return{D,BR,STAGES,preview,has,replay,isLocked:()=>lock,onStroke:f=>onStroke=f,lock:v=>lock=v,drawing:()=>!!S,copy:l=>crop(l.c,0,0,D.w,D.h),snap,commit,struct,begin,move,end,cancel,render,hook:f=>hooks.push(f),steps:v=>stepMode=!!v,stepsOn:()=>stepMode,group,
 /* park the whole picture while something else is drawn for a moment (timelapse of a game), then bring it back */
 save:()=>({w:D.w,h:D.h,layers:D.layers,groups:D.groups,top:D.top,act:D.act,reached:D.reached,sel:D.sel,gclip:D.gclip,H,hi}),
 load(o){reset(o.w,o.h);Object.assign(D,{layers:o.layers,groups:o.groups,top:o.top,act:o.act,reached:o.reached,sel:o.sel,gclip:o.gclip});H=o.H;hi=o.hi},turn,

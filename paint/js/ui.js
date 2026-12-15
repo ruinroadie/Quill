@@ -49,7 +49,7 @@ Object.assign(bc.style,{width:d+'px',height:h+'px',transform:`translate(${rp.x-r
 vw.addEventListener('pointermove',ring);vw.addEventListener('pointerdown',ring);vw.addEventListener('pointerleave',()=>{rp=null;ring()});View.on.push(()=>ring());
 U.opts=()=>({erase:isEr(),i:bi(),size:cs().size,op:cs().op/100,flow:cs().flow/100});
 const setTool=U.setTool=t=>{if(t==='erase'&&si()>1){msg('Marker and ink are permanent – only the pencil can be erased and the charcoal smudged');t='draw'}
-U.tool=t;vw.classList.toggle('txt',t==='text');$('#ttx').classList.toggle('on',t==='text');
+U.tool=t;
 $('#ter').classList.toggle('on',t==='erase');$('#ter').disabled=si()>1;$('#ter').title=si()===1?'Smudge (E) – blend the charcoal like with a finger or paper stump':'Eraser (E) – step 1: erases the pencil sketch · step 2: smudges the charcoal like a finger. Marker and ink are permanent.';brushUI()};
 const leaveTf=()=>{};U.msg=msg;
 $('#ter').onclick=()=>setTool(isEr()?'draw':'erase');

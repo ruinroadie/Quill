@@ -15,7 +15,7 @@ const flip=(ax='f')=>{const b=vw.getBoundingClientRect();View.set({[ax]:-View[ax
 vw.onpointerdown=e=>{e.preventDefault();vw.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.pointerType});const T=tch();
 if(e.pointerType==='touch'&&T.length>=2){if(mode==='draw')Engine.cancel(),UI.dirty();mode='gest';g=gs(T);return}
 if(mode)return;pid=e.pointerId;if(space||e.button===1){mode='pan';return}if(rot){mode='rot';const b=vw.getBoundingClientRect();rc=[b.left+b.width/2,b.top+b.height/2];ra=Math.atan2(e.clientY-rc[1],e.clientX-rc[0]);return}if(e.button>0)return;
-if(UI.tool==='text'){UI.textAt?.(e);return}if(e.shiftKey||e.ctrlKey||e.metaKey){mode='dyn';UI.dyn(e,1);return}
+if(e.shiftKey||e.ctrlKey||e.metaKey){mode='dyn';UI.dyn(e,1);return}
 st={x:e.clientX,y:e.clientY,t:e.timeStamp,p:.45,v:0};const[x,y]=View.toDoc(e.clientX,e.clientY);
 if(Engine.begin(x,y,pr(e,e.clientX,e.clientY,e.timeStamp),{...UI.opts(),tilt:tilt(e)}))mode='draw';UI.dirty()};
 vw.onpointermove=e=>{const q=P.get(e.pointerId);if(!q)return;

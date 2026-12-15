@@ -1,7 +1,7 @@
 "use strict";
-/* the games bring their own pieces of interface: lobby and mode dialogs, the HUD, the player list, the comic text box */
+/* the games bring their own pieces of interface: lobby and mode dialogs, the HUD, the player list, the */
 document.querySelector('#ov').insertAdjacentHTML('afterend','<svg id="gov"></svg><div id="gcurs"></div>');
-document.querySelector('#dock').insertAdjacentHTML('beforebegin','<div id="ghud" hidden><b id="gdn"></b><span id="gpt"></span><span id="gtm"></span><button id="gdone" hidden title="Lock your work and hand it in now">Hand in</button><button id="gship" hidden>You want to ship this?</button><button id="gview" hidden>All paintings</button></div><div id="gpls" hidden></div><div id="tbox" hidden><textarea id="tbt" rows="2" placeholder="Type your text…"></textarea><div class="row"><button id="tbm" title="Smaller text">A−</button><button id="tbp" title="Bigger text">A+</button><label class="row" style="gap:4px"><input type="checkbox" id="tbb" checked> Bubble</label><span style="flex:1"></span><button id="tbx">Cancel</button><button id="tbo" class="on">Place</button></div></div>');
+document.querySelector('#dock').insertAdjacentHTML('beforebegin','<div id="ghud" hidden><b id="gdn"></b><span id="gpt"></span><span id="gtm"></span><button id="gdone" hidden title="Lock your work and hand it in now">Hand in</button><button id="gship" hidden>You want to ship this?</button><button id="gview" hidden>All paintings</button></div><div id="gpls" hidden></div>');
 document.querySelector('#ask').insertAdjacentHTML('beforebegin','<dialog id="gmd"><h3 id="gmt">Foldink</h3><small id="gex"></small>\n<div class="gs"><b id="glb">Invite</b><div class="row"><input type="text" id="glink" readonly><button id="gcopy">Copy</button></div></div>\n<div class="gs"><b>Players</b><ol id="gpl"></ol></div>\n<div class="gs" id="gch"><b id="gchb">Your character</b><small id="gchs"></small><div id="gdesc"></div><div class="row" id="gchr"><button id="groll" title="Roll a new random character">New idea</button><input type="text" id="gown" maxlength="60" placeholder="…or write your own"></div></div>\n<div class="gs"><b>Settings</b><div id="gsets"></div></div>\n<div class="row end" style="margin-top:14px"><small id="gwait">Waiting for the host to start…</small><span style="flex:1"></span><button id="gleave">Leave</button><button id="gready" class="on">Ready up</button><button id="gstart" class="on">Start</button></div></dialog>\n<dialog id="gmc"><h3>Hub</h3><small>Draw together. Pick a game – you are the host and get a link to send to your friends.</small>\n<button class="gm" data-m="free"><b>Free roaming</b><span>2–4 players · one shared canvas, everybody draws at the same time on layers of their own – nobody can paint over the others, no time limit</span></button>\n<button class="gm" data-m="speed"><b>Classic Speedpaint</b><span>2–10 players · everybody paints the same theme against the clock – then all paintings are shown side by side</span></button>\n<button class="gm" data-m="fold"><b>Foldink Character</b><span>2–4 players · everyone draws one body part of a different character on folded paper – nobody sees the others until it is unfolded</span></button>\n<button class="gm" data-m="sweep"><b>Sweepcomic</b><span>2–8 players · take turns drawing comic panels – you only see the panel right before yours</span></button><div class="row end" style="margin-top:12px"><button id="gmcx">Cancel</button></div></dialog>\n<dialog id="gpd"><h3>You start the comic!</h3><small>Here is an idea for the first panel – keep it, roll a new one or write your own. Everybody gets to see it.</small><textarea id="gpi" rows="3" maxlength="200"></textarea><div class="row end" style="margin-top:12px"><button id="gpr">New idea</button><span style="flex:1"></span><button id="gps" class="on">Start sweep</button></div></dialog>\n<dialog id="ghat"><h3>Drawing the theme from the hat…</h3><div id="ghatt"></div><small id="ghatb"></small><div id="ghatl"></div></dialog>\n');
 /* ================= game/ : Free roaming, Classic Speedpaint, Foldink Character and Sweepcomic – multiplayer through a tiny Cloudflare game server ================= */
 const Game=(()=>{const E=Engine,D=E.D,U=UI,q=s=>document.querySelector(s);
@@ -53,7 +53,7 @@ if(m.t==='note'){U.msg(m.text);list();return}
 if(m.t==='abort'){abortGame(m.name);return}
 if(m.t==='stroke'){if(m.s?.id){if(g.seen.has(m.s.id))return;g.seen.add(m.s.id)}   /* after a reconnect the server sends everything again */
 if(g.mode==='free'){g.log.push(m);(g.pend||(g.pend=[])).push(m);flush();return}
-if(g.mode==='sweep'){g.strokes.push(m);if(m.pid===g.me&&g.view==='turn'&&m.s.panel===g.turn&&!E.drawing())slotReplay(m.s,SLOT[1]);return}
+if(g.mode==='sweep'){g.strokes.push(m);if(m.pid===g.me&&g.view==='turn'&&m.s.panel===g.turn&&!E.drawing())slotReplay(m.s,g.own);return}
 g.log.push(m);if(g.mode==='speed'){if(g.view){clearTimeout(g.rg);g.rg=setTimeout(()=>G===g&&speedShow(g.view),400)}else if(m.pid===g.me&&!E.drawing())E.replay(m.s,null);return}
 if(m.pid===g.me&&!E.drawing())apply(m);else g.queue.push(m);return}
 if(m.t==='reveal'){g.sigs=m.sigs||[];if(g.mode==='free')freeReveal(g.sigs);else if(g.mode==='fold')reveal(g.sigs);else if(g.mode==='sweep')compose();else speedShow('all')}}
@@ -80,7 +80,7 @@ if(ma>0)o+=seam(ma*H,P[g.part-1][0],myN,true);if(mb<1)o+=seam(mb*H,myN,P[g.part+
 /* every game ends with a signature – when the time is up, after the last panel, or earlier with “Hand in” */
 const SIGN={free:['Sign your part','Your signature is placed small in the bottom right corner, next to the other players’ signatures.'],fold:['Time is up – sign your part','Your signature is placed small in the bottom right corner, next to the other players’ signatures.'],
 sweep:['The comic is finished – sign it!','All signatures are placed side by side under the comic.'],speed:['Time is up – sign your painting','Your signature is placed small in the bottom right corner of your painting.']};
-function timeUp(early){const g=G;g.signing=true;E.lock(true);if(E.drawing()){E.end();U.dirty()}tb.hidden=true;const[t1,t2]=SIGN[g.mode];
+function timeUp(early){const g=G;g.signing=true;E.lock(true);if(E.drawing()){E.end();U.dirty()}const[t1,t2]=SIGN[g.mode];
 U.signFor(sg=>{g.signing=false;g.signed=true;send({t:'sig',png:sigPNG(sg),rot:g.mode==='speed'?viewTurn():0});tick();list()},early?'Hand in – sign your work':t1,t2,'Sign')}
 function sigPNG(sg){const pts=sg.strokes.flatMap(t=>t.p.map(p=>[p[0],p[1],U.PEN[t.pen](p[2])/2])),x0=Math.min(...pts.map(p=>p[0]-p[2])),y0=Math.min(...pts.map(p=>p[1]-p[2])),x1=Math.max(...pts.map(p=>p[0]+p[2])),y1=Math.max(...pts.map(p=>p[1]+p[2]));
 const k=Math.min(140/Math.max(1,y1-y0),700/Math.max(1,x1-x0)),c=document.createElement('canvas');c.width=Math.ceil((x1-x0)*k)+6;c.height=Math.ceil((y1-y0)*k)+6;U.sigDraw(c.getContext('2d'),sg.strokes,k,3-x0*k,3-y0*k);return c.toDataURL('image/png')}
@@ -95,34 +95,54 @@ async function sigRow(t,sigs,rx,by,h0,maxW){const ims=await loadSigs(sigs);if(!i
 let x=rx;for(let j=ims.length-1;j>=0;j--){const w=ws[j]*k,h=w*ims[j].height/ims[j].width;x-=w;t.drawImage(ims[j],x,by-h,w,h);x-=gap*k}}
 const foldSigs=(t,sigs,W,H)=>{const m=Math.round(W*.04);return sigRow(t,sigs,W-m,H-m,H*.045,W*.6)};
 function bake(sigs){const t=D.top.getContext('2d');t.clearRect(0,0,D.w,D.h);foldSigs(t,sigs,D.w,D.h).then(()=>U.dirty())}
-/* ---------- Sweepcomic: one panel after the other ---------- */
-const PW=1400,PH=1050,SLOT=[{x:100,y:150},{x:100,y:1330}],PAGE='new1600x2500';
+/* ---------- Sweepcomic: one panel after the other, on a real comic page ---------- */
+/* the page: rows of one to three panels of different sizes, some borders slanted – the same for everybody (seeded with the room code).
+   A panel is drawn big (its own "turn size") and shrunk into its place on the page; strokes are kept in turn-size units */
+const PAGE='new1600x2500',CW=1600;
+function comicLayout(N,seed){let a=7;for(const c of String(seed))a=Math.imul(a,31)+c.charCodeAt(0)|0;const R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},rn=(x,y)=>x+R()*(y-x);
+const M=50,TOP=190,GC=26,GR=46,rows=[];let left=N,splash=false;
+while(left>0){let c;if(left<=3)c=left;else{const r=R();c=!splash&&r<.16?1:r<.62?2:3}if(c===1){if(splash&&rows.length&&rows[rows.length-1]<3){rows[rows.length-1]++;left--;continue}splash=true}rows.push(c);left-=c}
+const slant=(p,m)=>R()<p?(R()<.5?-1:1)*rn(m*.4,m):0,hor=y=>[[M,y],[CW-M,y]];let y=TOP;const lines=[hor(TOP)],ys=[TOP];
+rows.forEach((c,i)=>{y+=c===1?rn(430,540):c===2?rn(470,600):rn(400,500);ys.push(y);if(i<rows.length-1){const d=slant(.45,70);lines.push([[M,y+d],[CW-M,y-d]])}else lines.push(hor(y))});
+const X=(l1,l2)=>{const[[x1,y1],[x2,y2]]=l1,[[x3,y3],[x4,y4]]=l2,d=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4),t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/d;return[x1+t*(x2-x1),y1+t*(y2-y1)]};
+const off=(l,c,g)=>{if(!g)return l;const[[x1,y1],[x2,y2]]=l,L=Math.hypot(x2-x1,y2-y1);let nx=-(y2-y1)/L,ny=(x2-x1)/L;if((c[0]-x1)*nx+(c[1]-y1)*ny<0){nx=-nx;ny=-ny}return[[x1+nx*g,y1+ny*g],[x2+nx*g,y2+ny*g]]};
+const P=[];rows.forEach((c,r)=>{const T=lines[r],B=lines[r+1],y0=ys[r],y1=ys[r+1],cuts=c===2?[rn(.36,.64)]:c===3?(f=>[f,Math.min(.76,f+rn(.27,.4))])(rn(.26,.4)):[];
+const div=[[[M,y0],[M,y1]],...cuts.map(f=>{const x=M+f*(CW-2*M),t=slant(.55,90);return[[x+t,y0],[x-t,y1]]}),[[CW-M,y0],[CW-M,y1]]];
+for(let j=0;j<c;j++){const Lf=div[j],Rt=div[j+1],q=[X(T,Lf),X(T,Rt),X(B,Rt),X(B,Lf)],ct=[(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4];
+const e=[off(T,ct,r?GR/2:0),off(Rt,ct,j<c-1?GC/2:0),off(B,ct,r<rows.length-1?GR/2:0),off(Lf,ct,j?GC/2:0)],poly=[X(e[3],e[0]),X(e[0],e[1]),X(e[1],e[2]),X(e[2],e[3])];
+const xs=poly.map(p=>p[0]),yy=poly.map(p=>p[1]),bx=Math.min(...xs),by=Math.min(...yy),w=Math.max(...xs)-bx,h=Math.max(...yy)-by;P.push({poly,x:bx,y:by,w,h,ts:Math.min(1400/w,1250/h)})}});
+return{P,H:Math.round(y+150),TOP,M}}
+const LAY=()=>{const g=G;return g.L&&g.L.n===g.set.panels?g.L:(g.L={...comicLayout(g.set.panels,g.room),n:g.set.panels})};
+const poly2D=pts=>{const p=new Path2D();pts.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p};
+/* a slot: where a panel sits on the turn page – origin, scale of its stroke units, its outline */
+const slotOf=(i,x,y,s)=>{const c=LAY().P[i],poly=c.poly.map(([px,py])=>[x+(px-c.x)*s,y+(py-c.y)*s]);return{x,y,k:s/c.ts,poly,clip:poly2D(poly),w:c.w*s,h:c.h*s}};
 const active=()=>G.order.length?G.order[G.turn%G.order.length]:null;
-const slotClip=s=>rect(s.x,s.y,PW,PH);
-const slotReplay=(st,s,k=1)=>E.replay(st,rect(s.x,s.y,PW*k,PH*k),{ox:s.x,oy:s.y,k});
-function sendPanel(st){const g=G,s=SLOT[1];st.id=st.id||rid();g.seen.add(st.id);const o=st.k==='wipe'?{...st}:st.k==='text'?{...st,x:st.x-s.x,y:st.y-s.y}:{...st,pts:st.pts.map(p=>[+(p[0]-s.x).toFixed(2),+(p[1]-s.y).toFixed(2),p[2],p[3],p[4]])};o.panel=g.turn;g.strokes.push({pid:g.me,s:o});send({t:'stroke',s:o})}
+const slotReplay=(st,s)=>E.replay(st,s.clip,{ox:s.x,oy:s.y,k:s.k});
+function sendPanel(st){const g=G,s=g.own;st.id=st.id||rid();g.seen.add(st.id);const o=st.k==='wipe'?{...st}:{...st,pts:st.pts.map(p=>[+(p[0]-s.x).toFixed(2),+(p[1]-s.y).toFixed(2),p[2],p[3],p[4]])};o.panel=g.turn;g.strokes.push({pid:g.me,s:o});send({t:'stroke',s:o})}
 const wrap=(t,n)=>{const w=String(t).split(/\s+/),L=[];let l='';for(const x of w){if((l+' '+x).trim().length>n){if(l)L.push(l);l=x}else l=(l+' '+x).trim()}if(l)L.push(l);return L};
 function sweep(){const g=G,ph=g.phase;if(ph==='lobby')return;
 if(!g.began){g.began=true;dlg.close();hud.hidden=false;pls.hidden=false;clearInterval(tk);tk=setInterval(tick,250)}
 if(ph==='plot'){waitPage();if(g.order[0]===g.me&&!g.plotAsked){g.plotAsked=true;q('#gpi').value=plotIdea();q('#gpd').showModal()}}
 else if(ph==='draw'){q('#gpd').open&&q('#gpd').close();if(active()===g.me){if(g.view!=='turn'||g.setupFor!==g.turn)turnPage()}else waitPage()}
 else if(ph==='sign'){q('#gpd').open&&q('#gpd').close();waitPage('All panels are drawn – everybody signs the comic.')}tick()}
-function waitPage(txt='Wait for your turn – the panel before yours will appear here.'){const g=G;if(g.view!=='wait'){g.view='wait';g.setupFor=null;E.lock(true);E.clear(PAGE);U.fresh();D.gclip=null;textTool(false);svgSize();U.ref()}
+function waitPage(txt='Wait for your turn – the panel before yours will appear here.'){const g=G;if(g.view!=='wait'){g.view='wait';g.setupFor=null;E.lock(true);E.clear(PAGE);U.fresh();D.gclip=null;svgSize();U.ref()}
 gov.innerHTML=`<text x="800" y="1150" text-anchor="middle" font-size="64" fill="#0006" font-family="system-ui,sans-serif">Sweepcomic</text><text x="800" y="1240" text-anchor="middle" font-size="36" fill="#0005" font-family="system-ui,sans-serif">${esc(txt)}</text>`}
-function turnPage(){const g=G,k=g.turn,[a,b]=SLOT;g.view='turn';g.setupFor=k;E.lock(true);E.clear(PAGE);D.reached=3;U.fresh();
-const prev=g.strokes.filter(m=>m.s.panel===k-1);for(const m of prev)slotReplay(m.s,a);for(const m of g.strokes.filter(m=>m.s.panel===k&&m.pid===g.me))slotReplay(m.s,b);
-g.act=Date.now();D.gclip=slotClip(b);svgSize();const lab=(s,t,c)=>`<text x="${s.x}" y="${s.y-30}" font-size="46" fill="${c}" font-family="system-ui,sans-serif">${esc(t)}</text>`;
-let o=`<rect x="${a.x}" y="${a.y}" width="${PW}" height="${PH}" fill="${k?'none':'#f3eee4'}" stroke="#111" stroke-width="14"/><rect x="${b.x}" y="${b.y}" width="${PW}" height="${PH}" fill="none" stroke="#111" stroke-width="14"/>`;
-o+=k?lab(a,`Panel ${k} · by ${pname(g.order[(k-1)%g.order.length])} · read only – continue the story below`,'#555'):lab(a,'The story starts like this:','#555')+wrap(g.plot||'…',44).slice(0,6).map((l,i)=>`<text x="${a.x+70}" y="${a.y+170+i*78}" font-size="56" fill="#333" font-family="system-ui,sans-serif">${esc(l)}</text>`).join('');
-o+=lab(b,`Panel ${k+1} of ${g.set.panels} · your turn`,'#c85a12');gov.innerHTML=o;textTool(true);U.ref();U.msg('Your turn! Draw panel '+(k+1))}
-function comicBuild(){const g=G,N=g.set.panels,cols=N<=8?2:3,m=50,top=190,pw=(1600-(cols+1)*m)/cols,ph=pw*.75,rows=Math.ceil(N/cols),H=Math.round(top+rows*(ph+m+34)+m+110),k=pw/PW;
-const at=i=>({x:m+(i%cols)*(pw+m),y:top+Math.floor(i/cols)*(ph+m+34)}),sigs=g.sigs||[];
-const ops=g.strokes.filter(z=>z.s.panel<N).map(z=>{const{x,y}=at(z.s.panel);return[z.s,rect(x,y,pw,ph),{ox:x,oy:y,k},null,z.pid]});
-return{page:'new1600x'+H,ops,top:async t=>{t.fillStyle='#222';t.font='600 44px system-ui,sans-serif';wrap(g.plot||'Sweepcomic',58).slice(0,2).forEach((l,i)=>t.fillText(l,m,70+i*54));
-t.font='22px system-ui,sans-serif';t.fillStyle='#777';t.fillText('Sweepcomic by '+g.order.map(pname).join(', '),m,top-30);
-for(let i=0;i<N;i++){const{x,y}=at(i);t.lineWidth=8;t.strokeStyle='#111';t.strokeRect(x,y,pw,ph);t.fillStyle='#666';t.font='22px system-ui,sans-serif';t.fillText(`${i+1} · ${pname(g.order[i%g.order.length])}`,x,y+ph+28)}
-await sigRow(t,g.order.map(id=>sigs.find(s=>s.id===id)).filter(Boolean),1600-m,H-m,64,1100)}}}
-function compose(){const g=G;g.view='done';textTool(false);gov.innerHTML='';show(comicBuild()).then(()=>{if(G===g){tick();U.msg('The comic is finished – save it with “Save PNG” or “Timelapse”')}})}
+/* your turn: the panel before yours on top (read only), your own panel below – both in their real shape */
+function turnPage(){const g=G,k=g.turn,L=LAY(),c=L.P[k],pv=k?L.P[k-1]:null,sv=pv?Math.min(1400/pv.w,760/pv.h):0,top=150,ph=pv?pv.h*sv:560;
+const a=pv?slotOf(k-1,(CW-pv.w*sv)/2,top,sv):{x:100,y:top,w:1400,h:ph,poly:[[100,top],[1500,top],[1500,top+ph],[100,top+ph]]},oy=top+ph+150,b=slotOf(k,(CW-c.w*c.ts)/2,oy,c.ts),H=Math.round(oy+b.h+90);
+g.view='turn';g.setupFor=k;g.own=b;E.lock(true);E.clear('new'+CW+'x'+H);D.reached=3;U.fresh();
+if(pv)for(const m of g.strokes.filter(m=>m.s.panel===k-1))slotReplay(m.s,a);for(const m of g.strokes.filter(m=>m.s.panel===k&&m.pid===g.me))slotReplay(m.s,b);
+g.act=Date.now();D.gclip=b.clip;svgSize();const lab=(s,t,col)=>`<text x="${Math.max(40,s.x)}" y="${s.y-34}" font-size="40" fill="${col}" font-family="system-ui,sans-serif">${esc(t)}</text>`,pts=s=>s.poly.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+let o=`<polygon points="${pts(a)}" fill="${k?'none':'#f3eee4'}" stroke="#111" stroke-width="12" stroke-linejoin="round"/><polygon points="${pts(b)}" fill="none" stroke="#111" stroke-width="12" stroke-linejoin="round"/>`;
+o+=k?lab(a,`Panel ${k} · by ${pname(g.order[(k-1)%g.order.length])} · read only – continue the story below`,'#555'):lab(a,'The story starts like this:','#555')+wrap(g.plot||'…',44).slice(0,6).map((l,i)=>`<text x="${a.x+70}" y="${a.y+130+i*72}" font-size="52" fill="#333" font-family="system-ui,sans-serif">${esc(l)}</text>`).join('');
+o+=lab(b,`Panel ${k+1} of ${g.set.panels} · your turn`,'#c85a12');gov.innerHTML=o;U.ref();U.msg('Your turn! Draw panel '+(k+1))}
+function comicBuild(){const g=G,N=g.set.panels,L=LAY(),sigs=g.sigs||[],m=L.M;
+const ops=g.strokes.filter(z=>z.s.panel<N).map(z=>{const c=L.P[z.s.panel];return[z.s,poly2D(c.poly),{ox:c.x,oy:c.y,k:1/c.ts},null,z.pid]});
+return{page:'new'+CW+'x'+L.H,ops,top:async t=>{t.fillStyle='#222';t.font='600 44px system-ui,sans-serif';wrap(g.plot||'Sweepcomic',58).slice(0,2).forEach((l,i)=>t.fillText(l,m,70+i*54));
+t.font='22px system-ui,sans-serif';t.fillStyle='#777';t.fillText('Sweepcomic by '+g.order.map(pname).join(', '),m,L.TOP-34);t.lineJoin='round';
+for(let i=0;i<N;i++){const c=L.P[i],bl=c.poly[3];t.lineWidth=7;t.strokeStyle='#111';t.stroke(poly2D(c.poly));t.fillStyle='#777';t.font='18px system-ui,sans-serif';t.fillText(`${i+1} · ${pname(g.order[i%g.order.length])}`,bl[0]+2,bl[1]+28)}
+await sigRow(t,g.order.map(id=>sigs.find(s=>s.id===id)).filter(Boolean),CW-m,L.H-m,64,1100)}}}
+function compose(){const g=G;g.view='done';gov.innerHTML='';show(comicBuild()).then(()=>{if(G===g){tick();U.msg('The comic is finished – save it with “Save PNG” or “Timelapse”')}})}
 /* ---------- Free roaming: one shared canvas, everybody on layers of their own, no time limit ---------- */
 function freeStart(m){const g=G;g.began=true;dlg.close();if(!(g.keep&&g.host))E.clear(`new${g.base?.w||1600}x${g.base?.h||2000}`);D.reached=3;U.fresh();D.gclip=null;svgSize();gov.innerHTML='';hud.hidden=false;pls.hidden=false;U.ref();
 clearInterval(tk);tk=setInterval(tick,250);g.act=Date.now();if(m.phase==='draw')U.msg('Draw together – nobody can paint over the others');baseApply();tick()}
@@ -167,19 +187,9 @@ return{page:`new${W}x${H}`,ops,top:async t=>{t.fillStyle='#222';t.font='600 64px
 t.font='28px system-ui,sans-serif';t.fillStyle='#777';t.fillText(`Classic Speedpaint · ${fmt(g.dur)} · ${n} painters`+(g.themeBy?` · theme from ${g.themeBy}`:''),m,top-50);
 for(let i=0;i<n;i++){const{x,y,w,h}=at(i);t.lineWidth=3;t.strokeStyle='#0004';t.strokeRect(x,y,w,h);t.fillStyle=pcol(ps[i].id);t.beginPath();t.arc(x+12,y-28,12,0,7);t.fill();t.fillStyle='#222';t.font='600 36px system-ui,sans-serif';t.fillText(ps[i].name,x+34,y-16);
 await sigRow(t,sigs.filter(s=>s.id===ps[i].id),x+w-pw*.04,y+h-pw*.04,ph*.045,w*.6)}}}}
-function speedShow(v){const g=G;g.view=v;textTool(false);gov.innerHTML='';show(speedBuild(v==='all')).then(()=>{if(G!==g)return;tick();list();if(v==='all')U.msg('All paintings – save them with “Save PNG” or “Timelapse”')})}
+function speedShow(v){const g=G;g.view=v;gov.innerHTML='';show(speedBuild(v==='all')).then(()=>{if(G!==g)return;tick();list();if(v==='all')U.msg('All paintings – save them with “Save PNG” or “Timelapse”')})}
 q('#gview').onclick=()=>{const g=G;if(g?.mode==='speed'&&g.phase==='done')speedShow(g.view==='all'?'mine':'all')};
 q('#gpr').onclick=()=>q('#gpi').value=plotIdea();q('#gps').onclick=()=>{const v=q('#gpi').value.trim()||plotIdea();q('#gpd').close();send({t:'plot',text:v})};q('#gpd').oncancel=e=>e.preventDefault();
-/* ---------- text tool (Sweepcomic): comic lettering with an optional speech bubble, always on the ink layer ---------- */
-const tb=q('#tbox'),tt=q('#tbt');let tAt=null,tSize=56;
-function textTool(on){q('#ttx').hidden=!on;if(!on){tb.hidden=true;if(U.tool==='text')U.setTool('draw')}}
-q('#ttx').onclick=()=>U.setTool(U.tool==='text'?'draw':'text');
-U.textAt=e=>{if(!G||G.view!=='turn'||E.isLocked())return;const[x,y]=View.toDoc(e.clientX,e.clientY),b=SLOT[1];if(x<b.x||y<b.y||x>b.x+PW||y>b.y+PH)return U.msg('Write inside your own panel');
-tAt=[x,y];const r=vw.getBoundingClientRect();tb.hidden=false;tb.style.left=Math.min(e.clientX-r.left,r.width-tb.offsetWidth-8)+'px';tb.style.top=Math.min(e.clientY-r.top,r.height-tb.offsetHeight-8)+'px';tt.value='';tsz();setTimeout(()=>tt.focus(),0)};
-const tsz=()=>tt.style.fontSize=Math.max(12,Math.min(40,tSize*View.s))+'px';
-tb.onpointerdown=e=>e.stopPropagation();q('#tbm').onclick=()=>{tSize=Math.max(20,tSize/1.25);tsz()};q('#tbp').onclick=()=>{tSize=Math.min(200,tSize*1.25);tsz()};q('#tbx').onclick=()=>tb.hidden=true;
-q('#tbo').onclick=()=>{const v=tt.value.trim();tb.hidden=true;if(!v||!tAt||E.isLocked())return;const it={k:'text',l:D.layers.length-1,x:tAt[0],y:tAt[1],size:Math.round(tSize),text:v.slice(0,300),bubble:q('#tbb').checked};E.drawText(it,D.gclip);U.ref();sendPanel(it)};
-tt.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();q('#tbo').click()}if(e.key==='Escape')tb.hidden=true;e.stopPropagation()};
 /* ---------- timers and the player list ---------- */
 function tick(){const g=G;if(!g?.began)return;drawCur();const n=now(),T=q('#gtm'),dn=q('#gdn'),pt=q('#gpt');hud.classList.remove('hurry');
 const hd=q('#gdone'),sh=q('#gship'),gv=q('#gview');sh.hidden=true;hd.hidden=true;gv.hidden=true;const idle=()=>{if(!g.act)g.act=Date.now();sh.hidden=!(!g.dur&&Date.now()-g.act>30000)};if(g.mode==='fold'){const left=g.dur?g.t0+g.dur-n:Infinity;dn.textContent=g.desc;pt.textContent=g.phase==='done'?'':'Your part: '+g.parts[g.part][0];
@@ -202,7 +212,7 @@ if(g.phase==='done'){pt.textContent=N+' panels';T.textContent='';E.lock(true);li
 if(g.phase==='sign'){pt.textContent='The comic is finished';T.textContent=g.signed?'Signed – waiting for the others…':'Sign the comic';E.lock(true);list();return}
 hd.hidden=true;const left=g.dur?g.t0+g.dur-n:Infinity;pt.textContent=`Panel ${g.turn+1}/${N} · `+(mine?'your turn!':pname(act)+' is drawing');
 if(n<g.t0){E.lock(true);T.textContent='starts in '+Math.ceil((g.t0-n)/1000)}else if(left>0){const h=g.handed===g.turn;E.lock(!mine||g.view!=='turn'||h);T.textContent=g.dur?fmt(left):'Open end';hud.classList.toggle('hurry',mine&&left<20000);hd.hidden=!(mine&&g.view==='turn'&&!h);if(!hd.hidden)idle()}
-else{T.textContent='0:00';if(mine&&!E.isLocked()){E.lock(true);if(E.drawing()){E.end();U.dirty()}tb.hidden=true}}list()}
+else{T.textContent='0:00';if(mine&&!E.isLocked()){E.lock(true);if(E.drawing()){E.end();U.dirty()}}}list()}
 function list(){const g=G;if(!g?.began){pls.hidden=true;return}pls.hidden=false;const n=now();let h='';
 if(g.mode==='fold'){const ps=g.players.filter(p=>p.part!=null).sort((a,b)=>a.part-b.part);
 h=ps.map(p=>`<div class="${p.id===g.me?'me':''}">${dot(p)}${esc(g.parts[p.part][0])}: ${pn(p)}${g.phase==='done'?` <small>– ${esc(p.desc)}</small>`:''}${p.online?'':' <small>· away</small>'}${g.phase==='sign'&&p.signed?' ✓':''}</div>`).join('')}
@@ -213,14 +223,14 @@ if(nx==null)st='done';else if(nx===cur)st=n<g.t0?'next':'drawing'+(g.dur?' '+fmt
 return`<div class="${id===g.me?'me ':''}${g.phase==='draw'&&id===active()?'a':''}">${p?dot(p):''}${i+1}. ${p?pn(p):'<b>?</b>'} <small>panel ${pan.join(', ')} · ${st}${p&&!p.online?' · away':''}</small></div>`}).join('')}
 pls.innerHTML=h}
 /* ---------- a player left a running game (not Free roaming): it stops, and what is there so far can be saved ---------- */
-function abortGame(name){const g=G;if(!g||g.aborted)return;g.aborted=name;g.phase='done';U.unsign?.();for(const d of['#gpd','#ghat'])q(d).open&&q(d).close();textTool(false);
+function abortGame(name){const g=G;if(!g||g.aborted)return;g.aborted=name;g.phase='done';U.unsign?.();for(const d of['#gpd','#ghat'])q(d).open&&q(d).close();
 if(g.began){if(g.mode==='fold')reveal([]);else if(g.mode==='sweep')compose();else if(g.mode==='speed')speedShow('all')}
 U.ask('Game stopped',`${name} left the game, so it was stopped. Everything drawn so far is on your canvas – save it with “Save PNG”.`,'OK',()=>{});tick();list()}
 /* ---------- share your canvas: a small button under the layers opens it as a Free roaming session ---------- */
 q('#lfoot').insertAdjacentHTML('beforeend','<button id="gshare" class="mini" title="Open this canvas as a shared Free roaming session – your drawing stays, up to 3 friends join with a link and draw on layers of their own"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.6"/><circle cx="16.5" cy="9.5" r="2.1"/><path d="M3.5 18.5c.6-3 2.4-4.5 4.5-4.5s3.9 1.5 4.5 4.5M14 14.3c2.3-.4 4.3.9 5 4.2"/></svg>Share canvas</button>');
 q('#gshare').onclick=()=>{if(!G)join(newCode(),true,'free',true)};
 /* ---------- leaving ---------- */
-function leave(silent){const g=G;if(!g)return;g.left=true;send({t:'leave'});try{g.ws?.close()}catch(e){}G=null;for(const k in CUR)delete CUR[k];curs.innerHTML='';meCur=null;clearInterval(tk);hud.hidden=true;pls.hidden=true;gov.innerHTML='';D.gclip=null;E.lock(false);U.signed=false;U.unsign?.();textTool(false);
+function leave(silent){const g=G;if(!g)return;g.left=true;send({t:'leave'});try{g.ws?.close()}catch(e){}G=null;for(const k in CUR)delete CUR[k];curs.innerHTML='';meCur=null;clearInterval(tk);hud.hidden=true;pls.hidden=true;gov.innerHTML='';D.gclip=null;E.lock(false);U.signed=false;U.unsign?.();
 for(const d of['#gmd','#gpd','#ghat'])if(q(d).open)q(d).close();setUrl(null);ui();if(!silent)U.msg('You left the game')}
 /* ---------- lobby ---------- */
 const DUR=[[0,'Open end – everyone hands in'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[480,'8 min'],[600,'10 min']],TURN=[[0,'Open end – hand in when done'],[30,'30 s'],[45,'45 s'],[60,'1 min'],[90,'1.5 min'],[120,'2 min'],[180,'3 min'],[300,'5 min']];
@@ -255,7 +265,7 @@ q('#gstart').onclick=()=>send({t:'start'});
 q('#gdone').onclick=()=>{const g=G;if(!g)return;if(g.mode==='fold')U.ask('Hand in your part?','Your part is locked and you sign it now. When everybody has handed in, the paper is unfolded.','Hand in',()=>{if(G===g&&!g.signed&&!g.signing)timeUp(true)});
 else if(g.mode==='free')U.ask('Hand in your part?','Your layers are locked and you sign now. When everybody has handed in, the picture is finished.','Hand in',()=>{if(G===g&&!g.signed&&!g.signing)timeUp(true)});
 else if(g.mode==='speed')U.ask('Hand in your painting?','Your painting is locked and you sign it now. When everybody has handed in, all paintings are shown.','Hand in',()=>{if(G===g&&!g.signed&&!g.signing)timeUp(true)});
-else U.ask('Hand in your panel?','Your panel is locked and passed on to the next player.','Hand in',()=>{if(G!==g)return;g.handed=g.turn;E.lock(true);if(E.drawing()){E.end();U.dirty()}tb.hidden=true;send({t:'done'});tick()})};
+else U.ask('Hand in your panel?','Your panel is locked and passed on to the next player.','Hand in',()=>{if(G!==g)return;g.handed=g.turn;E.lock(true);if(E.drawing()){E.end();U.dirty()}send({t:'done'});tick()})};
 /* open end: after 30 s without drawing a small red reminder asks whether the work is finished */
 hud.onpointerdown=e=>e.stopPropagation();
 const touch=()=>{if(G)G.act=Date.now()};vw.addEventListener('pointerdown',touch);vw.addEventListener('pointermove',e=>{if(e.buttons)touch()});q('#gship').onclick=()=>{touch();q('#gdone').click()};
