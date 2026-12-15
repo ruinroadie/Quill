@@ -51,3 +51,5 @@
 #gtm{font:600 15px ui-monospace,Menlo,monospace;color:#ff8a3d}
 #ghud.hurry #gtm{color:#ff5e2b;animation:hur 1s ease-in-out infinite alternate}
 @keyframes hur{to{opacity:.45}}
+#gpls .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#777;margin-right:6px;vertical-align:1px}#gpls .dot.on{background:#5fd068;box-shadow:0 0 5px #5fd06899}#gpls>small{display:block;margin-bottom:3px}
+#gshare[hidden]{display:none}

@@ -30,7 +30,7 @@ export class Room {
   reset() {
     clearTimeout(this.tm);
     Object.assign(this, { players: [], mode: 'fold', phase: 'lobby', set: { dur: 300000, turn: 60000, panels: 8, pick: 'host' }, t0: 0, dur: 0,
-      strokes: [], sigs: {}, parts: null, order: [], turn: 0, plot: '', theme: '', themeBy: '', base: [] });
+      strokes: [], sigs: {}, parts: null, order: [], turn: 0, plot: '', theme: '', themeBy: '', base: [], aborted: '' });
   }
 
   async fetch() {
@@ -48,7 +48,7 @@ export class Room {
   view() {
     return { t: 'state', mode: this.mode, phase: this.phase, set: this.set, t0: this.t0, dur: this.dur, now: Date.now(),
       parts: this.parts, order: this.order, turn: this.turn, plot: this.plot, theme: this.theme, themeBy: this.themeBy,
-      players: this.players.map(p => ({ id: p.id, name: p.name, host: p.host, online: !!p.ws, part: p.part ?? null, desc: p.desc || '', signed: !!this.sigs[p.id], ready: !!p.ready, rot: p.rot || 0 })) };
+      players: this.players.map(p => ({ id: p.id, name: p.name, host: p.host, online: !!p.ws, part: p.part ?? null, desc: p.desc || '', signed: !!this.sigs[p.id], ready: !!p.ready, rot: p.rot || 0, c: p.c })) };
   }
   push() { const v = this.view(); for (const p of this.players) if (p.ws) this.send(p.ws, { ...v, you: p.id }) }
   taken(text, p) { const n = norm(text); return !!n && this.players.some(q => q !== p && norm(q.desc) === n) }
@@ -63,20 +63,22 @@ export class Room {
       const name = String(m.name || 'Guest').slice(0, 20), id = String(m.id || '').slice(0, 40);
       if (!this.players.length && this.phase !== 'lobby') this.reset();          // an old, abandoned game
       const old = this.players.find(q => q.id === id);let rr = false;
-      if (old) { if (old.ws && old.ws !== ws) try { old.ws.close(1000, 'replaced') } catch (e) {} old.ws = ws; old.name = name; }
+      const late = this.mode === 'free' && this.phase === 'draw';                 // Free roaming is an open document: friends can come and go
+      if (old) { clearTimeout(old.gone); if (old.ws && old.ws !== ws) try { old.ws.close(1000, 'replaced') } catch (e) {} old.ws = ws; old.name = name; }
       else {
         if (!this.players.length) { if (!m.create) return this.send(ws, { t: 'error', code: 'notfound' }); this.mode = MAX[m.mode] ? m.mode : 'fold'; if (this.mode === 'speed') this.theme = String(m.theme || '').slice(0, 60); }
-        if (this.phase !== 'lobby') return this.send(ws, { t: 'error', code: 'started' });
-        if (this.players.length >= MAX[this.mode]) return this.send(ws, { t: 'error', code: 'full' });
-        const np = { id, name, ws, host: !this.players.length, desc: '' };
-        this.players.push(np);
+        if (this.phase !== 'lobby' && !late) return this.send(ws, { t: 'error', code: 'started' });
+        if ((late ? this.players.filter(q => q.ws).length : this.players.length) >= MAX[this.mode]) return this.send(ws, { t: 'error', code: 'full' });
+        const used = new Set(this.players.map(q => q.c)); let c = 0; while (used.has(c)) c++;   // a colour that stays with the player
+        const np = { id, name, ws, host: !this.players.length, desc: '', c };
+        this.players.push(np); if (late) this.all({ t: 'note', text: name + ' joined' }, ws);
         if (this.mode === 'fold') { const d = String(m.desc || '').slice(0, 80); if (d && !this.taken(d, np)) np.desc = d; else rr = true; }
         if (this.mode === 'speed') rr = true;                                       // the client rolls a theme for the hat
       }
       for (const b of this.base) this.send(ws, b);                             // the host's picture (Free roaming with a picture)
       this.push(); if (rr) this.send(ws, { t: 'reroll' });
-      if (old && this.phase !== 'lobby') for (const s of this.strokes) this.send(ws, { t: 'stroke', pid: s.pid, s: s.s });
-      if (old && this.phase === 'done') this.send(ws, { t: 'reveal', sigs: this.sigList() });
+      if ((old || late) && this.phase !== 'lobby') for (const s of this.strokes) this.send(ws, { t: 'stroke', pid: s.pid, s: s.s });
+      if (old && this.phase === 'done') this.send(ws, this.aborted ? { t: 'abort', name: this.aborted } : { t: 'reveal', sigs: this.sigList() });
       return;
     }
     if (!p) return;
@@ -150,12 +152,20 @@ export class Room {
     this.turn++; this.t0 = Date.now() + PAUSE; this.push();
     if (this.dur) this.later(() => this.nextTurn(), this.t0 + this.dur - Date.now() + GRACE);
   }
+  /* a player left a running game: Free roaming goes on, every other game stops (what was drawn stays with everybody) */
+  abort(name) { clearTimeout(this.tm); this.phase = 'done'; this.aborted = name; this.push(); this.all({ t: 'abort', name }); }
   drop(p, left) {
-    if (this.phase === 'lobby' || left && this.phase === 'done') {
+    const running = this.phase === 'draw' || this.phase === 'plot';
+    if (this.phase === 'lobby' || left && this.phase === 'done' || left && this.mode === 'free') {
       this.players = this.players.filter(q => q !== p);
       if (p.host && this.players[0]) this.players[0].host = true;
     } else p.ws = null;
     if (!this.players.some(q => q.ws)) { this.reset(); return }
+    if (running && this.mode === 'free') this.all({ t: 'note', text: p.name + (left ? ' left' : ' lost the connection') });
+    else if (running) {
+      if (left) return this.abort(p.name);
+      clearTimeout(p.gone); p.gone = setTimeout(() => { if (!p.ws && (this.phase === 'draw' || this.phase === 'plot')) this.abort(p.name) }, 20000);  // a short drop-out may come back
+    }
     if ((this.phase === 'sign' || this.phase === 'draw' && this.mode !== 'sweep') && this.players.every(q => this.sigs[q.id] || !q.ws)) return this.reveal();
     this.push();
   }

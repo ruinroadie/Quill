@@ -61,18 +61,23 @@ const stage=U.stage=i=>{if(i===si())return;if(i>D.reached+1){msg('One step at a 
 if(i>D.reached&&i===1&&!E.has(D.layers[1])){msg('Sketch something with the pencil first');return}
 leaveTf();const first=i>D.reached;E.stage(i);if(first&&i===2&&D.layers[1].op>.6){E.struct(()=>D.layers[1].op=.6);msg('Your sketch was faded a little – draw over it')}else msg(ST[i].verb);if(U.tool==='erase')U.tool='draw';setTool(U.tool==='lasso'?'lasso':'draw');ref()};
 document.querySelectorAll('#steps button').forEach((b,i)=>b.onclick=()=>stage(i));
+/* one small mark for each medium: graphite line, charcoal smudge, broad marker, nib */
+const GLYPH=['<svg viewBox="0 0 24 24"><path d="M5 19l3.2-.8L18.6 7.8a1.4 1.4 0 0 0 0-2l-.4-.4a1.4 1.4 0 0 0-2 0L5.8 15.8z"/><path d="M14.8 7.2l2 2"/></svg>',
+'<svg viewBox="0 0 24 24"><path d="M4 16c3.2-4.5 6 1.8 9-2.2S17.6 9 20 8" stroke-width="5" opacity=".28"/><path d="M4 16c3.2-4.5 6 1.8 9-2.2S17.6 9 20 8"/></svg>',
+'<svg viewBox="0 0 24 24"><path d="M6.5 17.5L17.5 6.5" stroke-width="5.5" stroke-linecap="butt"/></svg>',
+'<svg viewBox="0 0 24 24"><path d="M12 3.5l4.8 7.3L12 20.5l-4.8-9.7z"/><path d="M12 12.2v8.3"/><circle cx="12" cy="11" r="1.1"/></svg>'];
 const EYE='<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEX='<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" opacity=".5"/><path d="M4 4l16 16"/></svg>';
 let pend=null;
 const layers=U.layers=()=>{const cur=si();document.querySelectorAll('#steps button').forEach((b,i)=>{b.classList.toggle('on',i===cur);b.classList.toggle('lock',i>D.reached+1||(i>D.reached&&i===1&&!E.has(D.layers[1])&&false));b.classList.toggle('done',i<cur)});
 const box=$('#stl');box.innerHTML='';ST.forEach((t,i)=>{const l=D.layers[i+1],r=document.createElement('div');r.className='stg'+(i===cur?' on':'')+(i>D.reached+1?' lock':'');
-const th=document.createElement('canvas');th.width=64;th.height=80;{const x=th.getContext('2d');x.drawImage(D.layers[0].c,0,0,64,80);x.drawImage(l.c,0,0,64,80)}
+const th=document.createElement('span');th.className='ic';th.innerHTML=GLYPH[i];r.title=`${t.name} – ${E.BR[t.bi].n}${i===0?' (can be erased)':i===1?' (the eraser smudges)':' (permanent)'}`;
 const v=document.createElement('button');v.className='eye'+(l.vis?'':' off');v.innerHTML=l.vis?EYE:EYEX;v.title=l.vis?'Hide this step':'Show this step';v.onclick=ev=>{ev.stopPropagation();E.struct(()=>l.vis=!l.vis);ref()};
-const tx=document.createElement('div');tx.className='tx';tx.innerHTML=`<b><i>${i+1}</i> ${t.name}</b><small>${E.BR[t.bi].n}${i===0?' · can be erased':''}</small>`;
+const tx=document.createElement('b');tx.textContent=t.name;
 const op=document.createElement('input');op.type='range';op.min=0;op.max=100;op.value=Math.round(l.op*100);op.title=i===0?'Fade the sketch':'Strength of this step';
 op.onpointerdown=op.onkeydown=ev=>{ev.stopPropagation();pend=pend||E.snap()};op.oninput=()=>{l.op=op.value/100;dirty()};op.onchange=()=>{if(pend)E.commit(pend);pend=null};op.onclick=ev=>ev.stopPropagation();
-tx.append(op);r.append(th,tx,v);r.onclick=()=>stage(i);box.append(r)});
-const nx=$('#snext');if(E.stepsOn()&&cur<3){nx.textContent=NEXT[cur]+' →';nx.onclick=()=>stage(cur+1);nx.className='on'}else{nx.textContent='Erase the pencil sketch…';nx.className='';nx.onclick=()=>ask('Erase the pencil sketch?','Like on paper after inking: the pencil lines are removed and only charcoal and ink stay. This cannot be undone.','Erase sketch',()=>{E.eraseSketch();U.onWiped?.([1]);ref()})}
-$('#shint').textContent=['Rough out shapes and proportions lightly. This is the only step you can erase.','Build up values with charcoal over your sketch. The eraser turns into a smudger here – blend with it like with a finger.','Set bold, flat blacks with the broad felt marker – shadows, silhouettes, accents. The marker is permanent.','Finish with the nib pen: decisive lines, hatching and accents. Ink is permanent.'][cur]};
+r.append(th,tx,v,op);r.onclick=()=>stage(i);box.append(r)});
+const nx=$('#snext');if(E.stepsOn()&&cur<3){nx.textContent=NEXT[cur]+' →';nx.onclick=()=>stage(cur+1);nx.className='mini on'}else{nx.textContent='Erase sketch';nx.title='Remove all pencil lines – like on paper after inking';nx.className='mini';nx.onclick=()=>ask('Erase the pencil sketch?','Like on paper after inking: the pencil lines are removed and only charcoal and ink stay. This cannot be undone.','Erase sketch',()=>{E.eraseSketch();U.onWiped?.([1]);ref()})}
+};
 const ref=()=>{layers();dirty()};
 /* nickname: asked every time Quill opens (pre-filled with the last one), shown after the logo with a slow orange shimmer */
 const NK='quill.nick',showNick=()=>{$('#nk').textContent=localStorage.getItem(NK)||''};U.nick=()=>localStorage.getItem(NK)||'';
