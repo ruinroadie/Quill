@@ -1,13 +1,14 @@
 /* Quill game server – one "Room" per game (a Cloudflare Durable Object).
    It only passes messages around: lobby, settings, characters, start times, every finished stroke
    and the signatures. Nothing is kept after the game.
-   Two games:
+   The games:
+   - Free roaming: up to 4 players on one shared canvas, each on layers of their own, no time limit.
    - Foldink: up to 4 players, each draws one body part of a figure on folded paper, all at the same time.
    - Sweepcomic: up to 8 players take turns; each draws one comic panel and only sees the panel before.
    - Classic Speedpaint: up to 10 players paint the same theme at the same time; the host picks it, or it is drawn from a hat.
    In the lobby everybody presses "Ready up"; the host can only start when all are ready.
    Every game ends with all players signing; the signatures go to everybody with the "reveal". */
-const MAX = { fold: 4, sweep: 8, speed: 10 }, SIGN_WAIT = 75000, GRACE = 900, PAUSE = 2500;
+const MAX = { free: 4, fold: 4, sweep: 8, speed: 10 }, SIGN_WAIT = 75000, GRACE = 900, PAUSE = 2500;
 const PARTS = {
   2: [['Head & torso', 0, .5], ['Legs & feet', .5, 1]],
   3: [['Head', 0, .26], ['Torso & arms', .26, .62], ['Legs & feet', .62, 1]],
@@ -47,7 +48,7 @@ export class Room {
   view() {
     return { t: 'state', mode: this.mode, phase: this.phase, set: this.set, t0: this.t0, dur: this.dur, now: Date.now(),
       parts: this.parts, order: this.order, turn: this.turn, plot: this.plot, theme: this.theme, themeBy: this.themeBy,
-      players: this.players.map(p => ({ id: p.id, name: p.name, host: p.host, online: !!p.ws, part: p.part ?? null, desc: p.desc || '', signed: !!this.sigs[p.id], ready: !!p.ready })) };
+      players: this.players.map(p => ({ id: p.id, name: p.name, host: p.host, online: !!p.ws, part: p.part ?? null, desc: p.desc || '', signed: !!this.sigs[p.id], ready: !!p.ready, rot: p.rot || 0 })) };
   }
   push() { const v = this.view(); for (const p of this.players) if (p.ws) this.send(p.ws, { ...v, you: p.id }) }
   taken(text, p) { const n = norm(text); return !!n && this.players.some(q => q !== p && norm(q.desc) === n) }
@@ -104,7 +105,8 @@ export class Room {
         this.parts = PARTS[on.length]; order.forEach((id, i) => on.find(q => q.id === id).part = i);
         this.phase = 'draw'; this.dur = this.set.dur; this.t0 = Date.now() + 3500;
         this.push(); if (this.dur) this.later(() => this.timeUp(), this.t0 + this.dur - Date.now() + GRACE);
-      } else if (this.mode === 'speed') {
+      } else if (this.mode === 'free') { this.phase = 'draw'; this.dur = 0; this.t0 = Date.now() + 2500; this.push(); }   // no time limit: everybody hands in
+      else if (this.mode === 'speed') {
         const hat = this.set.pick === 'hat';
         if (hat) { const c = on.filter(q => q.desc), w = c[Math.random() * c.length | 0]; this.theme = w ? w.desc : 'Anything you like'; this.themeBy = w ? w.name : ''; }
         else this.themeBy = p.name;
@@ -122,10 +124,12 @@ export class Room {
       const s = { pid: p.id, s: m.s }; this.strokes.push(s); this.all({ t: 'stroke', pid: p.id, s: m.s }, ws);
     }
     else if (m.t === 'sig' && (this.phase === 'sign' || this.phase === 'draw' && this.mode !== 'sweep')) {
-      this.sigs[p.id] = String(m.png || '').slice(0, 200000); this.push();
+      this.sigs[p.id] = String(m.png || '').slice(0, 200000); p.rot = [0, 1, 2, 3].includes(m.rot) ? m.rot : 0; this.push();   // rot: painted sideways
       if (this.players.every(q => this.sigs[q.id] || !q.ws)) this.reveal();               // everybody handed in early or signed
     }
     else if (m.t === 'done' && this.mode === 'sweep' && this.phase === 'draw' && p.id === this.active() && Date.now() >= this.t0) this.nextTurn(); // handed in early
+    else if (m.t === 'cur' && this.phase !== 'lobby' && this.phase !== 'done')                     // where the others' brushes are – passed on, never kept
+      this.all({ t: 'cur', pid: p.id, x: +m.x || 0, y: +m.y || 0, s: +m.s || 0, i: m.i | 0, e: !!m.e, d: !!m.d, h: !!m.h }, ws);
     else if (m.t === 'leave') { this.drop(p, true); try { ws.close(1000, 'left') } catch (e) {} }
   }
   later(f, ms) { clearTimeout(this.tm); this.tm = setTimeout(f, Math.max(0, ms)) }
