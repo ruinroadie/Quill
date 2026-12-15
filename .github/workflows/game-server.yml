@@ -1,0 +1,23 @@
+# Veröffentlicht den Spiel-Server (game-server/) bei Cloudflare.
+# Braucht zwei Repository-Secrets: CLOUDFLARE_API_TOKEN und CLOUDFLARE_ACCOUNT_ID.
+# Startet bei Änderungen im Ordner game-server/ oder per Hand (Actions → Spiel-Server → Run workflow).
+name: Spiel-Server
+on:
+  push:
+    branches: [dev, poc/multiplayer]
+    paths: ['game-server/**', '.github/workflows/game-server.yml']
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Veröffentlichen
+        working-directory: game-server
+        run: npx -y wrangler@4 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
