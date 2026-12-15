@@ -8,9 +8,9 @@ Digitale Zeichen-App (Bleistift, Kohle, Filzmarker, Feder) für Grafiktabletts, 
 
 Quill hat vier Medien wie auf echtem Papier – jedes hat seine eigene Ebene, alle sind von Anfang an frei:
 
-1. **Sketch – Bleistift:** leicht vorzeichnen. Das einzige Medium, das radiert werden kann.
+1. **Sketch – Bleistift:** leicht vorzeichnen. Fühlt sich eher hart an: fein abgestufter Druck, bei leichtem Druck läuft er ganz fein aus und trifft nur die Spitzen der Papierkörnung. Das einzige Medium, das radiert werden kann – der Radierer nimmt wie ein echter Radiergummi pro Durchgang nur einen Teil weg (mehr bei stärkerem Druck), manchmal muss man mehrmals drüber, und er verschmiert ganz leicht.
 2. **Shade – Kohle:** Werte aufbauen, von hell nach dunkel. Der Radierer wird hier zum Wischer: er verwischt die Kohle wie ein Finger.
-3. **Marker – schwarzer Filzmarker:** breite, eckige Spitze für flächiges Schwarz. Nicht radierbar.
+3. **Marker – grauer Filzmarker (18 % Grau):** breite, eckige Spitze. Seine Ebene wird mit **Multiplizieren** verrechnet: Papier und Kohle scheinen durch, sich überkreuzende Striche werden dunkler; schnelle Striche laufen etwas trocken und streifig. Nicht radierbar.
 4. **Ink – Feder & Tusche:** fein ausarbeiten. Beim ersten Wechsel wird die Skizze etwas blasser; am Ende kann die Bleistiftskizze wie auf Papier wegradiert werden.
 
 - **Papier-Grundebene** mit Körnung, die Bleistift und Kohle aufnehmen; Format **4:5**. Keine Farben – Graphit, Kohle und Tusche haben feste Töne.

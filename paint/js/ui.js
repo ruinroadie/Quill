@@ -61,7 +61,7 @@ const leaveTf=()=>{};U.msg=msg;
 $('#me').onclick=()=>swap();
 const ICON=[...document.querySelectorAll('#steps button svg:not(.alt)')].map(x=>x.outerHTML),ERS=document.querySelector('#steps .alt').outerHTML;
 /* moving between the steps: forward one step at a time (like on real paper), back any time */
-const NEXT=['Next: shade with charcoal','Next: bold blacks with the marker','Next: ink with the nib pen'];
+const NEXT=['Next: shade with charcoal','Next: grey tones with the marker','Next: ink with the nib pen'];
 const stage=U.stage=i=>{if(i===si())return;if(i>D.reached+1){msg('One step at a time – first '+ST[D.reached+1].verb.toLowerCase());return}
 if(i>D.reached&&i===1&&!E.has(D.layers[1])){msg('Sketch something with the pencil first');return}
 leaveTf();const first=i>D.reached;E.stage(i);if(first&&i===2&&D.layers[1].op>.6){E.struct(()=>D.layers[1].op=.6);msg('Your sketch was faded a little – draw over it')}else msg(ST[i].verb);if(U.tool==='erase')U.tool='draw';setTool(U.tool==='lasso'?'lasso':'draw');ref()};
