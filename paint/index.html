@@ -24,7 +24,9 @@ h4{margin:2px 0 0;font-size:10px;text-transform:uppercase;letter-spacing:.08em;c
 .seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:32px;flex:1}
 /* ---------- top bar ---------- */
 #bar{display:flex;gap:6px;align-items:center;min-height:50px;padding:0 8px;background:linear-gradient(var(--hd1),var(--hd2));border-bottom:1px solid var(--bd);flex:none}
-.logo{font-weight:600;letter-spacing:.02em;margin-right:6px}.logo span{color:var(--ac);font-weight:400}
+.logo{font-weight:600;letter-spacing:.02em;margin-right:6px;white-space:nowrap}
+#nk{margin-left:9px;font-weight:500;cursor:pointer;background:linear-gradient(90deg,#ff8a3d,#ffc46b,#ff5e2b,#ffb347,#ff8a3d) 0 0/400% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nkw 9s ease-in-out infinite alternate}#nk:empty{display:none}
+:root[data-theme=light] #nk{background-image:linear-gradient(90deg,#c85a12,#e07b1f,#b2400e,#d4711f,#c85a12)}@keyframes nkw{to{background-position:100% 0}}@media(prefers-reduced-motion:reduce){#nk{animation:none}}.logo span{color:var(--ac);font-weight:400}
 .grp{display:flex;position:relative}.grp>button+button{border-left:0}.grp>button:first-child:not(:last-child){border-radius:3px 0 0 3px}.grp>button:last-child:not(:first-child){border-radius:0 3px 3px 0}
 .sp{flex:1}#st{position:absolute;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:6px 12px;border-radius:4px;pointer-events:none;z-index:6;white-space:nowrap}#st:empty{display:none}#zl{font-variant-numeric:tabular-nums}
 .bsel{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 10px 4px 6px;text-align:left}.bsel canvas{width:120px;height:28px;flex:none}.bsel .nm{flex:1}
@@ -164,9 +166,9 @@ input[type=text],input[type=number],select,#txs{font-size:16px}dialog{max-width:
 @media(max-width:600px){#steps button{padding:0 7px}#steps svg{display:none}}
 </style></head><body>
 <div id="bar">
-<div class="logo">Quill</div>
-<div class="grp"><button id="un" class="ic" title="Undo (Ctrl/Cmd+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="re" class="ic" title="Redo (Ctrl/Cmd+Shift+Z or Ctrl+Y)"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
-<div class="grp" id="steps"><button title="Step 1 – Sketch with the pencil (1). The only step you can erase."><svg class="i" viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/></svg><span><i>1</i>Sketch</span></button><button title="Step 2 – Shade with charcoal (2)"><svg class="i" viewBox="0 0 24 24"><path d="M14 3.5l6.5 6.5-8 8-6.5-6.5z" fill="currentColor" fill-opacity=".35"/><path d="M6 11.5L3.5 20.5 12.5 18"/></svg><span><i>2</i>Shade</span></button><button title="Step 3 – Ink with the nib pen (3)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l5 8-5 10-5-10z"/><path d="M12 11v10"/><circle cx="12" cy="11" r="1.3"/></svg><span><i>3</i>Ink</span></button></div><div class="grp" id="tools"><button id="ter" class="ic" title="Eraser (E) – only in step 1: the pencil sketch is the only thing you can erase"><svg class="i" viewBox="0 0 24 24"><path d="M8 20.5 3.2 15.7a1.5 1.5 0 0 1 0-2.1L13.4 3.4a1.5 1.5 0 0 1 2.1 0l5.1 5.1a1.5 1.5 0 0 1 0 2.1L10.7 20.5z"/><path d="M21 20.5H8M8.3 8.5l7.2 7.2"/></svg></button><button id="tls" class="ic" title="Lasso (L) – draw around an area to select it. Painting, erasing, Delete and Transform then only affect the selection. Shift + drag adds · Ctrl/Cmd+D deselects · Ctrl/Cmd+A selects all"><svg class="i" viewBox="0 0 24 24"><path d="M8 16.2C5 15.3 3 13.3 3 11c0-3.3 4-6 9-6s9 2.7 9 6-4 6-9 6c-.9 0-1.8-.1-2.6-.2" stroke-dasharray="2.6 2.2"/><circle cx="7.5" cy="17.3" r="1.7"/><path d="M7.2 19c-.1 1.4-.9 2.3-2.2 2.8"/></svg></button><button id="ttf" class="ic" title="Transform (T) – move, scale and rotate what you drew in this step, or only the selection"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" stroke-dasharray="3 2"/><rect x="3.5" y="3.5" width="4" height="4"/><rect x="16.5" y="3.5" width="4" height="4"/><rect x="3.5" y="16.5" width="4" height="4"/><rect x="16.5" y="16.5" width="4" height="4"/></svg></button></div><div id="bx"><div id="studio"></div>
+<div class="logo">Quill<b id="nk" title="Your nickname – click to change"></b></div>
+
+<div class="grp" id="steps"><button title="Step 1 – Sketch with the pencil (1). The only step you can erase."><svg class="i" viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/></svg><span><i>1</i>Sketch</span></button><button title="Step 2 – Shade with charcoal (2)"><svg class="i" viewBox="0 0 24 24"><path d="M14 3.5l6.5 6.5-8 8-6.5-6.5z" fill="currentColor" fill-opacity=".35"/><path d="M6 11.5L3.5 20.5 12.5 18"/></svg><span><i>2</i>Shade</span></button><button title="Step 3 – Bold blacks with the felt marker (3)"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 3.5l6 6-8.5 8.5-6-6z"/><path d="M6 12l-2.5 5.5 3 3L12 18" fill="currentColor"/></svg><span><i>3</i>Marker</span></button><button title="Step 4 – Ink with the nib pen (4)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l5 8-5 10-5-10z"/><path d="M12 11v10"/><circle cx="12" cy="11" r="1.3"/></svg><span><i>4</i>Ink</span></button></div><div class="grp" id="tools"><button id="ter" class="ic" title="Eraser (E) – step 1: erases the pencil sketch · step 2: smudges the charcoal like a finger. Marker and ink are permanent."><svg class="i" viewBox="0 0 24 24"><path d="M8 20.5 3.2 15.7a1.5 1.5 0 0 1 0-2.1L13.4 3.4a1.5 1.5 0 0 1 2.1 0l5.1 5.1a1.5 1.5 0 0 1 0 2.1L10.7 20.5z"/><path d="M21 20.5H8M8.3 8.5l7.2 7.2"/></svg></button><button id="tls" class="ic" title="Lasso (L) – draw around an area to select it. Painting, erasing, Delete and Transform then only affect the selection. Shift + drag adds · Ctrl/Cmd+D deselects · Ctrl/Cmd+A selects all"><svg class="i" viewBox="0 0 24 24"><path d="M8 16.2C5 15.3 3 13.3 3 11c0-3.3 4-6 9-6s9 2.7 9 6-4 6-9 6c-.9 0-1.8-.1-2.6-.2" stroke-dasharray="2.6 2.2"/><circle cx="7.5" cy="17.3" r="1.7"/><path d="M7.2 19c-.1 1.4-.9 2.3-2.2 2.8"/></svg></button><button id="ttf" class="ic" title="Transform (T) – move, scale and rotate what you drew in this step, or only the selection"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" stroke-dasharray="3 2"/><rect x="3.5" y="3.5" width="4" height="4"/><rect x="16.5" y="3.5" width="4" height="4"/><rect x="3.5" y="16.5" width="4" height="4"/><rect x="16.5" y="16.5" width="4" height="4"/></svg></button></div><div id="bx"><div id="studio"></div>
 <button id="rv" title="Fit canvas to view (0)"><span id="zl"></span></button>
 <button id="cl" title="Clear the canvas or start a new one">New / Clear</button>
 <button id="sv" title="Save flattened PNG">Save PNG</button>
@@ -196,6 +198,7 @@ input[type=text],input[type=number],select,#txs{font-size:16px}dialog{max-width:
 <dialog id="dg"><h3>Are you sure?</h3><p>This erases artwork and cannot be undone for a new canvas.</p>
 <select id="sc" style="width:100%"><option value="layer">Clear this step</option><option value="all">Clear all steps (the paper stays)</option><option value="new1600x2000">New canvas 1600×2000 (4:5)</option><option value="new2400x3000">New canvas 2400×3000 (4:5, large)</option></select>
 <div class="row end" style="margin-top:14px"><button id="dc">Cancel</button><button id="dk" class="on">Clear</button></div></dialog>
+<dialog id="nkd"><form method="dialog"><h3>Welcome to Quill</h3><p>What should we call you?</p><input type="text" id="nki" maxlength="20" placeholder="Your nickname" autocomplete="nickname" required style="width:100%"><div class="row end" style="margin-top:14px"><button id="nko" class="on" value="ok">Start drawing</button></div></form></dialog>
 <dialog id="ask"><h3 id="askt"></h3><p id="askp"></p><div class="row end" style="margin-top:14px"><button id="askn">Cancel</button><button id="asky" class="on">OK</button></div></dialog>
 <dialog id="sig"><h3>Sign your artwork</h3><small>Every export is signed. Your signature is placed in the bottom right corner with a little space to the edges.</small>
 <canvas id="sigc"></canvas>
@@ -216,8 +219,10 @@ const LIM=60;
    the nib spreads with pressure, thins with speed, pools when you linger, runs dry on long strokes and splatters when you rush */
 const BR=[{n:'Pencil',kind:'pencil',h:.9,sp:.1,grain:1,ps:.45,po:.65,sz:7,fl:.85,tooth:.8,rgb:[62,62,70]},
 {n:'Charcoal',kind:'coal',h:.4,sp:.1,grain:2,ps:.5,po:.8,sz:30,fl:.6,tooth:.9,rgb:[30,28,28]},
-{n:'Nib Pen',kind:'ink',h:1,sp:.04,asp:.38,nib:-.6,ps:.92,po:.1,sz:12,fl:1,rgb:[14,14,20]}];
-const STAGES=[{k:'sketch',name:'Sketch',verb:'Sketch with the pencil',bi:0},{k:'shade',name:'Shade',verb:'Shade with charcoal',bi:1},{k:'ink',name:'Ink',verb:'Ink with the nib pen',bi:2}];
+{n:'Nib Pen',kind:'ink',h:1,sp:.04,asp:.38,nib:-.6,ps:.92,po:.1,sz:12,fl:1,rgb:[14,14,20]},
+/* broad black felt marker with a square chisel tip: flat, even black, a touch of paper texture when it runs fast and dry */
+{n:'Felt Marker',kind:'marker',h:1,sp:.04,asp:.32,nib:-.78,rect:1,ps:.12,po:.05,sz:46,fl:1,tooth:.3,rgb:[10,10,12]}];
+const STAGES=[{k:'sketch',name:'Sketch',verb:'Sketch with the pencil',bi:0},{k:'shade',name:'Shade',verb:'Shade with charcoal',bi:1},{k:'mark',name:'Marker',verb:'Set bold blacks with the felt marker',bi:3},{k:'ink',name:'Ink',verb:'Ink with the nib pen',bi:2}];
 /* paper: one seamless 512 px tile, made once from seeded noise – color for the base layer, "tooth" for pencil and charcoal */
 const PAPER=(()=>{const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),h=new Float32Array(N*N);let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 for(const[cell,amp]of[[128,.35],[64,.3],[32,.45],[16,.6],[8,.75],[4,.6],[2,.45]]){const g=N/cell,G=Array.from({length:g*g},rnd),sm=t=>t*t*(3-2*t);
@@ -239,28 +244,42 @@ const restore=s=>{s.l.forEach(e=>Object.assign(e.l,{vis:e.v,op:e.o}));D.act=s.a;
 const run=(o,f)=>{const s=f?o.a:o.b;if(o.k==='s')return restore(s);o.l.x.clearRect(o.x,o.y,o.w,o.h);if(s)o.l.x.drawImage(s,o.x,o.y)};
 const commit=b=>push([{k:'s',b,a:snap()}]),struct=fn=>{const b=snap();fn();commit(b)};
 const full=l=>({k:'p',l,x:0,y:0,w:D.w,h:D.h,b:crop(l.c,0,0,D.w,D.h),a:null});
-function dab(x,y,p,ang){const b=S.b,v=S.v||0,tl=S.tilt||0,q=S.bb;let r=Math.max(.6,S.sz*(1-b.ps+b.ps*p)/2),a=cl(S.fl*(1-b.po+b.po*p),.02,1);
+function dab(x,y,p,ang){if(S.sm)return smudge(x,y);const b=S.b,v=S.v||0,tl=S.tilt||0,q=S.bb;let r=Math.max(.6,S.sz*(1-b.ps+b.ps*p)/2),a=cl(S.fl*(1-b.po+b.po*p),.02,1);
 if(!S.ex){if(b.kind==='pencil'){a*=(1-tl*.45)/(1+v*.55);r*=1+tl*1.6}else if(b.kind==='coal'){a*=1/(1+v*.35);r*=1+tl*.8}
+else if(b.kind==='marker'){a*=1/(1+v*.2)}
 else if(b.kind==='ink'){r=Math.max(.5,r*(1+Math.max(0,.25-v)*.9)/(1+v*.45)*(.8+.2*S.load));a*=.8+.2*S.load}}
-const R=b.kind==='coal'&&!S.ex?r*1.8:r;q[0]=Math.min(q[0],x-R);q[1]=Math.min(q[1],y-R);q[2]=Math.max(q[2],x+R);q[3]=Math.max(q[3],y+R);
+const R=b.kind==='coal'&&!S.ex?r*1.8:b.rect?r*1.42:r;q[0]=Math.min(q[0],x-R);q[1]=Math.min(q[1],y-R);q[2]=Math.max(q[2],x+R);q[3]=Math.max(q[3],y+R);
 const col=`rgb(${S.rgb})`,tt=!S.ex&&b.tooth;let c=bx,ox=0,oy=0,d=0;if(tt){d=Math.ceil(2*R)+4;if(dcv.width<d)dcv.width=dcv.height=d;c=dcx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,d,d);ox=Math.floor(x-d/2);oy=Math.floor(y-d/2);c.save();c.translate(x-ox,y-oy)}else{c.save();if(S.clip)c.clip(S.clip);c.translate(x,y)}if(b.follow)c.rotate(ang);if(b.nib)c.rotate(b.nib);if(b.asp)c.scale(1,b.asp);
 if(b.grain&&!S.ex){c.fillStyle=col;for(let i=Math.round(cl(r*b.grain*2,3,90));i--;){const t=Math.random()*6.283,u=Math.sqrt(Math.random())*r;c.globalAlpha=a*(.25+Math.random()*.75);c.beginPath();c.arc(Math.cos(t)*u,Math.sin(t)*u,.6+Math.random()*r*.07,0,7);c.fill()}
 if(b.kind==='coal')for(let i=Math.random()*3|0;i--;){const t=Math.random()*6.283,u=r*(1.05+Math.random()*.7);c.globalAlpha=a*(.15+Math.random()*.35);c.beginPath();c.arc(Math.cos(t)*u,Math.sin(t)*u,.5+Math.random()*1.2,0,7);c.fill()}}
-else{c.globalAlpha=a;if(b.h>=1)c.fillStyle=col;else{const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,col);g.addColorStop(b.h,col);g.addColorStop(1,`rgba(${S.rgb},0)`);c.fillStyle=g}c.beginPath();c.arc(0,0,r,0,7);c.fill()}
+else{c.globalAlpha=a;if(b.h>=1)c.fillStyle=col;else{const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,col);g.addColorStop(b.h,col);g.addColorStop(1,`rgba(${S.rgb},0)`);c.fillStyle=g}if(b.rect)c.fillRect(-r,-r,2*r,2*r);else{c.beginPath();c.arc(0,0,r,0,7);c.fill()}}
 c.restore();if(tt){const pt=TP[tt]||(TP[tt]=dcx.createPattern(PAPER.tooth(tt),'repeat'));pt.setTransform(new DOMMatrix().translate(-ox,-oy));c.globalCompositeOperation='destination-in';c.fillStyle=pt;c.fillRect(0,0,d,d);c.globalCompositeOperation='source-over';bx.save();if(S.clip)bx.clip(S.clip);bx.drawImage(dcv,0,0,d,d,ox,oy,d,d);bx.restore()}}
+/* smudge: the eraser on charcoal works like a finger or a paper stump – it picks up pigment, carries it along and blends it into what is underneath */
+const smk=cv(8,8),smx=smk.getContext('2d'),smt=cv(8,8),stx=smt.getContext('2d');
+function smudge(x,y){const l=S.l,r=Math.max(2,S.sz/2),d=Math.ceil(2*r)+2,ox=Math.round(x-d/2),oy=Math.round(y-d/2),q=S.bb;
+q[0]=Math.min(q[0],ox);q[1]=Math.min(q[1],oy);q[2]=Math.max(q[2],ox+d);q[3]=Math.max(q[3],oy+d);
+if(smk.width!==d){smk.width=smk.height=smt.width=smt.height=d;S.carry=false}
+if(!S.carry){smx.clearRect(0,0,d,d);smx.drawImage(l.c,ox,oy,d,d,0,0,d,d);S.carry=true}
+const g=stx.createRadialGradient(d/2,d/2,0,d/2,d/2,r);g.addColorStop(0,'#000');g.addColorStop(.45,'rgba(0,0,0,.75)');g.addColorStop(1,'rgba(0,0,0,0)');
+stx.globalCompositeOperation='copy';stx.drawImage(smk,0,0);stx.globalCompositeOperation='destination-in';stx.fillStyle=g;stx.fillRect(0,0,d,d);stx.globalCompositeOperation='source-over';
+const c=l.x,k=.5*S.o;c.save();if(S.clip)c.clip(S.clip);c.translate(ox,oy);c.globalCompositeOperation='destination-out';c.globalAlpha=k;c.fillStyle=g;c.fillRect(0,0,d,d);
+c.globalCompositeOperation='source-over';c.globalAlpha=k*1.05;c.drawImage(smt,0,0);c.restore();
+smx.globalAlpha=.35;smx.drawImage(l.c,ox,oy,d,d,0,0,d,d);smx.globalCompositeOperation='destination-out';smx.globalAlpha=.08;smx.fillRect(0,0,d,d);smx.globalCompositeOperation='source-over';smx.globalAlpha=1}
 /* ink splatter: droplets thrown ahead of a hasty nib */
 function splat(x,y,ang,v){const q=S.bb,n=1+Math.floor(Math.random()*Math.min(5,v*1.4));bx.save();if(S.clip)bx.clip(S.clip);bx.fillStyle=`rgb(${S.rgb})`;
 for(let i=0;i<n;i++){const an=ang+(Math.random()-.5)*.9,ds=S.sz*(.8+Math.random()*3.5)*Math.min(3,v*.6),px=x+Math.cos(an)*ds,py=y+Math.sin(an)*ds,sz=Math.max(.5,S.sz*(.04+Math.random()*Math.random()*.32));
 bx.globalAlpha=.75+Math.random()*.25;bx.beginPath();bx.ellipse(px,py,sz*(1+Math.random()*1.2),sz,an,0,7);bx.fill();q[0]=Math.min(q[0],px-3*sz);q[1]=Math.min(q[1],py-3*sz);q[2]=Math.max(q[2],px+3*sz);q[3]=Math.max(q[3],py+3*sz)}bx.restore()}
 function move(x,y,p,v=0,tilt=0){S.v=v;S.tilt=tilt;const L=S.last;if(!L){S.last={x,y,p};dab(x,y,p,0);return}const dx=x-L.x,dy=y-L.y,d=Math.hypot(dx,dy);if(!d)return;
 if(S.b.kind==='ink'&&!S.ex){S.load=Math.max(.4,S.load-d/5000);if(v>1.8&&Math.random()<Math.min(.5,(v-1.8)*.22))splat(x,y,Math.atan2(dy,dx),v)}
-const ang=Math.atan2(dy,dx),step=Math.max(1,S.sz*S.b.sp);let pos=step-S.rem;while(pos<=d){const k=pos/d;dab(L.x+dx*k,L.y+dy*k,L.p+(p-L.p)*k,ang);pos+=step}S.rem=d-(pos-step);S.last={x,y,p}}
-function begin(x,y,p,o){const l=D.act;if(!l||!l.vis||l.paper)return false;if(o.erase&&l.key!=='sketch')return false;
+const ang=Math.atan2(dy,dx),step=Math.max(1,S.sz*(S.sm?.12:S.b.sp));let pos=step-S.rem;while(pos<=d){const k=pos/d;dab(L.x+dx*k,L.y+dy*k,L.p+(p-L.p)*k,ang);pos+=step}S.rem=d-(pos-step);S.last={x,y,p}}
+function begin(x,y,p,o){const l=D.act;if(!l||!l.vis||l.paper)return false;const sm=!!o.erase&&l.key==='shade';if(o.erase&&!sm&&l.key!=='sketch')return false;
+if(sm){S={l,b:BR[1],sz:o.size,o:o.op,sm:true,er:false,ex:true,clip:D.sel?.p,last:null,rem:0,bb:[x,y,x,y],before:crop(l.c,0,0,D.w,D.h),carry:false};move(x,y,p);return true}
 S={l,b:BR[o.i],sz:o.size,o:o.op,fl:o.flow,rgb:BR[o.i].rgb,er:!!o.erase,ex:!!o.erase,clip:D.sel?.p,last:null,rem:0,bb:[x,y,x,y],load:1,v:0,tilt:0};move(x,y,p,0,o.tilt||0);return true}
 function end(){const s=S;if(!s)return;S=null;const q=s.bb,x=cl(Math.floor(q[0])-2,0,D.w),y=cl(Math.floor(q[1])-2,0,D.h),w=cl(Math.ceil(q[2])+2,0,D.w)-x,h=cl(Math.ceil(q[3])+2,0,D.h)-y;if(w<=0||h<=0)return;
+if(s.sm){push([{k:'p',l:s.l,x,y,w,h,b:crop(s.before,x,y,w,h),a:crop(s.l.c,x,y,w,h)}]);onCommit();return}
 const c=s.l.x,bf=crop(s.l.c,x,y,w,h);c.save();c.globalAlpha=s.o;c.globalCompositeOperation=s.er?'destination-out':'source-over';c.drawImage(buf,x,y,w,h,x,y,w,h);c.restore();bx.clearRect(x,y,w,h);
 push([{k:'p',l:s.l,x,y,w,h,b:bf,a:crop(s.l.c,x,y,w,h)}]);onCommit()}
-function cancel(){if(!S)return;bx.clearRect(0,0,D.w,D.h);S=null}
+function cancel(){if(!S)return;if(S.sm){S.l.x.clearRect(0,0,D.w,D.h);S.l.x.drawImage(S.before,0,0)}bx.clearRect(0,0,D.w,D.h);S=null}
 function render(ctx){ctx.clearRect(0,0,D.w,D.h);for(const l of D.layers){if(!l.vis)continue;let src=l.c;
 if(S&&S.l===l){sx.globalCompositeOperation='copy';sx.drawImage(l.c,0,0);sx.globalCompositeOperation=S.er?'destination-out':'source-over';sx.globalAlpha=S.o;sx.drawImage(buf,0,0);sx.globalAlpha=1;sx.globalCompositeOperation='source-over';src=scr}
 ctx.globalAlpha=l.op;ctx.drawImage(src,0,0)}ctx.globalAlpha=1}
@@ -318,9 +337,9 @@ vw.addEventListener('wheel',e=>{e.preventDefault();if(e.altKey)View.set({r:View.
 const typing=e=>/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='range'&&e.target.type!=='checkbox'||e.target.isContentEditable;
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
 if(mod&&k==='f'){e.preventDefault();flip();return}if(typing(e))return;if(k==='tab'){e.preventDefault();UI.focus();return}if(UI.tool==='tf'&&(k==='enter'||k==='escape')){e.preventDefault();if(k==='escape')Xform.cancel();UI.setTool('draw');return}if(k==='escape'&&Engine.D.sel){Sel.clear();return}if((k==='delete'||k==='backspace')&&Sel.del()){e.preventDefault();return}
-if(mod&&k==='z'){e.preventDefault();e.shiftKey?UI.redo():UI.undo();return}if(mod&&k==='y'){e.preventDefault();UI.redo();return}if(mod&&k==='d'){e.preventDefault();Sel.clear();return}if(mod&&k==='a'){e.preventDefault();Sel.all();return}
+if(mod&&k==='d'){e.preventDefault();Sel.clear();return}if(mod&&k==='a'){e.preventDefault();Sel.all();return}
 if(e.code==='Space'){e.preventDefault();space=true;vw.classList.add('pan');return}if(mod)return;
-if(k==='r'){if(!e.repeat){rot=true;vw.classList.add('rot')}return}if(k==='t'){UI.setTool(UI.tool==='tf'?'draw':'tf');return}if(k==='e'){UI.setTool('erase');return}if(k==='l'){UI.setTool('lasso');return}if(k>='1'&&k<='3'){UI.stage(+k-1);return}if(Studio.key(k,true,e))return;if(k==='b')UI.setTool('draw');else if(k==='0')View.fit();else if(k==='['||k===']')UI.size(k==='['?.85:1.18)});
+if(k==='r'){if(!e.repeat){rot=true;vw.classList.add('rot')}return}if(k==='t'){UI.setTool(UI.tool==='tf'?'draw':'tf');return}if(k==='e'){UI.setTool('erase');return}if(k==='l'){UI.setTool('lasso');return}if(k>='1'&&k<='4'){UI.stage(+k-1);return}if(Studio.key(k,true,e))return;if(k==='b')UI.setTool('draw');else if(k==='0')View.fit();else if(k==='['||k===']')UI.size(k==='['?.85:1.18)});
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='r'){rot=false;vw.classList.remove('rot')}if(e.code==='Space'){e.preventDefault();space=false;vw.classList.remove('pan')}Studio.key(e.key.toLowerCase(),false,e)});
 addEventListener('blur',()=>{space=false;rot=false;vw.classList.remove('rot');vw.classList.remove('pan');Studio.release()});return{flip}})();
 
@@ -519,8 +538,8 @@ $('#lrs').onclick=()=>VA.reset();VA.hook(()=>{vev.upd();vga.upd();$('#lut').clas
 $('#dock').onpointerdown=e=>e.stopPropagation();
 const flowS=sl('Flow',1,100,v=>{cs().flow=v;flowS.set(v)});$('#bflow').append(flowS);
 const ink=()=>Q.theme==='light'?[45,45,45]:[222,222,222];
-function brushUI(){U.ring?.();const c=$('#bprev');E.preview(bi(),c,ink());$('#bname').textContent=isEr()?'Eraser – pencil only':E.BR[bi()].n;c.style.opacity=isEr()?.45:1;flowS.set(cs().flow);vsz.upd();vop.upd();
-$('#me').innerHTML=isEr()?ERS:ICON[si()];$('#me').classList.toggle('on',isEr());$('#me').title=si()===0?(isEr()?'Eraser is on – tap to draw with the pencil again (E)':'Pencil – tap to switch to the eraser (E)'):`${E.BR[bi()].n} – only the pencil sketch can be erased`}
+function brushUI(){U.ring?.();const c=$('#bprev');E.preview(bi(),c,ink());$('#bname').textContent=isEr()?(si()===1?'Smudge – blends the charcoal':'Eraser – pencil only'):E.BR[bi()].n;c.style.opacity=isEr()?.45:1;flowS.set(cs().flow);vsz.upd();vop.upd();
+$('#me').innerHTML=isEr()?ERS:ICON[si()];$('#me').classList.toggle('on',isEr());$('#me').title=si()===0?(isEr()?'Eraser is on – tap to draw with the pencil again (E)':'Pencil – tap to switch to the eraser (E)'):si()===1?(isEr()?'Smudging – tap to draw with charcoal again (E)':'Charcoal – tap to smudge it (E)'):`${E.BR[bi()].n} – permanent, cannot be erased`}
 U.size=f=>{const s=cs();s.size=cl(Math.round(s.size*f),1,300);vsz.upd();U.ring?.()};
 /* Shift + drag up/down: size · Ctrl/Cmd + drag up/down: opacity */
 let dn=null;U.dyn=(e,start,stop)=>{const el=$('#dyn'),b=vw.getBoundingClientRect(),s=cs();
@@ -533,22 +552,22 @@ const bc=$('#bc');let rp=null;
 const ring=U.ring=e=>{if(e)rp=e.pointerType==='touch'||e.target.closest?.('#dock,#selbar,#tfbar')?null:{x:e.clientX,y:e.clientY};
 const on=rp&&(U.tool==='draw'||U.tool==='erase')&&!vw.classList.contains('pan')&&!vw.classList.contains('rot');vw.classList.toggle('ring',!!on);bc.hidden=!on;if(!on)return;
 const r=vw.getBoundingClientRect(),b=E.BR[bi()],d=Math.max(5,cs().size*View.s),nib=!isEr()&&b.asp,h=nib?Math.max(3,d*b.asp):d,mir=View.f*View.fy<0,an=(nib?(mir?-b.nib:b.nib)*180/Math.PI:0)+View.r;
-Object.assign(bc.style,{width:d+'px',height:h+'px',transform:`translate(${rp.x-r.left-d/2}px,${rp.y-r.top-h/2}px) rotate(${an}deg)`});bc.classList.toggle('dot',d<14)};
+Object.assign(bc.style,{width:d+'px',height:h+'px',transform:`translate(${rp.x-r.left-d/2}px,${rp.y-r.top-h/2}px) rotate(${an}deg)`});bc.classList.toggle('dot',d<14);bc.style.borderRadius=!isEr()&&b.rect?'1px':''};
 vw.addEventListener('pointermove',ring);vw.addEventListener('pointerdown',ring);vw.addEventListener('pointerleave',()=>{rp=null;ring()});View.on.push(()=>ring());
 U.opts=()=>({erase:isEr(),i:bi(),size:cs().size,op:cs().op/100,flow:cs().flow/100});
-const setTool=U.setTool=t=>{if(t==='erase'&&si()!==0){msg('Only the pencil sketch can be erased – go back to step 1 to erase');t='draw'}
+const setTool=U.setTool=t=>{if(t==='erase'&&si()>1){msg('Marker and ink are permanent – only the pencil can be erased and the charcoal smudged');t='draw'}
 if(U.tool==='tf'&&t!=='tf')Xform.apply();if(t==='tf'&&U.tool!=='tf'&&!Xform.start())t='draw';U.tool=t;vw.classList.toggle('lasso',t==='lasso');
-$('#ter').classList.toggle('on',t==='erase');$('#ter').disabled=si()!==0;$('#tls').classList.toggle('on',t==='lasso');$('#ttf').classList.toggle('on',t==='tf');selUI();brushUI()};
+$('#ter').classList.toggle('on',t==='erase');$('#ter').disabled=si()>1;$('#ter').title=si()===1?'Smudge (E) – blend the charcoal like with a finger or paper stump':'Eraser (E) – step 1: erases the pencil sketch · step 2: smudges the charcoal like a finger. Marker and ink are permanent.';$('#tls').classList.toggle('on',t==='lasso');$('#ttf').classList.toggle('on',t==='tf');selUI();brushUI()};
 const leaveTf=()=>{if(U.tool==='tf')setTool('draw')};U.msg=msg;
 const selUI=U.selUI=()=>{$('#selbar').hidden=!D.sel||U.tool==='tf';$('#sld').hidden=si()!==0};
 $('#ter').onclick=()=>setTool(isEr()?'draw':'erase');$('#tls').onclick=()=>setTool(U.tool==='lasso'?'draw':'lasso');$('#sld').onclick=()=>Sel.del();$('#slx').onclick=()=>Sel.clear();$('#selbar').onpointerdown=e=>e.stopPropagation();
-$('#me').onclick=()=>{if(si()===0)setTool(isEr()?'draw':'erase');else msg('Only the pencil sketch can be erased')};
+$('#me').onclick=()=>{if(si()<2)setTool(isEr()?'draw':'erase');else msg('Marker and ink are permanent')};
 const ICON=[...document.querySelectorAll('#steps button svg')].map(x=>x.outerHTML),ERS=$('#ter').innerHTML;
 /* moving between the steps: forward one step at a time (like on real paper), back any time */
-const NEXT=['Next: shade with charcoal','Next: ink with the nib pen'];
+const NEXT=['Next: shade with charcoal','Next: bold blacks with the marker','Next: ink with the nib pen'];
 const stage=U.stage=i=>{if(i===si())return;if(i>D.reached+1){msg('One step at a time – first '+ST[D.reached+1].verb.toLowerCase());return}
 if(i>D.reached&&i===1&&!E.has(D.layers[1])){msg('Sketch something with the pencil first');return}
-leaveTf();const first=i>D.reached;E.stage(i);if(first&&i===2&&D.layers[1].op>.6){E.struct(()=>D.layers[1].op=.6);msg('Your sketch was faded a little – ink over it')}else msg(ST[i].verb);if(U.tool==='erase')U.tool='draw';setTool(U.tool==='lasso'?'lasso':'draw');ref()};
+leaveTf();const first=i>D.reached;E.stage(i);if(first&&i===2&&D.layers[1].op>.6){E.struct(()=>D.layers[1].op=.6);msg('Your sketch was faded a little – draw over it')}else msg(ST[i].verb);if(U.tool==='erase')U.tool='draw';setTool(U.tool==='lasso'?'lasso':'draw');ref()};
 document.querySelectorAll('#steps button').forEach((b,i)=>b.onclick=()=>stage(i));
 const EYE='<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEX='<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" opacity=".5"/><path d="M4 4l16 16"/></svg>';
 let pend=null;
@@ -560,9 +579,14 @@ const tx=document.createElement('div');tx.className='tx';tx.innerHTML=`<b><i>${i
 const op=document.createElement('input');op.type='range';op.min=0;op.max=100;op.value=Math.round(l.op*100);op.title=i===0?'Fade the sketch':'Strength of this step';
 op.onpointerdown=op.onkeydown=ev=>{ev.stopPropagation();pend=pend||E.snap()};op.oninput=()=>{l.op=op.value/100;dirty()};op.onchange=()=>{if(pend)E.commit(pend);pend=null};op.onclick=ev=>ev.stopPropagation();
 tx.append(op);r.append(th,tx,v);r.onclick=()=>stage(i);box.append(r)});
-const nx=$('#snext');if(cur<2){nx.textContent=NEXT[cur]+' →';nx.onclick=()=>stage(cur+1);nx.className='on'}else{nx.textContent='Erase the pencil sketch…';nx.className='';nx.onclick=()=>ask('Erase the pencil sketch?','Like on paper after inking: the pencil lines are removed and only charcoal and ink stay. You can still undo this.','Erase sketch',()=>{E.eraseSketch();ref()})}
-$('#shint').textContent=['Rough out shapes and proportions lightly. This is the only step you can erase.','Build up values with charcoal over your sketch. Charcoal cannot be erased – work from light to dark.','Finish with the nib pen: decisive lines, hatching and accents. Ink is permanent.'][cur]};
+const nx=$('#snext');if(cur<3){nx.textContent=NEXT[cur]+' →';nx.onclick=()=>stage(cur+1);nx.className='on'}else{nx.textContent='Erase the pencil sketch…';nx.className='';nx.onclick=()=>ask('Erase the pencil sketch?','Like on paper after inking: the pencil lines are removed and only charcoal and ink stay. This cannot be undone.','Erase sketch',()=>{E.eraseSketch();ref()})}
+$('#shint').textContent=['Rough out shapes and proportions lightly. This is the only step you can erase.','Build up values with charcoal over your sketch. The eraser turns into a smudger here – blend with it like with a finger.','Set bold, flat blacks with the broad felt marker – shadows, silhouettes, accents. The marker is permanent.','Finish with the nib pen: decisive lines, hatching and accents. Ink is permanent.'][cur]};
 const ref=()=>{layers();dirty()};
+/* nickname: asked every time Quill opens (pre-filled with the last one), shown after the logo with a slow orange shimmer */
+const NK='quill.nick',showNick=()=>{$('#nk').textContent=localStorage.getItem(NK)||''};U.nick=()=>localStorage.getItem(NK)||'';
+const askNick=()=>{$('#nki').value=localStorage.getItem(NK)||'';$('#nkd').showModal();$('#nki').select()};
+$('#nkd').addEventListener('close',()=>{const v=$('#nki').value.trim().slice(0,20);if(v)localStorage.setItem(NK,v);else if(!localStorage.getItem(NK))localStorage.setItem(NK,'Guest');showNick()});
+$('#nk').onclick=askNick;showNick();askNick();
 const ask=U.ask=(t,txt,ok,fn)=>{$('#askt').textContent=t;$('#askp').textContent=txt;$('#asky').textContent=ok;$('#asky').onclick=()=>{$('#ask').close();fn()};$('#ask').showModal()};$('#askn').onclick=()=>$('#ask').close();
 /* layout & settings: collapsible panel/rail, left-handed mirror, theme, centimeter grid */
 function layout(){const r=document.documentElement;r.dataset.theme=Q.theme;r.style.setProperty('--cm',Q.cm?Q.cm+'px':'1cm');
@@ -592,7 +616,7 @@ vw.addEventListener('pointerdown',()=>{if(compact()&&Q.panel)setQ('panel',false)
 let vb=vw.getBoundingClientRect();new ResizeObserver(()=>{const b=vw.getBoundingClientRect();View.x+=(b.width-vb.width)/2;View.y+=(b.height-vb.height)/2;vb=b;View.apply()}).observe(vw);
 /* toolbar */
 U.undo=()=>{if(U.tool==='tf'){Xform.cancel();setTool('draw');return}E.undo();setTool(U.tool);ref()};U.redo=()=>{leaveTf();E.redo();setTool(U.tool);ref()};U.flipState=()=>Studio.sync();
-$('#un').onclick=U.undo;$('#re').onclick=U.redo;$('#rv').onclick=()=>View.fit();
+$('#rv').onclick=()=>View.fit();
 $('#cl').onclick=()=>$('#dg').showModal();$('#dc').onclick=()=>$('#dg').close();
 $('#dk').onclick=()=>{leaveTf();const sc=$('#sc').value;$('#dg').close();E.clear(sc);if(sc.startsWith('new')){cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();Sel.draw();setTool('draw')}ref()};
 /* export: always signed – signature pad (vector strokes), placed bottom right with a margin; exported as seen (flipped view = flipped PNG) */
