@@ -7,9 +7,9 @@
 <script>/* dev phase: any error shows as a red box at the top left, so it can be reported */
 (()=>{const show=t=>{let b=document.getElementById("errbox");if(!b){b=document.createElement("div");b.id="errbox";b.style.cssText="position:fixed;left:10px;top:10px;z-index:2147483647;max-width:min(560px,90vw);background:#b3261e;color:#fff;font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px 30px 10px 12px;border-radius:8px;box-shadow:0 6px 20px #0008;white-space:pre-wrap;user-select:text";b.onclick=e=>{if(e.target===b.firstChild)b.remove()};b.innerHTML="<span style=\"position:absolute;right:8px;top:4px;cursor:pointer;font-size:16px\">×</span>";(document.body||document.documentElement).append(b)}b.append(t+"\n")};
 addEventListener("error",e=>show("Error: "+e.message+"  ("+(e.filename||"").split("/").pop()+":"+e.lineno+")"));addEventListener("unhandledrejection",e=>show("Error: "+(e.reason&&e.reason.message||e.reason)))})();</script>
-<link rel="stylesheet" href="css/quill.css?v=2612160949">
-<link rel="stylesheet" href="css/game.css?v=2612160949">
-<link rel="stylesheet" href="css/powerups.css?v=2612160949"></head><body>
+<link rel="stylesheet" href="css/quill.css?v=2612160958">
+<link rel="stylesheet" href="css/game.css?v=2612160958">
+<link rel="stylesheet" href="css/powerups.css?v=2612160958"></head><body>
 <div id="bar">
 <div class="pill" id="pl"><span class="logo" title="empty paper is lava"><span class="lgph" aria-label="empty paper is lava – logo placeholder">EPIL</span></span><i class="sep"></i>
 <div class="mw"><button id="mnu" title="Menu – new canvas, layers, viewer, layout and settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
@@ -69,12 +69,12 @@ addEventListener("error",e=>show("Error: "+e.message+"  ("+(e.filename||"").spli
 <dialog id="cal"><h3>Calibrate the centimeter grid</h3><small>Hold a bank card (85.6 × 54 mm) against the screen and move the slider until the orange outline matches the card exactly.</small>
 <div id="card"></div><div class="row"><span>1 cm =</span><input type="range" id="calr" min="20" max="90" step="0.1"><output id="calv" style="width:56px"></output></div>
 <div class="row end" style="margin-top:14px"><button id="calx">Reset</button><button id="calok" class="on">Done</button></div></dialog>
-<script src="js/engine.js?v=2612160949"></script>
-<script src="js/input.js?v=2612160949"></script>
-<script src="js/studio.js?v=2612160949"></script>
-<script src="js/ui.js?v=2612160949"></script>
-<script src="js/timelapse.js?v=2612160949"></script>
-<script src="js/game.js?v=2612160949"></script><script src="js/powerups.js?v=2612160949"></script>
-<script src="../shared/hub.js?v=2612160949"></script>
-<script src="js/publish.js?v=2612160949"></script>
+<script src="js/engine.js?v=2612160958"></script>
+<script src="js/input.js?v=2612160958"></script>
+<script src="js/studio.js?v=2612160958"></script>
+<script src="js/ui.js?v=2612160958"></script>
+<script src="js/timelapse.js?v=2612160958"></script>
+<script src="js/game.js?v=2612160958"></script><script src="js/powerups.js?v=2612160958"></script>
+<script src="../shared/hub.js?v=2612160958"></script>
+<script src="js/publish.js?v=2612160958"></script>
 </body></html>
