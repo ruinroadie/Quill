@@ -285,7 +285,7 @@ U.onClear=sc=>{if(G&&(G.phase==='done'||G.view==='done')){leave(true);D.top.getC
 if(G?.began&&sc.startsWith('new')){U.msg('During a game only your own drawing is cleared');return 'all'}};
 U.onWiped=ls=>{const g=G;for(const f of bus)f({t:'local',k:'wipe'});if(!g?.began||g.phase!=='draw'||g.signed||g.signing)return;const st={k:'wipe',ls,id:rid()};if(g.mode==='sweep'){if(g.view==='turn')sendPanel(st);return}
 g.seen.add(st.id);g.log.push({pid:g.me,s:st});send({t:'stroke',s:st})};q('#gleave').onclick=()=>leave();
-const r=QS.get('game');if(r){const R=r.toUpperCase(),go=()=>join(R,!!FMODE[R],FMODE[R]);U.named(go)}
+const r=QS.get('game');if(r){const R=r.toUpperCase(),go=()=>join(R,!!FMODE[R],FMODE[R]);setTimeout(()=>U.named(go))}   /* only once this whole file has loaded (the chat below must exist first) */
 /* ---------- the chat box: in every game – inside the lobby window, and as a small card on the canvas while you play ---------- */
 const gc=document.createElement('div');gc.id='gchat';gc.hidden=true;gc.innerHTML='<div class="wt" id="gcth">Match chat <span>// Multiplayer</span><i id="gcn" hidden></i><button class="x" id="gcfold" title="Fold the chat away or open it">–</button></div><div id="gcl"></div><form id="gcf"><input id="gci" maxlength="200" placeholder="Say something…" autocomplete="off"><button class="snd">Send</button></form>';
 const gcl=gc.querySelector('#gcl'),gcn=gc.querySelector('#gcn');let unread=0;
