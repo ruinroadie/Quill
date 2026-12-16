@@ -34,7 +34,7 @@ const css=`#hubd{width:min(380px,92vw);border:1px solid var(--pbd,#ffffff22);bor
 let dlg=null;
 function signIn(mode='in'){return new Promise(res=>{
   if(!dlg){const st=document.createElement('style');st.textContent=css;document.head.append(st);dlg=document.createElement('dialog');dlg.id='hubd';document.body.append(dlg)}
-  dlg.innerHTML=`<h3>Your Quill account</h3><p>Guests can draw and play as before – an account lets you publish pictures on your own profile page.</p>
+  dlg.innerHTML=`<h3>Your EPIL account</h3><p>Guests can draw and play as before – an account lets you publish pictures on your own profile page.</p>
   <div class="tabs"><button data-m="in">Sign in</button><button data-m="up">Create account</button></div>
   <form><label>User name</label><input name="n" autocomplete="username" maxlength="20" required pattern="[a-zA-Z0-9_.]{3,20}" title="3–20 characters: a–z, 0–9, dot or underscore">
   <div class="up"><label>Name shown on your profile</label><input name="d" maxlength="40" placeholder="optional"></div>

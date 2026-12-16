@@ -1,4 +1,4 @@
-# Quill – Arbeitsweise
+# empty paper is lava (EPIL, früher Quill) – Arbeitsweise
 
 Der Nutzer ist Einsteiger: Erklärungen auf Deutsch, kurz und ohne Fachjargon.
 
@@ -14,6 +14,12 @@ Der Nutzer ist Einsteiger: Erklärungen auf Deutsch, kurz und ohne Fachjargon.
 - In Quill hängt das Posten nur über `paint/js/publish.js` an `UI.signedPicture`; sonst weiß Paint nichts vom Social Hub.
 - `index.html` – Startseite mit Links zu beiden Teilen
 - Ziel: zuerst Web, später als App auf mehreren Geräten (geplanter Weg: PWA, dann Capacitor/Tauri). Deshalb nur Web-Standards, keine Abhängigkeiten ohne Rücksprache.
+
+## Vor jedem Commit mit js/css-Änderungen
+`scripts/stamp.sh` – hängt `?v=…` an alle Skripte/Styles, damit Browser nach einem Update keine alten Dateien mischen.
+
+## Entwicklungsphase
+Feste Spiel-Links (`DEV` in `paint/js/game.js`, `FIXED` in `game-server/worker.js`): FREE, SPEED, FOLD, SWEEP. Für den Release ggf. wieder auf zufällige Codes stellen (Rückfrage).
 
 ## Branches
 - `dev` – hier wird **immer** gearbeitet (Paint und Social).

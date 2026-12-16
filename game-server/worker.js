@@ -9,7 +9,8 @@
      With power-ups on, traps thrown at others are passed on ("pu") and the hits are counted for the award.
    In the lobby everybody presses "Ready up"; the host can only start when all are ready.
    Every game ends with all players signing; the signatures go to everybody with the "reveal". */
-const MAX = { free: 4, fold: 4, sweep: 8, speed: 10 }, SIGN_WAIT = 75000, GRACE = 900, PAUSE = 2500;
+const MAX = { free: 4, fold: 4, sweep: 8, speed: 10 }, SIGN_WAIT = 75000, GRACE = 900, PAUSE = 2500, LEAD = 4600;   // LEAD: the big countdown before a match (mode, 3, 2, 1, Go!)
+const FIXED = { FREE: 'free', SPEED: 'speed', FOLD: 'fold', SWEEP: 'sweep' };   // dev phase: one fixed room per mode, the link never changes
 const PARTS = {
   2: [['Head & torso', 0, .5], ['Legs & feet', .5, 1]],
   3: [['Head', 0, .26], ['Torso & arms', .26, .62], ['Legs & feet', .62, 1]],
@@ -30,19 +31,20 @@ export default {
     }
     const m = url.pathname.match(/^\/room\/([A-Za-z0-9]{4,10})$/);
     if (m && req.headers.get('Upgrade') === 'websocket') return env.ROOMS.get(env.ROOMS.idFromName(m[1].toUpperCase())).fetch(req);
-    return new Response('Quill game server is running.', { headers: { 'content-type': 'text/plain', 'access-control-allow-origin': '*' } });
+    return new Response('EPIL game server is running.', { headers: { 'content-type': 'text/plain', 'access-control-allow-origin': '*' } });
   }
 };
 
 export class Room {
   constructor(state) { this.state = state; this.reset(); }
   reset() {
-    clearTimeout(this.tm);
+    clearTimeout(this.tm); clearTimeout(this.rz); for (const p of this.players || []) clearTimeout(p.gone);
     Object.assign(this, { players: [], mode: 'fold', phase: 'lobby', set: { dur: 300000, turn: 60000, panels: 8, pick: 'host', pu: true }, t0: 0, dur: 0,
       strokes: [], sigs: {}, parts: null, order: [], turn: 0, plot: '', theme: '', themeBy: '', base: [], aborted: '', chat: [] });
   }
 
-  async fetch() {
+  async fetch(req) {
+    if (!this.name) this.name = (new URL(req.url).pathname.split('/').pop() || '').toUpperCase();
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();
     server.addEventListener('message', e => { try { this.msg(server, JSON.parse(e.data)) } catch (err) { this.send(server, { t: 'error', code: 'bad' }) } });
@@ -71,12 +73,18 @@ export class Room {
     const p = this.me(ws);
     if (m.t === 'hello') {
       const name = String(m.name || 'Guest').slice(0, 20), id = String(m.id || '').slice(0, 40);
+      clearTimeout(this.rz);
       if (!this.players.length && this.phase !== 'lobby') this.reset();          // an old, abandoned game
+      const fixed = FIXED[this.name];
+      if (fixed && this.phase !== 'lobby' && !this.players.some(q => q.id === id) && (this.phase === 'done' || !this.players.some(q => q.ws))) {   // nobody left in the old round: start fresh   // a fixed room after a finished round: the next one starts fresh
+        for (const q of this.players) if (q.ws) try { q.ws.close(4001, 'new round') } catch (e) {}
+        this.reset(); this.mode = fixed;
+      }
       const old = this.players.find(q => q.id === id);let rr = false;
       const late = this.mode === 'free' && this.phase === 'draw';                 // Free roaming is an open document: friends can come and go
       if (old) { clearTimeout(old.gone); const back = !old.ws; if (old.ws && old.ws !== ws) try { old.ws.close(1000, 'replaced') } catch (e) {} old.ws = ws; old.name = name; if (back) this.sys(old, 'is back', ws); }
       else {
-        if (!this.players.length) { if (!m.create) return this.send(ws, { t: 'error', code: 'notfound' }); this.mode = MAX[m.mode] ? m.mode : 'fold'; if (this.mode === 'speed') this.theme = String(m.theme || '').slice(0, 60); }
+        if (!this.players.length) { if (!m.create && !fixed) return this.send(ws, { t: 'error', code: 'notfound' }); this.mode = fixed || (MAX[m.mode] ? m.mode : 'fold'); if (this.mode === 'speed') this.theme = String(m.theme || '').slice(0, 60); }
         if (this.phase !== 'lobby' && !late) return this.send(ws, { t: 'error', code: 'started' });
         if ((late ? this.players.filter(q => q.ws).length : this.players.length) >= MAX[this.mode]) return this.send(ws, { t: 'error', code: 'full' });
         const used = new Set(this.players.map(q => q.c)); let c = 0; while (used.has(c)) c++;   // a colour that stays with the player
@@ -118,19 +126,19 @@ export class Room {
       const order = on.map(q => q.id).sort(() => Math.random() - .5);
       if (this.mode === 'fold') {
         this.parts = PARTS[on.length]; order.forEach((id, i) => on.find(q => q.id === id).part = i);
-        this.phase = 'draw'; this.dur = this.set.dur; this.t0 = Date.now() + 3500;
+        this.phase = 'draw'; this.dur = this.set.dur; this.t0 = Date.now() + LEAD;
         this.push(); if (this.dur) this.later(() => this.timeUp(), this.t0 + this.dur - Date.now() + GRACE);
-      } else if (this.mode === 'free') { this.phase = 'draw'; this.dur = 0; this.t0 = Date.now() + 2500; this.push(); }   // no time limit: everybody hands in
+      } else if (this.mode === 'free') { this.phase = 'draw'; this.dur = 0; this.t0 = Date.now() + LEAD; this.push(); }   // no time limit: everybody hands in
       else if (this.mode === 'speed') {
         const hat = this.set.pick === 'hat';
         if (hat) { const c = on.filter(q => q.desc), w = c[Math.random() * c.length | 0]; this.theme = w ? w.desc : 'Anything you like'; this.themeBy = w ? w.name : ''; }
         else this.themeBy = p.name;
-        this.phase = 'draw'; this.dur = this.set.dur || 300000; this.t0 = Date.now() + (hat ? 6500 : 3500);
+        this.phase = 'draw'; this.dur = this.set.dur || 300000; this.t0 = Date.now() + (hat ? 5500 + LEAD : LEAD);
         this.push(); this.later(() => this.timeUp(), this.t0 + this.dur - Date.now() + GRACE);
       } else { this.order = order; this.turn = 0; this.phase = 'plot'; this.dur = this.set.turn; this.push(); }
     }
     else if (m.t === 'plot' && this.phase === 'plot' && p.id === this.order[0]) {
-      this.plot = String(m.text || '').slice(0, 200); this.phase = 'draw'; this.turn = 0; this.t0 = Date.now() + 1500;
+      this.plot = String(m.text || '').slice(0, 200); this.phase = 'draw'; this.turn = 0; this.t0 = Date.now() + LEAD;
       this.push(); if (this.dur) this.later(() => this.nextTurn(), this.t0 + this.dur - Date.now() + GRACE);
     }
     else if (m.t === 'stroke' && this.phase === 'draw') {
@@ -180,15 +188,14 @@ export class Room {
   drop(p, left) {
     const running = this.phase === 'draw' || this.phase === 'plot';
     this.sys(p, left ? 'left' : 'lost the connection');
-    if (this.phase === 'lobby' || left && this.phase === 'done' || left && this.mode === 'free') {
-      this.players = this.players.filter(q => q !== p);
-      if (p.host && this.players[0]) this.players[0].host = true;
-    } else p.ws = null;
-    if (!this.players.some(q => q.ws)) { this.reset(); return }
+    const out = () => { this.players = this.players.filter(q => q !== p); if (p.host && this.players[0]) this.players[0].host = true };
+    if (left && (this.phase === 'lobby' || this.phase === 'done' || this.mode === 'free')) out();
+    else { p.ws = null; if (this.phase === 'lobby') { clearTimeout(p.gone); p.gone = setTimeout(() => { if (!p.ws && this.phase === 'lobby' && this.players.includes(p)) { out(); this.push() } }, 30000) } }   // a reload keeps your seat
+    if (!this.players.some(q => q.ws)) { clearTimeout(this.rz); if (!this.players.length) this.reset(); else this.rz = setTimeout(() => { if (!this.players.some(q => q.ws)) this.reset() }, 30000); return }
     if (running && this.mode === 'free') this.all({ t: 'note', text: p.name + (left ? ' left' : ' lost the connection') });
     else if (running) {
       if (left) return this.abort(p.name);
-      clearTimeout(p.gone); p.gone = setTimeout(() => { if (!p.ws && (this.phase === 'draw' || this.phase === 'plot')) this.abort(p.name) }, 20000);  // a short drop-out may come back
+      clearTimeout(p.gone); p.gone = setTimeout(() => { if (!p.ws && this.players.includes(p) && (this.phase === 'draw' || this.phase === 'plot')) this.abort(p.name) }, 20000);  // a short drop-out may come back
     }
     if ((this.phase === 'sign' || this.phase === 'draw' && this.mode !== 'sweep') && this.players.every(q => this.sigs[q.id] || !q.ws)) return this.reveal();
     this.push();

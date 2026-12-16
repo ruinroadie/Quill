@@ -7,7 +7,7 @@ $('#acc').onclick=async e=>{const u=Hub.user;if(!u){if(await Hub.signIn())U.msg(
   if(e.shiftKey){await Hub.signOut();U.msg('Signed out');return}window.open(Hub.profileUrl(u.name),'_blank','noopener')};
 Hub.me();   // refresh the name shown, and notice a login that has run out
 /* Share → Post to your profile */
-$('#pst').onclick=async()=>{if(!U.signedPicture)return U.msg('Quill was just updated – please reload the page');if(!Hub.user&&!await Hub.signIn())return;
+$('#pst').onclick=async()=>{if(!U.signedPicture)return U.msg('The app was just updated – please reload the page');if(!Hub.user&&!await Hub.signIn())return;
   U.signedPicture(c=>{pic=c;$('#psti').src=c.toDataURL('image/jpeg',.6);$('#pste').textContent='';$('#psto').disabled=false;$('#psto').textContent='Publish';
     $('#pstu').innerHTML=`Appears on <b>@${Hub.esc(Hub.user.name)}</b>’s profile. You can edit, hide or delete it there any time.`;d.showModal();$('#pstt').focus()})};
 $('#pstx').onclick=()=>d.close();

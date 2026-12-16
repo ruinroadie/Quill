@@ -370,3 +370,16 @@ body.focus #hint{top:14px}
 @media(max-width:640px){#bar{display:flex;flex-wrap:wrap;justify-content:center}#bright{flex-wrap:wrap;justify-content:center}}
 #bar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 @media(max-width:1640px){#bar{gap:16px}#pr .sb span{display:none}#pr .sb button:first-child{width:34px;padding:0;justify-content:center}}
+/* the painter checks (Reference · Flip · Guide · Navigator) sit at the bottom, under the wider size & opacity bar – the top stays symmetric */
+#pr{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;padding:3px}
+#pr .sb span{display:inline}#pr .sb button:first-child{width:auto;padding:0 9px}
+#pr .pop{top:auto;bottom:calc(100% + 12px);left:50%;right:auto;transform:translateX(-50%)}
+#dock{width:min(780px,calc(100% - 40px));bottom:calc(66px + env(safe-area-inset-bottom))}
+body.focus #pr{display:none!important}
+@media(max-width:700px){#pr .sb span{display:none}#pr .sb button:first-child{width:34px;padding:0;justify-content:center}}
+#dock{width:min(600px,calc(100% - 40px))}
+#st{bottom:calc(140px + env(safe-area-inset-bottom))}
+/* name placeholder: "empty paper is lava" (EPIL) – the real logo comes later */
+.lgph{display:inline-grid;place-items:center;height:24px;padding:0 6px;border:1.5px dashed #e8231f;border-radius:7px;color:#e8231f;font:400 13px/1 Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif;letter-spacing:.06em;white-space:nowrap}
+.logo{width:auto;padding:0 4px}
+.menu .mh .lgph{height:30px;font-size:15px}

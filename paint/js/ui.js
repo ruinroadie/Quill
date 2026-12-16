@@ -86,10 +86,14 @@ const nx=$('#snext');if(E.stepsOn()&&cur<3){nx.textContent=NEXT[cur]+' →';nx.o
 };
 const ref=()=>{layers();dirty()};
 /* nickname: asked every time Quill opens (pre-filled with the last one), shown after the logo with a slow orange shimmer */
-const NK='quill.nick',showNick=()=>{$('#nk').textContent=localStorage.getItem(NK)||''};U.nick=()=>localStorage.getItem(NK)||'';
-const askNick=()=>{$('#nki').value=localStorage.getItem(NK)||'';$('#nkd').showModal();$('#nki').select()};
-$('#nkd').addEventListener('close',()=>{const v=$('#nki').value.trim().slice(0,20);if(v)localStorage.setItem(NK,v);else if(!localStorage.getItem(NK))localStorage.setItem(NK,'Guest');showNick()});
-$('#nk').onclick=askNick;showNick();askNick();
+/* your name: signed in, it is your account's name; otherwise a guest nickname, asked once when the app opens */
+const NK='quill.nick',H=()=>typeof Hub!=='undefined'?Hub:null,acc=()=>H()?.user,showNick=()=>{$('#nk').textContent=U.nick()||'Guest'};U.nick=()=>{const u=acc();return u?(u.display||u.name):localStorage.getItem(NK)||''};
+let named=false;const NW=[],nameDone=()=>{if(named)return;named=true;showNick();NW.splice(0).forEach(f=>f())};U.named=f=>named?f():NW.push(f);
+const askNick=()=>{if(acc())return;$('#nki').value=localStorage.getItem(NK)||'';$('#nkd').showModal();$('#nki').select()};
+$('#nkd').addEventListener('close',()=>{const v=$('#nki').value.trim().slice(0,20);if(v)localStorage.setItem(NK,v);else if(!localStorage.getItem(NK))localStorage.setItem(NK,'Guest');nameDone();showNick()});
+$('#nkacc').onclick=async()=>{if(!H())return;const u=await H().signIn();if(u){$('#nki').value=u.display||u.name;$('#nkd').close()}};
+$('#nk').onclick=askNick;showNick();
+addEventListener('DOMContentLoaded',()=>{if(acc())nameDone();else askNick();H()?.on(showNick)});
 const ask=U.ask=(t,txt,ok,fn)=>{$('#askt').textContent=t;$('#askp').textContent=txt;$('#asky').textContent=ok;$('#asky').onclick=()=>{$('#ask').close();fn()};$('#ask').showModal()};$('#askn').onclick=()=>$('#ask').close();
 /* layout & settings: collapsible panel/rail, left-handed mirror, theme, centimeter grid */
 function layout(){const r=document.documentElement;r.dataset.theme=Q.theme;r.style.setProperty('--cm',Q.cm?Q.cm+'px':'1cm');
@@ -157,7 +161,7 @@ function picture(sig){const c=E.exportCanvas(View.f,View.fy),x=c.getContext('2d'
 const x0=Math.min(...pts.map(q=>q[0]-q[2])),y0=Math.min(...pts.map(q=>q[1]-q[2])),x1=Math.max(...pts.map(q=>q[0]+q[2])),y1=Math.max(...pts.map(q=>q[1]+q[2]));
 const m=Math.round(Math.min(D.w,D.h)*.035),k=Math.min(D.w*.2/(x1-x0||1),D.h*.1/(y1-y0||1));sigDraw(x,sg.strokes,k,D.w-m-(x1-x0)*k-x0*k,D.h-m-(y1-y0)*k-y0*k)}return c}
 function exportPNG(sig){const c=picture(sig);c.toBlob(blob=>{const a=document.createElement('a'),t=new Date(),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(blob);
-a.download=`quill-${U.signed?'game-':''}${String(t.getFullYear()).slice(2)}${z(t.getMonth()+1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);msg('Signed PNG saved');U.unsaved=false;const f=U.afterSave;U.afterSave=null;f?.()},'image/png')}
+a.download=`epil-${U.signed?'game-':''}${String(t.getFullYear()).slice(2)}${z(t.getMonth()+1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);msg('Signed PNG saved');U.unsaved=false;const f=U.afterSave;U.afterSave=null;f?.()},'image/png')}
 /* unsaved work: remembered after every change; leaving the picture (a game, closing the tab) offers to save it first */
 U.unsaved=false;E.hook(()=>{if(!U.signed)U.unsaved=true});const hasArt=()=>D.layers.some(l=>!l.paper&&E.has(l));
 U.leaveCanvas=(go,why)=>{if(!U.unsaved||!hasArt())return go();$('#lvp').textContent=why||'Your current picture will be replaced.';const d=$('#lvd');d.showModal();

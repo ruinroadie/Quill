@@ -18,7 +18,7 @@ async function load(){
   const name=want||Hub.user.name;
   try{P=await Hub.api('GET','/api/u/'+encodeURIComponent(name))}catch(e){page.innerHTML=`<div class="note"><h2>${e.code==='nouser'?'Not found':'Oops'}</h2><p>${esc(e.message)}</p></div>`;return}
   if(!want){const q=new URLSearchParams(location.search);q.set('u',name);history.replaceState(null,'','?'+q)}
-  document.title=`${P.user.display} (@${P.user.name}) · Quill`;render()}
+  document.title=`${P.user.display} (@${P.user.name}) · empty paper is lava`;render()}
 
 function render(){const u=P.user,own=P.own,n=P.posts.filter(p=>!p.hidden).length,hid=P.posts.length-n;
   page.innerHTML=`<section class="head"><div class="av" id="av">${esc((u.display||u.name)[0].toUpperCase())}</div><div class="who">
@@ -30,7 +30,7 @@ function render(){const u=P.user,own=P.own,n=P.posts.filter(p=>!p.hidden).length
   $('#cp').onclick=()=>{navigator.clipboard?.writeText(location.href.replace(/&gs=[^&]*/,''));toast('Link copied')};
   if(own)$('#ed').onclick=editProfile;
   const g=$('#grid');
-  if(!P.posts.length){g.innerHTML=`<div class="empty">${own?'Nothing published yet.<br>Open Quill, draw something and choose <b>Share → Post to your profile</b>.':'No pictures yet.'}</div>`;return}
+  if(!P.posts.length){g.innerHTML=`<div class="empty">${own?'Nothing published yet.<br>Open the app, draw something and choose <b>Share → Post to your profile</b>.':'No pictures yet.'}</div>`;return}
   P.posts.forEach((p,i)=>{const b=document.createElement('button');b.className='tile'+(p.hidden?' hid':'');b.innerHTML=`<img alt="${esc(p.title||'Picture')}" loading="lazy">${p.hidden?'<span class="badge">hidden</span>':''}${p.title?`<span class="tt">${esc(p.title)}</span>`:''}`;
     src(p,'thumb').then(s=>b.querySelector('img').src=s).catch(()=>{});b.onclick=()=>view(i);g.append(b)})}
 

@@ -36,7 +36,7 @@ try{let frames=fr.slice();if(b){P.textContent='Drawing every stroke again…';fr
 const sec=Math.round(Math.min(28.5,Math.max(3,frames.length/10))+1.5);P.textContent=`Recording a ${sec} second video – keep this tab open…`;
 const blob=await record(frames,v=>B.value=(b?.4:0)+v*(b?.6:1));if(!blob)return;
 const ext=blob.type.includes('mp4')?'mp4':'webm',a=document.createElement('a'),t=new Date(),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(blob);
-a.download=`quill-timelapse-${String(t.getFullYear()).slice(2)}${z(t.getMonth()+1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);
+a.download=`epil-timelapse-${String(t.getFullYear()).slice(2)}${z(t.getMonth()+1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);
 U.msg(`Timelapse saved · ${(blob.size/1048576).toFixed(1)} MB`+(ext==='webm'?' · WebM – this browser cannot make MP4':''))}
 catch(e){console.error(e);U.msg('The timelapse could not be made')}finally{busy=false;if(d.open)d.close()}}
 q('#tl').onclick=make;q('#tlx').onclick=()=>stop=true;q('#tld').oncancel=e=>{e.preventDefault();stop=true};

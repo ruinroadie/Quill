@@ -17,7 +17,9 @@ const NOUN=['lighthouse','teapot','volcano','octopus','bicycle','castle','robot'
 const themeIdea=()=>pick(ADJ)+' '+pick(NOUN),rid=()=>Math.random().toString(36).slice(2,10);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const gid=sessionStorage.getItem('quill.gid')||(()=>{const v=Math.random().toString(36).slice(2,12);sessionStorage.setItem('quill.gid',v);return v})();
-const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
+/* dev phase: every game has one fixed room, so the links never change – set DEV to false for random codes again */
+const DEV=true,FIXED={free:'FREE',speed:'SPEED',fold:'FOLD',sweep:'SWEEP'},FMODE=Object.fromEntries(Object.entries(FIXED).map(([m,c])=>[c,m]));
+const newCode=m=>DEV&&FIXED[m]?FIXED[m]:Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
 const link=r=>location.href.split(/[?#]/)[0]+'?game='+r+(QS.get('gs')?'&gs='+encodeURIComponent(QS.get('gs')):'');
 const setUrl=r=>{const u=new URL(location.href);if(r)u.searchParams.set('game',r);else u.searchParams.delete('game');history.replaceState(null,'',u)};
 const NAME={free:'Free roaming',fold:'Foldink Character',sweep:'Sweepcomic',speed:'Classic Speedpaint'},MAX={free:4,fold:4,sweep:8,speed:10},PAUSE=2500;
@@ -37,7 +39,7 @@ function join(room,create,mode,keep){if(G)leave(true);G={room,create,keep:!!keep
 function connect(){const g=G;let ws;try{ws=new WebSocket(GS+'/room/'+g.room)}catch(e){return fail('Could not reach the game server')}g.ws=ws;
 ws.onopen=()=>{g.tries=0;ws.send(JSON.stringify({t:'hello',id:gid,name:U.nick()||'Guest',create:g.create,mode:g.mode,desc:g.desc,theme:g.theme}))};
 ws.onmessage=e=>{if(G!==g)return;let m;try{m=JSON.parse(e.data)}catch(x){return}on(m)};
-ws.onclose=()=>{if(G!==g||g.left)return;if(++g.tries>6)return fail('Lost the connection to the game');setTimeout(()=>{if(G===g)connect()},700*g.tries)}}
+ws.onclose=e=>{if(G!==g||g.left)return;if(e.code===4001){g.left=true;return U.msg('A new round has started in this room – open the link again to join')}if(++g.tries>6)return fail('Lost the connection to the game');setTimeout(()=>{if(G===g)connect()},700*g.tries)}}
 function fail(t){leave(true);U.ask('Hub',t,'OK',()=>{})}
 /* other parts (power-ups) listen to every message after it was handled */
 const bus=[];function on(m){on0(m);for(const f of bus)f(m)}
@@ -47,7 +49,7 @@ if(m.code==='dup'){const me=g.players.find(p=>p.id===g.me);if(me)g.desc=me.desc;
 if(m.t==='reroll'){g.desc=g.mode==='speed'?themeIdea():roll();send({t:'desc',text:g.desc});ui();return}
 if(m.t==='state'){g.cols=g.cols||{};g.names=g.names||{};for(const p of m.players){g.cols[p.id]=p.c;g.names[p.id]=p.name}Object.assign(g,{me:m.you,players:m.players,mode:m.mode,set:m.set,parts:m.parts,order:m.order||[],turn:m.turn,plot:m.plot,theme:m.theme,themeBy:m.themeBy,dur:m.dur,t0:m.t0,off:m.now-Date.now(),host:!!m.players.find(p=>p.id===m.you)?.host});
 const mine=m.players.find(p=>p.id===m.you);if(mine?.desc)g.desc=mine.desc;if(g.keep&&g.host&&!g.baseSent)sendBase();if(mine?.signed)g.signed=true;
-if(g.mode==='free'){if(m.phase!=='lobby'&&!g.began)freeStart(m);g.phase=m.phase}else if(g.mode==='fold'){if(m.phase!=='lobby'&&!g.began)foldStart(m);g.phase=m.phase}else if(g.mode==='speed'){if(m.phase!=='lobby'&&!g.began)speedStart(m);g.phase=m.phase}else{g.phase=m.phase;sweep()}
+if(g.mode==='free'){{const go=m.phase!=='lobby'&&!g.began;g.phase=m.phase;if(go)freeStart(m)}}else if(g.mode==='fold'){{const go=m.phase!=='lobby'&&!g.began;g.phase=m.phase;if(go)foldStart(m)}}else if(g.mode==='speed'){{const go=m.phase!=='lobby'&&!g.began;g.phase=m.phase;if(go)speedStart(m)}}else{g.phase=m.phase;sweep()}
 if(g.began&&m.phase==='sign'&&!g.signed&&!g.signing)timeUp();ui();list();return}
 if(m.t==='chat'){chatAdd(m.list);return}
 if(m.t==='cur'){CUR[m.pid]={...m,at:Date.now()};drawCur();return}
@@ -194,6 +196,10 @@ function speedShow(v){const g=G;g.view=v;gov.innerHTML='';show(speedBuild(v==='a
 q('#gview').onclick=()=>{const g=G;if(g?.mode==='speed'&&g.phase==='done')speedShow(g.view==='all'?'mine':'all')};
 q('#gpr').onclick=()=>q('#gpi').value=plotIdea();q('#gps').onclick=()=>{const v=q('#gpi').value.trim()||plotIdea();q('#gpd').close();send({t:'plot',text:v})};q('#gpd').oncancel=e=>e.preventDefault();
 /* ---------- timers and the player list ---------- */
+/* the big countdown before a match – over the whole screen, in every game: mode, 3, 2, 1, Go! */
+const CDN={free:'Free roaming',speed:'Classic Speedpaint',fold:'Foldink',sweep:'Sweepcomic'},cdEl=document.createElement('div');cdEl.id='gcd';cdEl.hidden=true;document.body.append(cdEl);
+setInterval(()=>{const g=G;let t='';if(g?.began&&g.phase==='draw'&&g.t0&&(g.mode!=='sweep'||g.turn===0)&&!q('#ghat').open){const l=g.t0-now();if(l>3000&&l<5500)t=CDN[g.mode]||'';else if(l>0&&l<=3000)t=String(Math.ceil(l/1000));else if(l<=0&&l>-900&&g.cdSeen)t='Go!';if(l>0)g.cdSeen=true}
+if(cdEl._t!==t){cdEl._t=t;cdEl.innerHTML=t?`<b class="${t.length>3?'w':''}">${esc(t)}</b>`:'';cdEl.hidden=!t}},80);
 /* the timer card: a label over the clock tells what the big digits mean */
 function tick(){tick0();const T=q('#gtm'),t=T.textContent,num=/^\d+:\d\d$/.test(t);q('#gtl').textContent=num?'Time remaining':/^(Get ready|starts)/.test(t)?'Starting':t?'Status':'';q('#gtb').hidden=!t;hud.classList.toggle('word',!!t&&!num)}
 function tick0(){const g=G;if(!g?.began)return;drawCur();const n=now(),T=q('#gtm'),dn=q('#gdn'),pt=q('#gpt');hud.classList.remove('hurry');
@@ -233,7 +239,7 @@ if(g.began){if(g.mode==='fold')reveal([]);else if(g.mode==='sweep')compose();els
 U.ask('Game stopped',`${name} left the game, so it was stopped. Everything drawn so far is on your canvas – save it with “Save PNG”.`,'OK',()=>{});tick();list()}
 /* ---------- share your canvas: a small button under the layers opens it as a Free roaming session ---------- */
 q('#lfoot').insertAdjacentHTML('beforeend','<button id="gshare" class="mini" title="Open this canvas as a shared Free roaming session – your drawing stays, up to 3 friends join with a link and draw on layers of their own"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.6"/><circle cx="16.5" cy="9.5" r="2.1"/><path d="M3.5 18.5c.6-3 2.4-4.5 4.5-4.5s3.9 1.5 4.5 4.5M14 14.3c2.3-.4 4.3.9 5 4.2"/></svg>Share canvas</button>');
-q('#gshare').onclick=()=>{if(!G)join(newCode(),true,'free',true)};
+q('#gshare').onclick=()=>{if(!G)join(newCode('free'),true,'free',true)};
 /* ---------- leaving ---------- */
 function leave(silent){const g=G;if(!g)return;g.left=true;send({t:'leave'});try{g.ws?.close()}catch(e){}G=null;chatOff();for(const k in CUR)delete CUR[k];curs.innerHTML='';meCur=null;clearInterval(tk);hud.hidden=true;pls.hidden=true;gov.innerHTML='';D.gclip=null;E.lock(false);U.signed=false;U.unsign?.();
 for(const d of['#gmd','#gpd','#ghat'])if(q(d).open)q(d).close();setUrl(null);ui();if(!silent)U.msg('You left the game')}
@@ -258,8 +264,8 @@ q('#gwait').hidden=false;q('#gwait').textContent=on.length<2?'Waiting for more p
 q('#play').onclick=()=>{if(!G)return q('#gmc').showModal();if(G.phase==='lobby')return dlg.showModal();if(G.phase==='done')return U.ask('Leave the game?','The finished picture stays on your canvas. You can still show or hide steps and save it.','Leave',()=>leave());
 U.ask('Leave the game?','The game is still running. If you leave now, you cannot come back into it.','Leave',()=>leave())};
 document.querySelectorAll('#gmc .gm').forEach(b=>b.onclick=()=>{q('#gmc').close();
-U.leaveCanvas(()=>join(newCode(),true,b.dataset.m),'A new game starts on a fresh canvas – your current picture will be replaced.')});q('#gmcx').onclick=()=>q('#gmc').close();
-q('#gcopy').onclick=()=>{const v=q('#glink').value;(navigator.share&&matchMedia('(pointer:coarse)').matches?navigator.share({title:'Quill – play together',url:v}):navigator.clipboard.writeText(v)).then(()=>U.msg('Link copied – send it to your friends'),()=>{q('#glink').select()})};
+U.leaveCanvas(()=>join(newCode(b.dataset.m),true,b.dataset.m),'A new game starts on a fresh canvas – your current picture will be replaced.')});q('#gmcx').onclick=()=>q('#gmc').close();
+q('#gcopy').onclick=()=>{const v=q('#glink').value;(navigator.share&&matchMedia('(pointer:coarse)').matches?navigator.share({title:'empty paper is lava – play together',url:v}):navigator.clipboard.writeText(v)).then(()=>U.msg('Link copied – send it to your friends'),()=>{q('#glink').select()})};
 /* your character (Foldink), the theme (Speedpaint, host picks) or your theme for the hat */
 const topic=v=>{const g=G;if(g.mode==='speed'&&g.set.pick!=='hat'){g.theme=v||themeIdea();send({t:'theme',text:g.theme})}else{g.desc=v||(g.mode==='speed'?themeIdea():roll());send({t:'desc',text:g.desc})}};
 q('#groll').onclick=()=>{q('#gown').value='';topic();ui()};
@@ -279,7 +285,7 @@ U.onClear=sc=>{if(G&&(G.phase==='done'||G.view==='done')){leave(true);D.top.getC
 if(G?.began&&sc.startsWith('new')){U.msg('During a game only your own drawing is cleared');return 'all'}};
 U.onWiped=ls=>{const g=G;for(const f of bus)f({t:'local',k:'wipe'});if(!g?.began||g.phase!=='draw'||g.signed||g.signing)return;const st={k:'wipe',ls,id:rid()};if(g.mode==='sweep'){if(g.view==='turn')sendPanel(st);return}
 g.seen.add(st.id);g.log.push({pid:g.me,s:st});send({t:'stroke',s:st})};q('#gleave').onclick=()=>leave();
-const r=QS.get('game');if(r){const go=()=>join(r.toUpperCase(),false);q('#nkd').open?q('#nkd').addEventListener('close',go,{once:true}):go()}
+const r=QS.get('game');if(r){const R=r.toUpperCase(),go=()=>join(R,!!FMODE[R],FMODE[R]);U.named(go)}
 /* ---------- the chat box: in every game – inside the lobby window, and as a small card on the canvas while you play ---------- */
 const gc=document.createElement('div');gc.id='gchat';gc.hidden=true;gc.innerHTML='<div class="wt" id="gcth">Match chat <span>// Multiplayer</span><i id="gcn" hidden></i><button class="x" id="gcfold" title="Fold the chat away or open it">–</button></div><div id="gcl"></div><form id="gcf"><input id="gci" maxlength="200" placeholder="Say something…" autocomplete="off"><button class="snd">Send</button></form>';
 const gcl=gc.querySelector('#gcl'),gcn=gc.querySelector('#gcn');let unread=0;
