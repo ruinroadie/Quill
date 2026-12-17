@@ -81,7 +81,7 @@ const c=l.x;c.save();if(S.clip)c.clip(S.clip);c.translate(ox,oy);c.globalComposi
 stx.globalCompositeOperation='copy';stx.drawImage(smk,0,0);stx.globalCompositeOperation='destination-in';stx.fillStyle=g;stx.fillRect(0,0,d,d);stx.globalCompositeOperation='source-over';
 c.globalCompositeOperation='source-over';c.globalAlpha=k*.16;c.drawImage(smt,0,0);c.restore();
 smx.globalAlpha=.3;smx.drawImage(l.c,ox,oy,d,d,0,0,d,d);smx.globalCompositeOperation='destination-out';smx.globalAlpha=.14;smx.fillRect(0,0,d,d);smx.globalCompositeOperation='source-over';smx.globalAlpha=1}
-/* ink splatter: droplets thrown ahead of a hasty nib */
+/* ink splatter: droplets thrown ahead of a nib that is flicked really fast (from about 4 px/ms hand speed on screen) */
 function splat(x,y,ang,v){const q=S.bb,n=1+Math.floor(rr()*Math.min(5,v*1.4));bx.save();if(S.clip)bx.clip(S.clip);bx.fillStyle=`rgb(${S.rgb})`;
 for(let i=0;i<n;i++){const an=ang+(rr()-.5)*.9,ds=S.sz*(.8+rr()*3.5)*Math.min(3,v*.6),px=x+Math.cos(an)*ds,py=y+Math.sin(an)*ds,sz=Math.max(.5,S.sz*(.04+rr()*rr()*.32));
 bx.globalAlpha=.75+rr()*.25;bx.beginPath();bx.ellipse(px,py,sz*(1+rr()*1.2),sz,an,0,7);bx.fill();grow(px-3*sz,py-3*sz,px+3*sz,py+3*sz)}bx.restore()}
@@ -89,7 +89,7 @@ bx.globalAlpha=.75+rr()*.25;bx.beginPath();bx.ellipse(px,py,sz*(1+rr()*1.2),sz,a
    The curve needs the next point to know where the line goes, so each piece is drawn one pen sample later; lifting the pen draws the last piece. */
 function move(x,y,p,v=0,tilt=0){x=Math.round(x*100)/100;y=Math.round(y*100)/100;p=Math.round(p*1e3)/1e3;v=Math.round(v*1e3)/1e3;tilt=Math.round(tilt*1e3)/1e3;S.rec?.push([x,y,p,v,tilt]);S.v=v;S.tilt=tilt;
 const q=S.q||(S.q=[]),Z=q[q.length-1];if(!Z){q.push({x,y,p});S.last={x,y,p};dab(x,y,p,0);return}const dx=x-Z.x,dy=y-Z.y,d=Math.hypot(dx,dy);if(!d)return;
-if(S.b.kind==='ink'&&!S.ex){S.load=Math.max(.4,S.load-d/5000);if(v>1.8&&rr()<Math.min(.5,(v-1.8)*.22))splat(x,y,Math.atan2(dy,dx),v)}
+if(S.b.kind==='ink'&&!S.ex){S.load=Math.max(.4,S.load-d/5000);if(v>4&&rr()<Math.min(.3,(v-4)*.1))splat(x,y,Math.atan2(dy,dx),v)}
 q.push({x,y,p});if(q.length>4)q.shift();if(q.length>=3)curve(q[q.length-4]||q[0],q[q.length-3],q[q.length-2],q[q.length-1])}
 function curve(a,b,c,e){const L=Math.hypot(c.x-b.x,c.y-b.y),n=Math.max(1,Math.min(96,Math.ceil(L/1.2)));
 for(let i=1;i<=n;i++){const t=i/n,t2=t*t,t3=t2*t,k0=-.5*t3+t2-.5*t,k1=1.5*t3-2.5*t2+1,k2=-1.5*t3+2*t2+.5*t,k3=.5*t3-.5*t2;
