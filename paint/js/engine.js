@@ -85,8 +85,17 @@ smx.globalAlpha=.3;smx.drawImage(l.c,ox,oy,d,d,0,0,d,d);smx.globalCompositeOpera
 function splat(x,y,ang,v){const q=S.bb,n=1+Math.floor(rr()*Math.min(5,v*1.4));bx.save();if(S.clip)bx.clip(S.clip);bx.fillStyle=`rgb(${S.rgb})`;
 for(let i=0;i<n;i++){const an=ang+(rr()-.5)*.9,ds=S.sz*(.8+rr()*3.5)*Math.min(3,v*.6),px=x+Math.cos(an)*ds,py=y+Math.sin(an)*ds,sz=Math.max(.5,S.sz*(.04+rr()*rr()*.32));
 bx.globalAlpha=.75+rr()*.25;bx.beginPath();bx.ellipse(px,py,sz*(1+rr()*1.2),sz,an,0,7);bx.fill();grow(px-3*sz,py-3*sz,px+3*sz,py+3*sz)}bx.restore()}
-function move(x,y,p,v=0,tilt=0){x=Math.round(x*100)/100;y=Math.round(y*100)/100;p=Math.round(p*1e3)/1e3;v=Math.round(v*1e3)/1e3;tilt=Math.round(tilt*1e3)/1e3;S.rec?.push([x,y,p,v,tilt]);S.v=v;S.tilt=tilt;const L=S.last;if(!L){S.last={x,y,p};dab(x,y,p,0);return}const dx=x-L.x,dy=y-L.y,d=Math.hypot(dx,dy);if(!d)return;
+/* the pen's points are joined by a smooth curve (Catmull-Rom), cut into pieces of about one pixel – long sweeping lines stay round, without corners.
+   The curve needs the next point to know where the line goes, so each piece is drawn one pen sample later; lifting the pen draws the last piece. */
+function move(x,y,p,v=0,tilt=0){x=Math.round(x*100)/100;y=Math.round(y*100)/100;p=Math.round(p*1e3)/1e3;v=Math.round(v*1e3)/1e3;tilt=Math.round(tilt*1e3)/1e3;S.rec?.push([x,y,p,v,tilt]);S.v=v;S.tilt=tilt;
+const q=S.q||(S.q=[]),Z=q[q.length-1];if(!Z){q.push({x,y,p});S.last={x,y,p};dab(x,y,p,0);return}const dx=x-Z.x,dy=y-Z.y,d=Math.hypot(dx,dy);if(!d)return;
 if(S.b.kind==='ink'&&!S.ex){S.load=Math.max(.4,S.load-d/5000);if(v>1.8&&rr()<Math.min(.5,(v-1.8)*.22))splat(x,y,Math.atan2(dy,dx),v)}
+q.push({x,y,p});if(q.length>4)q.shift();if(q.length>=3)curve(q[q.length-4]||q[0],q[q.length-3],q[q.length-2],q[q.length-1])}
+function curve(a,b,c,e){const L=Math.hypot(c.x-b.x,c.y-b.y),n=Math.max(1,Math.min(96,Math.ceil(L/1.2)));
+for(let i=1;i<=n;i++){const t=i/n,t2=t*t,t3=t2*t,k0=-.5*t3+t2-.5*t,k1=1.5*t3-2.5*t2+1,k2=-1.5*t3+2*t2+.5*t,k3=.5*t3-.5*t2;
+seg(k0*a.x+k1*b.x+k2*c.x+k3*e.x,k0*a.y+k1*b.y+k2*c.y+k3*e.y,cl(b.p+(c.p-b.p)*t,0,1))}}
+const flush=()=>{const q=S.q;if(q&&q.length>=2){const n=q.length;curve(q[n-3]||q[n-2],q[n-2],q[n-1],q[n-1])}S.q=null};
+function seg(x,y,p){const L=S.last,dx=x-L.x,dy=y-L.y,d=Math.hypot(dx,dy);if(!d)return;
 const ang=Math.atan2(dy,dx),step=Math.max(1,S.sz*(S.sm||S.rub?.12:S.b.sp));S.ang=ang;let pos=step-S.rem;while(pos<=d){const k=pos/d;S.dd=(S.dist||0)+pos;dab(L.x+dx*k,L.y+dy*k,L.p+(p-L.p)*k,ang);pos+=step}S.rem=d-(pos-step);S.dist=(S.dist||0)+d;S.last={x,y,p}}
 /* lifting off (mouse and finger): the line thins out in a short, soft flick in the direction it was going – a real pen does this itself through its pressure.
    Not recorded: every screen adds the same flick when it redraws the stroke */
@@ -95,7 +104,7 @@ for(let i=1;i<=n;i++){const k=i/n;move(L.x+Math.cos(a)*len*k,L.y+Math.sin(a)*len
 function begin(x,y,p,o){const l=D.act;if(!l||!l.vis||l.paper||lock&&!o.replay)return false;const seed=o.seed??(Math.random()*2147483647|0);rr=seeded(seed);const rec=[],opts={i:o.i,size:o.size,op:o.op,flow:o.flow,erase:!!o.erase,lift:!!o.lift};const sm=!!o.erase&&l.key==='shade',rb=!!o.erase&&l.key==='sketch';if(o.erase&&!sm&&!rb)return false;
 if(sm||rb){S={l,b:BR[sm?1:0],sz:o.size,o:o.op,sm,rub:rb,er:false,ex:true,clip:D.sel?.p||D.gclip,last:null,rem:0,bb:[x,y,x,y],before:crop(l.c,0,0,D.w,D.h),carry:false,rec,seed,opts,rp:!!o.replay,rot:o.rot||0};move(x,y,p);return true}
 S={l,b:BR[o.i],sz:o.size,o:o.op,fl:o.flow,rgb:BR[o.i].rgb,er:!!o.erase,ex:!!o.erase,lift:!!o.lift,org:[o.size*.9+rr()*o.size*2+8,rr()*6.28,o.size*.35+rr()*o.size+3,rr()*6.28],clip:D.sel?.p||D.gclip,last:null,rem:0,bb:[x,y,x,y],load:1,v:0,tilt:0,rec,seed,opts,rp:!!o.replay,rot:o.rot||0};move(x,y,p,0,o.tilt||0);return true}
-function end(){const s=S;if(!s)return;if(s.lift&&!s.ex&&s.last&&(s.dist||0)>2)tail(s);S=null;rr=Math.random;if(onStroke&&!s.rp&&s.rec)onStroke({l:D.layers.indexOf(s.l),o:s.opts,seed:s.seed,pts:s.rec});const q=s.bb,x=cl(Math.floor(q[0])-2,0,D.w),y=cl(Math.floor(q[1])-2,0,D.h),w=cl(Math.ceil(q[2])+2,0,D.w)-x,h=cl(Math.ceil(q[3])+2,0,D.h)-y;if(w<=0||h<=0)return;
+function end(){const s=S;if(!s)return;flush();if(s.lift&&!s.ex&&s.last&&(s.dist||0)>2)tail(s);S=null;rr=Math.random;if(onStroke&&!s.rp&&s.rec)onStroke({l:D.layers.indexOf(s.l),o:s.opts,seed:s.seed,pts:s.rec});const q=s.bb,x=cl(Math.floor(q[0])-2,0,D.w),y=cl(Math.floor(q[1])-2,0,D.h),w=cl(Math.ceil(q[2])+2,0,D.w)-x,h=cl(Math.ceil(q[3])+2,0,D.h)-y;if(w<=0||h<=0)return;
 if(s.sm||s.rub){FR[0]=Math.min(FR[0],x);FR[1]=Math.min(FR[1],y);FR[2]=Math.max(FR[2],x+w);FR[3]=Math.max(FR[3],y+h);push([{k:'p',l:s.l,x,y,w,h,b:crop(s.before,x,y,w,h),a:crop(s.l.c,x,y,w,h)}]);onCommit();return}
 if(s.b.dry&&!s.er){const lv=Math.round(cl(s.b.dry+Math.min(.35,(s.vs||0)/(s.vn||1)*.15),0,.9)*10)/10,pt=TP['m'+lv]||(TP['m'+lv]=bx.createPattern(PAPER.tooth(lv),'repeat'));   /* felt on paper: the grain shows through, more when the marker runs fast and dry */
 pt.setTransform(new DOMMatrix());bx.save();bx.globalCompositeOperation='destination-in';bx.fillStyle=pt;bx.fillRect(x,y,w,h);bx.restore()}
