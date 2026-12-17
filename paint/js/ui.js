@@ -9,7 +9,9 @@ if(!Q.ui3){Q.ui3=1;Q.amb=true}   /* the red lava lamp glows from the start */
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Q))}catch(e){}};
 const _h2r=(h,s,v)=>{s/=100;v/=100;const f=n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1))))};return[f(5),f(3),f(1)]};
 const msg=t=>{$('#st').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('#st').textContent='',2500)};
-const dirty=U.dirty=()=>dr||(dr=requestAnimationFrame(()=>{dr=0;E.render(dx);Studio.paint();U.ambDirty?.()}));
+/* full: draw the whole picture again; while painting only the area the brush touched (see Engine.renderPart) */
+let full=true;const frame=()=>dr||(dr=requestAnimationFrame(()=>{dr=0;if(full){full=false;E.render(dx)}else E.renderPart(dx);Studio.paint();U.ambDirty?.()}));
+const dirty=U.dirty=()=>{full=true;frame()};U.dirtyStroke=frame;
 function sl(label,min,max,fn,cls=''){const r=document.createElement('div');r.className='row '+cls;r.innerHTML=`<span>${label}</span><input type="range" min="${min}" max="${max}"><output></output>`;const i=r.children[1],o=r.children[2];i.oninput=()=>fn(+i.value);r.inp=i;r.set=v=>{i.value=v;o.textContent=Math.round(v)};return r}
 /* horizontal shimmer slider – absolute position, optional curve for finer control at small values, step, double-click resets */
 function hslider(el,{label,min,max,curve=1,step=1,def,get,set,fmt}){el.innerHTML=`<h4>${label}</h4><output></output><div class="tr"><div class="fl"></div><div class="th"></div></div>`;
@@ -35,7 +37,7 @@ $('#dock').onpointerdown=e=>e.stopPropagation();
 const flowS=sl('Flow',1,100,v=>{cs().flow=v;flowS.set(v)});$('#bflow').append(flowS);
 const ink=()=>Q.theme==='light'?[45,45,45]:[222,222,222];
 function brushUI(){U.ring?.();const c=$('#bprev');E.preview(bi(),c,ink());$('#bname').textContent=isEr()?(si()===1?'Smudge – blends the charcoal':'Eraser – pencil only'):E.BR[bi()].n;c.style.opacity=isEr()?.45:1;flowS.set(cs().flow);vsz.upd();vop.upd();
-$('#me').innerHTML=isEr()?ERS:ICON[si()];$('#me').classList.toggle('on',isEr());$('#me').title=si()===0?(isEr()?'Eraser is on – tap to draw with the pencil again (E)':'Pencil – tap to switch to the eraser (E)'):si()===1?(isEr()?'Smudging – tap to draw with charcoal again (E)':'Charcoal – tap to smudge it (E)'):`${E.BR[bi()].n} – permanent, cannot be erased`}
+$('#me').innerHTML=isEr()?ERS:ICON[si()];$('#me').classList.toggle('on',isEr());$('#me').title='Layers – now: '+(isEr()?(si()===1?'smudge':'eraser'):E.BR[bi()].n)+'. Tap to open the layers overview'}
 U.size=f=>{const s=cs();s.size=cl(Math.round(s.size*f),1,300);vsz.upd();U.ring?.()};
 /* Shift + drag up/down: size · Ctrl/Cmd + drag up/down: opacity */
 let dn=null;U.dyn=(e,start,stop)=>{const el=$('#dyn'),b=vw.getBoundingClientRect(),s=cs();
@@ -58,7 +60,7 @@ swapUI();brushUI()};
 const SW=[['Sketch','Erase'],['Shade','Smudge']],swapUI=()=>document.querySelectorAll('#steps button').forEach((b,i)=>{if(i>1)return;const e=i===si()&&isEr();b.classList.toggle('er',e);b.querySelector('span').firstChild.textContent=SW[i][e?1:0]});
 const swap=U.swap=()=>{if(si()<2)setTool(isEr()?'draw':'erase');else msg('Marker and ink are permanent')};
 const leaveTf=()=>{};U.msg=msg;
-$('#me').onclick=()=>swap();
+$('#me').onclick=()=>$('#tp').click();
 const ICON=[...document.querySelectorAll('#steps button svg:not(.alt)')].map(x=>x.outerHTML),ERS=document.querySelector('#steps .alt').outerHTML;
 /* moving between the steps: forward one step at a time (like on real paper), back any time */
 const NEXT=['Next: shade with charcoal','Next: grey tones with the marker','Next: ink with the nib pen'];
@@ -138,7 +140,8 @@ let vb=vw.getBoundingClientRect();new ResizeObserver(()=>{const b=vw.getBounding
 U.undo=()=>{E.undo();setTool(U.tool);ref()};U.redo=()=>{leaveTf();E.redo();setTool(U.tool);ref()};U.flipState=()=>Studio.sync();
 $('#rv').onclick=()=>View.fit();
 $('#cl').onclick=()=>$('#dg').showModal();$('#dc').onclick=()=>$('#dg').close();
-$('#dk').onclick=()=>{leaveTf();const sc=U.onClear?.($('#sc').value)||$('#sc').value;$('#dg').close();E.clear(sc);if(sc.startsWith('new')){U.unsaved=false;cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw')}else U.onWiped?.(sc==='all'?D.layers.map((l,i)=>i).filter(i=>i):[D.layers.indexOf(D.act)]);ref()};
+const wipe=v=>{leaveTf();const sc=U.onClear?.(v)||v;E.clear(sc);if(sc.startsWith('new')){U.unsaved=false;cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw')}else U.onWiped?.(sc==='all'?D.layers.map((l,i)=>i).filter(i=>i):[D.layers.indexOf(D.act)]);ref()};$('#dk').onclick=()=>{$('#dg').close();wipe($('#sc').value)};
+$('#clL').onclick=()=>ask('Clear this layer?','Everything on the current layer is removed. Undo brings it back.','Clear layer',()=>wipe('layer'));$('#clA').onclick=()=>ask('Clear all layers?','All drawing is removed, the paper stays. Undo brings it back.','Clear all',()=>wipe('all'));
 /* export: always signed – signature pad (vector strokes), placed bottom right with a margin; exported as seen (flipped view = flipped PNG) */
 const SK='quill.sig',PEN={fine:()=>2.2,ink:p=>1.2+4*p,marker:()=>7};let sg={strokes:[],pen:'ink',col:'#111111'};
 try{Object.assign(sg,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}

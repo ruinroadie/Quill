@@ -158,7 +158,7 @@ const P=b.parts[m.l]||(b.parts[m.l]=[]);P[m.i]=m.d;if(P.filter(x=>x!=null).lengt
 function baseApply(){const g=G,b=g.base;if(!b?.done||!g.began||b.applied||Object.keys(b.parts||{}).length!==Object.keys(b.img).length)return;b.applied=true;baseDraw(b);U.dirty()}
 const baseDraw=b=>{const L=b.owner===G.me?D.layers:E.group(b.owner);for(const[l,im]of Object.entries(b.img))L[l].x.drawImage(im,0,0)};
 /* the others' strokes land in their own layers as soon as you are not in the middle of a stroke yourself */
-function flush(){const g=G;if(!g?.pend?.length||E.drawing())return;for(const m of g.pend)E.replay(m.s,null,null,m.pid===g.me?null:m.pid);g.pend=[];U.dirty()}
+function flush(){const g=G;if(!g?.pend?.length||E.drawing())return;for(const m of g.pend)E.replay(m.s,null,null,m.pid===g.me?null:m.pid);g.pend=[];U.dirtyStroke()}   /* only the touched area is drawn again */
 function freeReveal(sigs){const g=G;if(g.revealed)return;g.revealed=true;flush();U.unsign?.();bake(sigs);const W=D.w,H=D.h;
 g.build={page:`new${W}x${H}`,pre:()=>g.base&&baseDraw(g.base),ops:g.log.map(z=>[z.s,null,null,z.pid===g.me?null:z.pid,z.pid]),top:t=>foldSigs(t,sigs,W,H)};U.signed=true;U.ref();tick();list();U.msg('Finished! Drawn by '+g.players.map(p=>p.name).join(', '))}
 /* ---------- the other players' brushes: their tip outline in their colour, with a small name tag – in every game but Speedpaint (there everybody paints alone) ---------- */

@@ -124,7 +124,7 @@ dialog{background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-ra
 .sb .more{padding:0;min-width:30px;justify-content:center;border-left:1px solid var(--bd);color:var(--mu)}.sb .more:after{content:"";border:4px solid transparent;border-top-color:currentColor;margin-top:4px}
 .sb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .sb kbd{font:11px ui-monospace,Menlo,monospace;color:var(--mu);border:1px solid var(--bd);border-radius:3px;padding:0 4px}.sb .on kbd{color:var(--act);border-color:currentColor}
-#ov{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;overflow:visible}#ov path{fill:none;stroke:currentColor;stroke-width:1.25;vector-effect:non-scaling-stroke}#ov .thin{stroke-width:.75;stroke-dasharray:4 4}#ov .halo path{stroke:#000;stroke-opacity:.45;stroke-width:3}#ov .halo .thin{stroke-width:2.5}
+#ov{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;overflow:visible}#ov path{fill:none;stroke:currentColor;stroke-width:1.25;vector-effect:non-scaling-stroke}#ov .thin{stroke-width:.75;stroke-dasharray:4 4}#ov .halo path{stroke:#000;stroke-opacity:.45;stroke-width:3}#ov .halo .thin{stroke-width:2.5}#ov .grid{stroke-width:.6;stroke-opacity:.55}#ov .halo .grid{display:none}#ov.auto .grid{stroke:#3d6fb0;stroke-opacity:.5;stroke-width:.9}
 body.focus #bar,body.focus #dock,body.focus #lut,body.focus #panel,body.focus #studio{display:none}
 @media(max-width:1680px){.sb span{display:none}.sb button{padding:0 9px}}
 #dyn{position:absolute;pointer-events:none;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #000a,inset 0 0 0 1px #000a;transform:translate(-50%,-50%);z-index:4}#dyn[hidden]{display:none}
@@ -380,6 +380,15 @@ body.focus #pr{display:none!important}
 #dock{width:min(600px,calc(100% - 40px))}
 #st{bottom:calc(140px + env(safe-area-inset-bottom))}
 /* name placeholder: "empty paper is lava" (EPIL) – the real logo comes later */
-.lgph{display:inline-grid;place-items:center;height:24px;padding:0 6px;border:1.5px dashed #e8231f;border-radius:7px;color:#e8231f;font:400 13px/1 Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif;letter-spacing:.06em;white-space:nowrap}
+.wm{display:inline-grid;line-height:.98;font:300 13px/1 "Helvetica Neue","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.015em;text-transform:lowercase;white-space:nowrap;text-align:left;color:var(--tx,currentColor)}.wm i{font-style:normal;display:block}.wm em{font-style:normal;color:#e8231f;font-weight:400}
 .logo{width:auto;padding:0 4px}
-.menu .mh .lgph{height:30px;font-size:15px}
+.menu .mh .wm{font-size:16px}
+
+/* stacked wordmark + nickname in the main bar; big layers button in the middle of the dock */
+#pl .logo{width:auto;padding:0 2px 0 6px}#pl .wm{font-size:12.5px}#pl #nk{margin:0 4px 0 10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+#me.lyb{display:grid;flex:none;width:52px;height:52px;margin:-20px 4px;border-radius:16px;background:var(--ac);color:var(--act,#1c1105);border:2px solid color-mix(in srgb,var(--tx) 25%,transparent);box-shadow:0 6px 18px #0008;position:relative;z-index:1}
+#me.lyb svg{width:26px;height:26px}#me.lyb.on{outline:2px dashed currentColor;outline-offset:-7px}#me.lyb:hover{filter:brightness(1.08)}
+#bar{grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}
+#pl .wm i{color:var(--tx)}#pl .wm em{color:#e8231f}
+@media(max-width:1100px){#play span,#cl span{display:none}#play,#cl{padding:0 10px}}
+@media(max-width:640px){#pl .wm{font-size:11px}#pl #nk{max-width:80px}#me.lyb{width:46px;height:46px;margin:-16px 2px}}

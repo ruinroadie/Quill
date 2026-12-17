@@ -20,15 +20,19 @@ if(mode)return;pid=e.pointerId;if(space||e.button===1){mode='pan';return}if(rot)
 if(e.shiftKey||e.ctrlKey||e.metaKey){mode='dyn';UI.dyn(e,1);return}
 st={x:e.clientX,y:e.clientY,t:e.timeStamp,p:.45,v:0};const[x,y]=View.toDoc(e.clientX,e.clientY);
 /* Input.mod (games): may change the brush, hold a stroke back, bend or drop points, and add to a stroke when it ends */
-const p0=pr(e,e.clientX,e.clientY,e.timeStamp),md=Input.mod;let o={...UI.opts(),tilt:tilt(e)};if(md){o=md.begin(o,x,y,p0);if(!o)return;if(o.defer){mode='draw';return}}
-if(Engine.begin(x,y,p0,o))mode='draw';UI.dirty()};
+const p0=pr(e,e.clientX,e.clientY,e.timeStamp),md=Input.mod;let o={...UI.opts(),tilt:tilt(e),lift:e.pointerType!=='pen'};if(md){o=md.begin(o,x,y,p0);if(!o)return;if(o.defer){mode='draw';return}}
+if(Engine.begin(x,y,p0,o))mode='draw';UI.dirtyStroke()};
 vw.onpointermove=e=>{const q=P.get(e.pointerId);if(!q)return;
 if(mode==='gest'){q.x=e.clientX;q.y=e.clientY;const T=tch();if(T.length>=2){const n=gs(T);View.set({s:cl(View.s*n.d/g.d,.05,16),r:View.r+(n.a-g.a)*180/Math.PI},g.cx,g.cy,n.cx,n.cy);g=n}return}
 if(e.pointerId===pid){if(mode==='pan'){View.x+=e.clientX-q.x;View.y+=e.clientY-q.y;View.apply()}else if(mode==='rot'){const a=Math.atan2(e.clientY-rc[1],e.clientX-rc[0]);View.set({r:View.r+(a-ra)*180/Math.PI},rc[0],rc[1]);ra=a}else if(mode==='dyn')UI.dyn(e);
-else if(mode==='draw'){const ce=e.getCoalescedEvents?.()||[];const md=Input.mod;for(const c of ce.length?ce:[e]){let[x,y]=View.toDoc(c.clientX,c.clientY),p=pr(c,c.clientX,c.clientY,c.timeStamp);if(md){const r=md.point(x,y,p);if(!r)continue;[x,y,p]=r}if(Engine.drawing())Engine.move(x,y,p,st.v,tilt(c))}UI.dirty()}}
+else if(mode==='draw'&&!RAW)drawMove(e)}
 q.x=e.clientX;q.y=e.clientY};
 const up=e=>{P.delete(e.pointerId);if(mode==='gest'){if(!P.size)mode=null;return}if(e.pointerId!==pid)return;
-if(mode==='draw'){const md=Input.mod;if(e.type==='pointerup'){md?.end();Engine.end();md?.after()}else{Engine.cancel();md?.after(true)}UI.dirty();UI.layers()}if(mode==='dyn')UI.dyn(e,0,1);mode=null};
+if(mode==='draw'){const md=Input.mod;if(e.type==='pointerup'){md?.end();Engine.end();md?.after()}else{Engine.cancel();md?.after(true)}UI.dirtyStroke();UI.layers()}if(mode==='dyn')UI.dyn(e,0,1);mode=null};
+/* the pen's points: every in-between point the device reported (coalesced). Where the browser offers it, points arrive
+   the moment the pen moves (pointerrawupdate) instead of once per screen frame – less delay between hand and line */
+const drawMove=e=>{const ce=e.getCoalescedEvents?.()||[];const md=Input.mod,B=vw.getBoundingClientRect(),M=View.m().inverse();for(const c of ce.length?ce:[e]){const t=M.transformPoint({x:c.clientX-B.left,y:c.clientY-B.top});let x=t.x,y=t.y,p=pr(c,c.clientX,c.clientY,c.timeStamp);if(md){const r=md.point(x,y,p);if(!r)continue;[x,y,p]=r}if(Engine.drawing())Engine.move(x,y,p,st.v,tilt(c))}UI.dirtyStroke()};
+const RAW='onpointerrawupdate' in window;if(RAW)vw.addEventListener('pointerrawupdate',e=>{if(mode==='draw'&&e.pointerId===pid)drawMove(e)});
 vw.onpointerup=vw.onpointercancel=up;vw.oncontextmenu=e=>e.preventDefault();
 vw.addEventListener('wheel',e=>{e.preventDefault();if(e.altKey)View.set({r:View.r+e.deltaY*.2},e.clientX,e.clientY);else View.set({s:cl(View.s*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),.05,16)},e.clientX,e.clientY)},{passive:false});
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));

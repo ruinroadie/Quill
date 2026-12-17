@@ -7,7 +7,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const IC={val:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',flip:'<path d="M12 3v18M9 7 4 17h5zM15 7l5 10h-5z"/>',
 guides:'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>',blur:'<circle cx="12" cy="12" r="8" stroke-dasharray="2.2 2.6"/><circle cx="12" cy="12" r="3.5"/>',
 nav:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><rect x="11" y="10" width="6.5" height="5.5"/>',adj:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',ref:'<rect x="3" y="4" width="18" height="16" rx="1.5"/><circle cx="9" cy="10" r="2"/><path d="m3 18 6-5 4 3 3-2 5 4"/>'};
-const GD=[['thirds','Rule of thirds'],['phi','Golden ratio'],['spiral','Golden spiral'],['diag','Diagonals'],['center','Center']];
+const GD=[['thirds','Rule of thirds'],['phi','Golden ratio'],['spiral','Golden spiral'],['diag','Diagonals'],['center','Center'],['grid','Notebook grid']];
 const el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k.startsWith('on')?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...c);return e};
 const seg=(opts,get,set,multi)=>{const w=el('div',{class:'seg'}),bs=opts.map(([v,l])=>el('button',{onclick:()=>{set(v);up()}},l));const up=()=>bs.forEach((b,i)=>b.classList.toggle('on',get(opts[i][0])));up();w.append(...bs);w.up=up;return w};
 const range=(lab,min,max,get,set)=>{const i=el('input',{type:'range',min,max}),o=el('output');i.value=get();o.textContent=get();i.oninput=()=>{set(+i.value);o.textContent=i.value};return el('div',{class:'row'},el('span',{},lab),i,o)};
@@ -25,10 +25,11 @@ let flipSeg;tool('flip','Flip H','M','Flip (M or Ctrl/Cmd+F) – mirror the view
 let gSeg,colSeg,gxRows=[],adjHook=null;
 /* fine slider bound to an object key; double-click resets it */
 const DEF={r:0,s:100,x:0,y:0,ev:0,gamma:1,sat:1};
-const rf=(lab,min,max,step,o,k,fmt,after)=>{const i=el('input',{type:'range',min,max,step}),out=el('output',{style:'width:42px'});const up=()=>{i.value=o[k];out.textContent=fmt(+o[k])};
+const rf=(lab,min,max,step,o,k,fmt,after,endless)=>{const i=el('input',{type:'range',min,max,step}),out=el('output',{style:'width:42px'});const mid=()=>{const h=(max-min)/2;i.min=o[k]-h;i.max=+o[k]+h};
+const up=()=>{if(endless&&!i.matches(':active')&&(o[k]<+i.min+1||o[k]>+i.max-1))mid();i.value=o[k];out.textContent=fmt(+o[k])};if(endless)i.onchange=()=>{mid();up()};
 i.oninput=()=>{o[k]=+i.value;if(after)after();save();up();sync()};i.ondblclick=()=>{o[k]=DEF[k];save();up();sync()};up();const r=el('div',{class:'row',title:'Double-click to reset'},el('span',{},lab),i,out);r.up=up;return r};tool('guides','Guide','O','Guides (O) – composition overlays like the rule of thirds and golden ratio. Only shown on screen, never painted or exported.',
-()=>[el('h4',{},'Show'),gSeg=seg(GD,k=>!!P.set[k],k=>{P.set[k]=!P.set[k];P.guides=GD.some(([q])=>P.set[q]);save();sync()}),
-el('button',{title:'Turn the golden spiral to start in another corner',onclick:()=>{P.spiral=(P.spiral+1)%4;P.set.spiral=P.guides=true;save();sync()}},'↻ Spiral corner'),el('h4',{},'Own composition'),...(gxRows=[rf('Rotate',-180,180,1,P.gx,'r',v=>Math.round(v)+'°'),rf('Scale',25,300,1,P.gx,'s',v=>Math.round(v)+'%'),rf('Move X',-50,50,.5,P.gx,'x',v=>Math.round(v)+'%'),rf('Move Y',-50,50,.5,P.gx,'y',v=>Math.round(v)+'%')]),el('button',{onclick:()=>{Object.assign(P.gx,{r:0,s:100,x:0,y:0});save();sync()}},'Reset position'),
+()=>[el('button',{class:'letter',title:'Turn on the notebook grid and write someone a letter',onclick:()=>{GD.forEach(([q])=>P.set[q]=q==='grid');P.guides=true;save();sync();UI.msg?.('Notebook grid on – write a letter to someone ✉')}},'✉ Write a letter'),el('h4',{},'Show'),gSeg=seg(GD,k=>!!P.set[k],k=>{P.set[k]=!P.set[k];P.guides=GD.some(([q])=>P.set[q]);save();sync()}),
+el('button',{title:'Turn the golden spiral to start in another corner',onclick:()=>{P.spiral=(P.spiral+1)%4;P.set.spiral=P.guides=true;save();sync()}},'↻ Spiral corner'),el('h4',{},'Own composition'),...(gxRows=[rf('Rotate',-180,180,1,P.gx,'r',v=>Math.round(v)+'°'),rf('Scale',25,300,1,P.gx,'s',v=>Math.round(v)+'%'),rf('Move X',-50,50,.5,P.gx,'x',v=>Math.round(v)+'%',0,1),rf('Move Y',-50,50,.5,P.gx,'y',v=>Math.round(v)+'%',0,1)]),el('button',{onclick:()=>{Object.assign(P.gx,{r:0,s:100,x:0,y:0});save();sync()}},'Reset position'),el('small',{},'Move as far as you like – keep sliding, the slider follows. Reset brings it back.'),
 range('Opacity',10,100,()=>P.gridOp,v=>{P.gridOp=v;save();sync()}),el('h4',{},'Line color'),colSeg=seg([['auto','Auto'],['light','Light'],['dark','Dark'],['accent','Accent']],v=>P.gridCol===v,v=>{P.gridCol=v;save();sync()})]);
 tool('blur','Blur','Q','Blur check (Q) – like squinting at your painting: shows whether the big shapes still read. Tap to toggle, hold to peek.',
 ()=>[range('Strength',2,20,()=>P.blurAmt,v=>{P.blurAmt=v;T.blur=true;sync()}),el('small',{},'Details disappear – what remains is your composition.')],{hold:1});
@@ -44,13 +45,14 @@ else if(k===2){const p=W/F;d+=`A${p} ${Hh} 0 0 1 ${x+W-p} ${y+Hh}`;l+=`M${x+W-p}
 else{const p=Hh/F;d+=`A${W} ${p} 0 0 1 ${x} ${y+Hh-p}`;l+=`M${x} ${y+Hh-p}H${x+W}`;Hh-=p}}return[d,l]};const SP=spiralPath();
 function guides(){const{w,h}=E.D;ov.setAttribute('width',w);ov.setAttribute('height',h);ov.setAttribute('viewBox',`0 0 ${w} ${h}`);
 ov.style.display=P.guides?'':'none';if(!P.guides)return;
-ov.style.color=P.gridCol==='accent'?'var(--ac)':P.gridCol==='dark'?'#000':'#fff';ov.style.opacity=P.gridOp/100;
-const v=x=>`M${x} 0V${h}`,hz=y=>`M0 ${y}H${w}`,g=.381966;let o='';
+ov.classList.toggle('auto',P.gridCol==='auto');ov.style.color=P.gridCol==='accent'?'var(--ac)':P.gridCol==='dark'?'#000':'#fff';ov.style.opacity=P.gridOp/100;
+const gt=P.gx,L=(Math.abs(gt.x)/100*w+Math.abs(gt.y)/100*h+w+h)*100/gt.s,v=x=>`M${x} ${-L}V${h+L}`,hz=y=>`M${-L} ${y}H${w+L}`,g=.381966;let o='';
+if(P.set.grid){const c=Math.max(4,Math.min(w,h)/36),x0=w/2-Math.ceil((w/2+L)/c)*c,y0=h/2-Math.ceil((h/2+L)/c)*c;let d='';const n=2*Math.ceil((Math.max(w,h)/2+L)/c);if(n<1600){for(let x=x0;x<=w+L;x+=c)d+=v(+x.toFixed(2));for(let y=y0;y<=h+L;y+=c)d+=hz(+y.toFixed(2))}o+=`<path class="grid" d="${d}"/>`}
 if(P.set.thirds)o+=`<path d="${v(w/3)+v(2*w/3)+hz(h/3)+hz(2*h/3)}"/>`;
 if(P.set.phi)o+=`<path d="${v(w*g)+v(w*(1-g))+hz(h*g)+hz(h*(1-g))}"/>`;
 if(P.set.diag)o+=`<path d="M0 0L${w} ${h}M${w} 0L0 ${h}"/>`;
 if(P.set.center)o+=`<path d="${v(w/2)+hz(h/2)}"/>`;
-const gt=P.gx,cx=w/2+gt.x/100*w,cy=h/2+gt.y/100*h,inner=o;o='';
+const cx=w/2+gt.x/100*w,cy=h/2+gt.y/100*h,inner=o;o='';
 if(P.set.spiral){const fx=P.spiral&1?-1:1,fy=P.spiral&2?-1:1,pt=h>w,a=pt?0:w,b=pt?h:0,c=pt?w:0,d=pt?0:h;
 o+=`<g transform="matrix(${fx*a} ${fy*b} ${fx*c} ${fy*d} ${fx<0?w:0} ${fy<0?h:0})"><path d="${SP[0]}"/><path class="thin" d="${SP[1]}"/></g>`}
 o=`<g transform="translate(${cx} ${cy}) rotate(${gt.r}) scale(${gt.s/100}) translate(${-w/2} ${-h/2})">${inner+o}</g>`;
@@ -69,7 +71,7 @@ if(nc.width!==Math.round(W*r)||nc.height!==Math.round(Hh*r)){nc.width=Math.round
 const k=nc.width/w;nx.fillStyle='#fff';nx.fillRect(0,0,nc.width,nc.height);nx.drawImage(cvEl,0,0,nc.width,nc.height);
 const b=vw.getBoundingClientRect(),q=[[0,0],[b.width,0],[b.width,b.height],[0,b.height]].map(([x,y])=>View.toDoc(b.left+x,b.top+y));
 nx.beginPath();q.forEach(([x,y],i)=>nx[i?'lineTo':'moveTo'](x*k,y*k));nx.closePath();nx.lineWidth=3*r;nx.strokeStyle='#0009';nx.stroke();nx.lineWidth=1.5*r;nx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ac');nx.stroke();
-nc.style.transform=`scale(${P.navFlip?View.f:1},${View.fy})`},40)}
+nc.style.transform=`scale(${P.navFlip?View.f:1},${View.fy})`},E.drawing()?300:40)}
 const goNav=e=>{const r=nc.getBoundingClientRect(),{w,h}=E.D;let u=(e.clientX-r.left)/r.width*w,v=(e.clientY-r.top)/r.height*h;if(P.navFlip&&View.f<0)u=w-u;if(View.fy<0)v=h-v;
 const b=vw.getBoundingClientRect(),p=View.m().transformPoint({x:u,y:v});View.x+=b.width/2-p.x;View.y+=b.height/2-p.y;View.apply()};
 $('#nfl').onclick=()=>{P.navFlip=!P.navFlip;save();sync()};
