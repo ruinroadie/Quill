@@ -17,7 +17,7 @@ const B={},pops=[];
 function tool(id,label,key,tip,popFn,{hold}={}){const b=el('button',{title:tip,'aria-label':label});b.innerHTML=`<svg viewBox="0 0 24 24">${IC[id]}</svg><span>${label}</span>`;
 if(hold){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(id,true)};b.onpointerup=b.onpointercancel=()=>press(id,false)}else b.onclick=()=>act(id);
 const sb=el('div',{class:'sb'},b),g=el('div',{class:'sg'},sb);B[id]=b;
-if(popFn){const p=el('div',{class:'pop',hidden:''},...popFn());const m=el('button',{class:'more',title:label+' options','aria-label':label+' options',onclick:()=>{const h=p.hidden;pops.forEach(q=>q.hidden=true);p.hidden=!h}});sb.append(m);g.append(p);pops.push(p)}
+if(popFn){const p=el('div',{class:'pop',hidden:''},...popFn());const m=el('button',{class:'more',title:label+' options','aria-label':label+' options',onclick:()=>{const h=p.hidden;pops.forEach(q=>q.hidden=true);p.hidden=!h;guides()}});sb.append(m);g.append(p);pops.push(p)}
 ($('#st-'+id)||document.body).append(g)}
 const act=id=>{if(id==='flip')Input.flip('f');else if(id==='guides'){P.guides=!P.guides;if(P.guides&&!GD.some(([k])=>P.set[k]))P.set.thirds=true;save();sync()}else if(id==='nav'){P.nav=!P.nav;save();sync()}else if(id==='ref'){P.ref=!P.ref;save();sync()}else if(id==='adj'){P.lutOpen=!P.lutOpen;save();sync()}};
 let flipSeg;tool('flip','Flip H','M','Flip – mirror the view to spot drawing mistakes with fresh eyes. Your painting is not changed.',
@@ -36,7 +36,7 @@ tool('blur','Blur','Q','Blur check – like squinting at your painting: shows wh
 tool('adj','Viewer','V','Viewer – slides in a strip below the toolbar with exposure and gamma, like Nuke’s viewer. A preview only: your drawing and the export never change.');
 tool('nav','Navigator','N','Navigator – opens a small window with the whole canvas. Click or drag in it to move the view; drag its title to move it, its corner to resize it.');
 tool('ref','Reference','P','Reference – a window for reference pictures: load, paste or drop images, mirror them or check their values.');
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sg'))pops.forEach(p=>p.hidden=true)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sg')&&pops.some(p=>!p.hidden)){pops.forEach(p=>p.hidden=true);guides()}});
 /* golden spiral, built in a unit square from quarter arcs, then stretched/turned to the canvas */
 const spiralPath=()=>{const F=1.6180339887;let x=0,y=0,W=1,Hh=1,d='M0 1',l='';
 for(let i=0;i<12;i++){const k=i%4;if(k===0){const p=W/F;d+=`A${p} ${Hh} 0 0 1 ${x+p} ${y}`;l+=`M${x+p} ${y}V${y+Hh}`;x+=p;W-=p}
@@ -44,19 +44,21 @@ else if(k===1){const p=Hh/F;d+=`A${W} ${p} 0 0 1 ${x+W} ${y+p}`;l+=`M${x} ${y+p}
 else if(k===2){const p=W/F;d+=`A${p} ${Hh} 0 0 1 ${x+W-p} ${y+Hh}`;l+=`M${x+W-p} ${y}V${y+Hh}`;W-=p}
 else{const p=Hh/F;d+=`A${W} ${p} 0 0 1 ${x} ${y+Hh-p}`;l+=`M${x} ${y+Hh-p}H${x+W}`;Hh-=p}}return[d,l]};const SP=spiralPath();
 function guides(){const{w,h}=E.D;ov.setAttribute('width',w);ov.setAttribute('height',h);ov.setAttribute('viewBox',`0 0 ${w} ${h}`);
-ov.style.display=P.guides?'':'none';if(!P.guides)return;
+const gp=B.guides?.closest('.sg')?.querySelector('.pop'),open=gp&&!gp.hidden;ov.style.display=P.guides||open?'':'none';if(!P.guides&&!open)return;const on=P.guides;
 ov.classList.toggle('auto',P.gridCol==='auto');ov.style.color=P.gridCol==='accent'?'var(--ac)':P.gridCol==='dark'?'#000':'#fff';ov.style.opacity=P.gridOp/100;
 const gt=P.gx,L=(Math.abs(gt.x)/100*w+Math.abs(gt.y)/100*h+w+h)*100/gt.s,v=x=>`M${x} ${-L}V${h+L}`,hz=y=>`M${-L} ${y}H${w+L}`,g=.381966;let o='';
-if(P.set.grid){const c=Math.max(4,Math.min(w,h)/36),x0=w/2-Math.ceil((w/2+L)/c)*c,y0=h/2-Math.ceil((h/2+L)/c)*c;let d='';const n=2*Math.ceil((Math.max(w,h)/2+L)/c);if(n<1600){for(let x=x0;x<=w+L;x+=c)d+=v(+x.toFixed(2));for(let y=y0;y<=h+L;y+=c)d+=hz(+y.toFixed(2))}o+=`<path class="grid" d="${d}"/>`}
-if(P.set.thirds)o+=`<path d="${v(w/3)+v(2*w/3)+hz(h/3)+hz(2*h/3)}"/>`;
-if(P.set.phi)o+=`<path d="${v(w*g)+v(w*(1-g))+hz(h*g)+hz(h*(1-g))}"/>`;
-if(P.set.diag)o+=`<path d="M0 0L${w} ${h}M${w} 0L0 ${h}"/>`;
-if(P.set.center)o+=`<path d="${v(w/2)+hz(h/2)}"/>`;
+if(on&&P.set.grid){const c=Math.max(4,Math.min(w,h)/36),x0=w/2-Math.ceil((w/2+L)/c)*c,y0=h/2-Math.ceil((h/2+L)/c)*c;let d='';const n=2*Math.ceil((Math.max(w,h)/2+L)/c);if(n<1600){for(let x=x0;x<=w+L;x+=c)d+=v(+x.toFixed(2));for(let y=y0;y<=h+L;y+=c)d+=hz(+y.toFixed(2))}o+=`<path class="grid" d="${d}"/>`}
+if(on&&P.set.thirds)o+=`<path d="${v(w/3)+v(2*w/3)+hz(h/3)+hz(2*h/3)}"/>`;
+if(on&&P.set.phi)o+=`<path d="${v(w*g)+v(w*(1-g))+hz(h*g)+hz(h*(1-g))}"/>`;
+if(on&&P.set.diag)o+=`<path d="M0 0L${w} ${h}M${w} 0L0 ${h}"/>`;
+if(on&&P.set.center)o+=`<path d="${v(w/2)+hz(h/2)}"/>`;
 const cx=w/2+gt.x/100*w,cy=h/2+gt.y/100*h,inner=o;o='';
-if(P.set.spiral){const fx=P.spiral&1?-1:1,fy=P.spiral&2?-1:1,pt=h>w,a=pt?0:w,b=pt?h:0,c=pt?w:0,d=pt?0:h;
+if(on&&P.set.spiral){const fx=P.spiral&1?-1:1,fy=P.spiral&2?-1:1,pt=h>w,a=pt?0:w,b=pt?h:0,c=pt?w:0,d=pt?0:h;
 o+=`<g transform="matrix(${fx*a} ${fy*b} ${fx*c} ${fy*d} ${fx<0?w:0} ${fy<0?h:0})"><path d="${SP[0]}"/><path class="thin" d="${SP[1]}"/></g>`}
 o=`<g transform="translate(${cx} ${cy}) rotate(${gt.r}) scale(${gt.s/100}) translate(${-w/2} ${-h/2})">${inner+o}</g>`;
-ov.innerHTML=`<clipPath id="ovc"><rect width="${w}" height="${h}"/></clipPath><g clip-path="url(#ovc)">`+(P.gridCol==='auto'?`<g class="halo">${o}</g>${o}`:o)+'</g>'}
+/* while the guide options are open: the anchor the guides turn and scale around – red dot and crosshair, turned with the guides */
+const k=1/(View.s||1),anc=open?`<g class="anc" style="--k:${1.3*k}" transform="translate(${cx} ${cy}) rotate(${gt.r})"><path d="M${-4*(w+h)} 0H${4*(w+h)}M0 ${-4*(w+h)}V${4*(w+h)}"/><circle r="${7*k}" fill="#d3473f" stroke="#fff" stroke-width="${2*k}"/></g>`:'';
+ov.innerHTML=`<clipPath id="ovc"><rect width="${w}" height="${h}"/></clipPath><g clip-path="url(#ovc)">`+(P.gridCol==='auto'?`<g class="halo">${o}</g>${o}`:o)+'</g>'+anc}
 /* filters on the displayed canvas only */
 const adjOn=()=>(P.adj.ev!==0||P.adj.gamma!==1||P.adj.sat!==1);
 function lut(){const k=2**P.adj.ev,q=P.adj.sat,L=[.2126,.7152,.0722],m=[];for(let r=0;r<3;r++){for(let c=0;c<3;c++)m.push(k*(L[c]*(1-q)+(r===c?q:0)));m.push(0,0)}m.push(0,0,0,1,0);
@@ -112,7 +114,7 @@ addEventListener('drop',e=>{e.preventDefault();rw.classList.remove('drop');[...(
 addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));if(it.length){e.preventDefault();it.forEach(i=>addImg(i.getAsFile()))}});
 function sync(){B.blur.classList.toggle('on',T.blur);B.flip.classList.toggle('on',View.f<0||View.fy<0);B.guides.classList.toggle('on',P.guides);B.nav.classList.toggle('on',P.nav);B.ref.classList.toggle('on',P.ref);gxRows.forEach(r=>r.up());B.adj.classList.toggle('on',!!P.lutOpen);B.adj.classList.toggle('dot',!P.lutOpen&&adjOn());adjHook?.();
 flipSeg?.up();$('#nfl').classList.toggle('on',P.navFlip);gSeg?.up();colSeg?.up();nav.hidden=!P.nav;if(P.nav)placeNav();rw.hidden=!P.ref;if(P.ref){placeRef();refUI()}filters();guides();paint()}
-View.on.push(()=>{ov.style.transform=cvEl.style.transform;filters();paint()});
+View.on.push(()=>{ov.style.transform=cvEl.style.transform;if(B.guides?.closest('.sg')?.querySelector('.pop:not([hidden])'))guides();filters();paint()});
 const KEYS={q:'blur'};
 return{fx:'',sync,paint,adj:{v:()=>P.adj,open:()=>!!P.lutOpen,live:()=>adjOn(),set(k,v){P.adj[k]=v;P.adjOn=true;save();sync()},toggle(){act('adj')},reset(){Object.assign(P.adj,{ev:0,gamma:1,sat:1});P.adjOn=true;save();sync()},hook(f){adjHook=f;f()}},release(){Object.keys(H).forEach(k=>press(k,false))},
 key(k,down,e){if(KEYS[k]){if(!(down&&e.repeat))press(KEYS[k],down);return true}if(!down)return false;

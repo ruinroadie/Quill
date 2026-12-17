@@ -443,3 +443,12 @@ dialog.bold .go .tg.on{background:color-mix(in srgb,var(--ac) 30%,transparent);c
 #dg .sheets i{display:block;background:#fff;border-radius:3px;box-shadow:0 10px 24px #000a;transition:transform .15s,outline-color .15s;outline:3px solid transparent;outline-offset:4px}
 #dg .sheets button:hover i{transform:translateY(-3px);outline-color:var(--ac)}#dg .sheets b{font-weight:700;font-size:14px}
 @media(max-width:640px){#pl #ver{display:none}#who{left:auto;right:10px;text-align:right}}
+
+/* the anchor you turn around: a red dot with a crosshair – while R is held (view) and while the guide options are open (guides) */
+#piv{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}
+#vw.rot #piv{display:block}
+#piv:before,#piv:after{content:"";position:absolute;background:#d3473f;opacity:.55}
+#piv:before{left:0;right:0;top:50%;height:1px}#piv:after{top:0;bottom:0;left:50%;width:1px}
+#piv i{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#d3473f;box-shadow:0 0 0 2px #fff,0 2px 8px #0008}
+#ov .anc path{stroke:#d3473f;stroke-width:var(--k);stroke-opacity:.85;vector-effect:none}#ov .anc circle{vector-effect:none}
+@media(max-width:1340px){#clk{top:76px;right:22px;font-size:15px}}
