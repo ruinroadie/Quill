@@ -2,7 +2,7 @@
 /* ================= ui/ : themeable English interface – rail, panel, color wheel, layers, settings ================= */
 const UI=(()=>{const E=Engine,D=E.D,U={tool:'draw'};let dr=0;
 const FL=[],KEY='quill.ui',Q={panel:false,rail:true,lefty:false,theme:'dark',grid:true,amb:false,cm:0,secs:{},cmode:'HSB'};
-try{Object.assign(Q,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+try{Object.assign(Q,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}Q.rail=true;Q.lefty=false;   /* the size & opacity bar is always there; the left-handed layout is gone */
 /* the slim floating interface (Dec. 2026): layers start folded away, no glow – once */
 if(!Q.ui2){Q.ui2=1;Q.panel=false}
 if(!Q.ui3){Q.ui3=1;Q.amb=true}   /* the red lava lamp glows from the start */
@@ -94,19 +94,21 @@ let named=false;const NW=[],nameDone=()=>{if(named)return;named=true;showNick();
 const askNick=()=>{if(acc())return;$('#nki').value=localStorage.getItem(NK)||'';$('#nkd').showModal();$('#nki').select()};
 $('#nkd').addEventListener('close',()=>{const v=$('#nki').value.trim().slice(0,20);if(v)localStorage.setItem(NK,v);else if(!localStorage.getItem(NK))localStorage.setItem(NK,'Guest');nameDone();showNick()});
 $('#nkacc').onclick=async()=>{if(!H())return;const u=await H().signIn();if(u){$('#nki').value=u.display||u.name;$('#nkd').close()}};
-$('#nk').onclick=askNick;showNick();
+$('#nk').onclick=()=>{const u=acc();if(u&&H()?.profileUrl)window.open(H().profileUrl(u.name),'_blank','noopener');else askNick()};
+/* the other players of a game, thinner under your name */
+U.players=list=>{$('#nkl').replaceChildren(...(list||[]).map(n=>{const e=document.createElement('small');e.textContent=n;return e}))};showNick();
 addEventListener('DOMContentLoaded',()=>{if(acc())nameDone();else askNick();H()?.on(showNick)});
 const ask=U.ask=(t,txt,ok,fn)=>{$('#askt').textContent=t;$('#askp').textContent=txt;$('#asky').textContent=ok;$('#asky').onclick=()=>{$('#ask').close();fn()};$('#ask').showModal()};$('#askn').onclick=()=>$('#ask').close();
 /* layout & settings: collapsible panel/rail, left-handed mirror, theme, centimeter grid */
 function layout(){const r=document.documentElement;r.dataset.theme=Q.theme;r.style.setProperty('--cm',Q.cm?Q.cm+'px':'1cm');
 $('#main').classList.toggle('lefty',Q.lefty);$('#panel').classList.toggle('closed',!Q.panel);$('#dock').classList.toggle('closed',!Q.rail);
 $('#tp').classList.toggle('on',Q.panel);$('#tr').classList.toggle('on',Q.rail);vw.classList.toggle('nogrid',!Q.grid);$('#sgr').checked=Q.grid;vw.classList.toggle('noamb',!Q.amb);$('#samb').checked=Q.amb;
-$('#tlh').classList.toggle('on',Q.lefty);$('#tth').innerHTML=`<i class="${Q.theme==='dark'?'on':''}"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></i><i class="${Q.theme!=='dark'?'on':''}"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></i>`;
+$('#tlh').classList.toggle('on',Q.lefty);$('#bgr').classList.toggle('on',Q.grid);$('#bam').classList.toggle('on',Q.amb);$('#tth').innerHTML=`<i class="${Q.theme==='dark'?'on':''}"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></i><i class="${Q.theme!=='dark'?'on':''}"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></i>`;
 document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('closed',!!Q.secs[s.dataset.k]));Studio.paint();U.amb?.()}
 const setQ=(k,v)=>{Q[k]=v;save();layout();FL.forEach(f=>f())};
 $('#tp').onclick=()=>setQ('panel',!Q.panel);
 /* the menu and the share menu: open on click, close when you click anywhere else or pick something */
-for(const[b,m]of[['#mnu','#menu'],['#shr','#shpop']])$(b).onclick=()=>{const h=$(m).hidden;$('#menu').hidden=$('#shpop').hidden=true;$(m).hidden=!h;$(b).classList.toggle('on',h)};
+for(const[b,m]of[['#mnu','#menu']])$(b).onclick=()=>{const h=$(m).hidden;$('#menu').hidden=$('#shpop').hidden=true;$(m).hidden=!h;$(b).classList.toggle('on',h)};
 const closeMenus=()=>{$('#menu').hidden=$('#shpop').hidden=true;$('#mnu').classList.remove('on');$('#shr').classList.remove('on')};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mw'))closeMenus()});$('#shpop').addEventListener('click',e=>{if(e.target.closest('.mi'))closeMenus()});
 ['#cl','#tp','#scal','#acc'].forEach(s=>$(s).addEventListener('click',closeMenus));$('#tr').onclick=()=>setQ('rail',!Q.rail);
@@ -121,7 +123,11 @@ h.addEventListener('pointerup',()=>{if(st){st=null;save()}});h.addEventListener(
 addEventListener('resize',put);FL.push(put);put();return put};
 U.float($('#panel'),$('#pwt'),'panel');$('#pwx').onclick=()=>setQ('panel',false);
 $('#tth').onclick=()=>{setQ('theme',Q.theme==='dark'?'light':'dark');brushUI()};$('#tlh').onclick=()=>{Q.fl={};setQ('lefty',!Q.lefty);FL.forEach(f=>f())};
-$('#sgr').onchange=()=>setQ('grid',$('#sgr').checked);U.ambDirty=()=>ambDirty();$('#samb').onchange=()=>{setQ('amb',$('#samb').checked);amb()};
+$('#sgr').onchange=()=>setQ('grid',$('#sgr').checked);$('#bgr').onclick=()=>$('#sgr').click();$('#bam').onclick=()=>$('#samb').click();
+/* clock: the local time, top right */
+/* the wordmark pill is φ times as wide as its neighbour “Modes” – the text sits left, the rest is calm space */
+const gold=()=>{const b=$('#lgo'),m=$('#play').offsetWidth;b.style.width='';b.style.width=Math.max(b.scrollWidth+18,Math.round(m*1.618))+'px'};addEventListener('resize',gold);requestAnimationFrame(gold);document.fonts?.ready.then(gold);
+const clk=()=>{const t=new Date();$('#clk').textContent=t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('#clk').dateTime=t.toISOString()};clk();setInterval(clk,10000);U.ambDirty=()=>ambDirty();$('#samb').onchange=()=>{setQ('amb',$('#samb').checked);amb()};
 /* Ambient light: soft orange blobs behind the canvas that waver slowly (pure CSS); here only their position follows the view */
 const amb=U.amb=()=>{},ambDirty=()=>{};
 const ambPos=()=>{const{w,h}=E.D,m=View.m(),p=[[0,0],[w,0],[0,h],[w,h]].map(([x,y])=>m.transformPoint({x,y})),xs=p.map(q=>q.x),ys=p.map(q=>q.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),st=$('#amb').style;
@@ -139,8 +145,31 @@ let vb=vw.getBoundingClientRect();new ResizeObserver(()=>{const b=vw.getBounding
 /* toolbar */
 U.undo=()=>{E.undo();setTool(U.tool);ref()};U.redo=()=>{leaveTf();E.redo();setTool(U.tool);ref()};U.flipState=()=>Studio.sync();
 $('#rv').onclick=()=>View.fit();
-$('#cl').onclick=()=>$('#dg').showModal();$('#dc').onclick=()=>$('#dg').close();
-const wipe=v=>{leaveTf();const sc=U.onClear?.(v)||v;E.clear(sc);if(sc.startsWith('new')){U.unsaved=false;cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw')}else U.onWiped?.(sc==='all'?D.layers.map((l,i)=>i).filter(i=>i):[D.layers.indexOf(D.act)]);ref()};$('#dk').onclick=()=>{$('#dg').close();wipe($('#sc').value)};
+const wipe=v=>{leaveTf();const sc=U.onClear?.(v)||v;E.clear(sc);if(sc.startsWith('new')){U.unsaved=false;cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw')}else U.onWiped?.(sc==='all'?D.layers.map((l,i)=>i).filter(i=>i):[D.layers.indexOf(D.act)]);ref()};
+/* New: 1 keep this one? → 2 sign & save (optional) → 3 fresh sheet, 4:5 small or large – the same shape for everyone */
+const sheet=()=>$('#dg').showModal();
+$('#cl').onclick=()=>{leaveTf();if(!hasArt()||!U.unsaved&&!U.signed)return sheet();const c=picture(false),t=document.createElement('canvas'),k=240/c.width;t.width=240;t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);$('#nwi').src=t.toDataURL();$('#nwd').showModal()};
+$('#nwy').onclick=()=>{$('#nwd').close();U.afterSave=sheet;saveDlg()};$('#nwn').onclick=()=>{$('#nwd').close();sheet()};
+$('#dg').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{$('#dg').close();wipe(b.dataset.v)});$('#dc').onclick=()=>$('#dg').close();
+/* Sign & save: signature, a paper laid over the picture, and any mix of PNG, timelapse video and a post on your page */
+const SVK='epil.save',SV={paper:'Plain',out:{png:true,tl:false,post:false}};try{Object.assign(SV,JSON.parse(localStorage.getItem(SVK)||'{}'))}catch(e){}
+const svSave=()=>{try{localStorage.setItem(SVK,JSON.stringify(SV))}catch(e){}};
+const finalPic=()=>Papers.apply(picture(!U.signed),SV.paper);
+function svUp(){const c=finalPic(),p=$('#svp'),w=Math.min(250,innerWidth-120);p.width=w*2;p.height=Math.round(w*2*c.height/c.width);p.style.width=w+'px';p.getContext('2d').drawImage(c,0,0,p.width,p.height);
+$('#svpp').querySelectorAll('figure').forEach(f=>f.classList.toggle('on',f.dataset.p===SV.paper));
+$('#svd').querySelectorAll('[data-o]').forEach(b=>b.classList.toggle('on',!!SV.out[b.dataset.o]));const n=Object.values(SV.out).filter(Boolean).length;$('#svo').disabled=!n;
+$('#svh').textContent=n?['png','tl','post'].filter(k=>SV.out[k]).map(k=>({png:'PNG picture',tl:'timelapse video',post:'post on your page'})[k]).join(' + '):'Pick at least one – picture, video or post';$('#svs').hidden=!!U.signed}
+let thumbs=null;
+function saveDlg(){leaveTf();if(!U.signed&&!sg.strokes.length){U.sigThen=()=>saveDlg();$('#sig').showModal();sigPad();return}
+if(!thumbs){thumbs=Papers.LIST.map(n=>{const f=document.createElement('figure'),c=document.createElement('canvas');f.dataset.p=n;c.width=c.height=112;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,112,112);const t=Papers.get(n);if(t){x.fillStyle=x.createPattern(t,'repeat');x.fillRect(0,0,112,112)}
+const cap=document.createElement('figcaption');cap.textContent=n;f.append(c,cap);f.onclick=()=>{SV.paper=n;svSave();svUp()};return f});$('#svpp').replaceChildren(...thumbs)}
+svUp();if(!$('#svd').open)$('#svd').showModal()}
+$('#svd').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{SV.out[b.dataset.o]=!SV.out[b.dataset.o];svSave();svUp()});
+$('#svs').onclick=()=>{$('#svd').close();U.sigThen=()=>saveDlg();$('#sig').showModal();sigPad()};
+$('#svx').onclick=()=>{$('#svd').close();U.afterSave=null};$('#svd').addEventListener('cancel',()=>U.afterSave=null);
+$('#svo').onclick=async()=>{const o={...SV.out},c=finalPic(),then=U.afterSave;U.afterSave=null;$('#svd').close();
+if(o.png)await new Promise(r=>exportPNG(c,r));if(o.tl&&U.timelapse)await U.timelapse();if(o.post&&U.post)await U.post(c);U.unsaved=false;then?.()};
+$('#shr').onclick=()=>{U.afterSave=null;saveDlg()};
 $('#clL').onclick=()=>ask('Clear this layer?','Everything on the current layer is removed. Undo brings it back.','Clear layer',()=>wipe('layer'));$('#clA').onclick=()=>ask('Clear all layers?','All drawing is removed, the paper stays. Undo brings it back.','Clear all',()=>wipe('all'));
 /* export: always signed – signature pad (vector strokes), placed bottom right with a margin; exported as seen (flipped view = flipped PNG) */
 const SK='quill.sig',PEN={fine:()=>2.2,ink:p=>1.2+4*p,marker:()=>7};let sg={strokes:[],pen:'ink',col:'#111111'};
@@ -163,12 +192,12 @@ $('#sigok').onclick=()=>{if(!sg.strokes.length)return;try{localStorage.setItem(S
 function picture(sig){const c=E.exportCanvas(View.f,View.fy),x=c.getContext('2d');if(sig){const pts=sg.strokes.flatMap(t=>t.p.map(q=>[q[0],q[1],PEN[t.pen](q[2])/2]));
 const x0=Math.min(...pts.map(q=>q[0]-q[2])),y0=Math.min(...pts.map(q=>q[1]-q[2])),x1=Math.max(...pts.map(q=>q[0]+q[2])),y1=Math.max(...pts.map(q=>q[1]+q[2]));
 const m=Math.round(Math.min(D.w,D.h)*.035),k=Math.min(D.w*.2/(x1-x0||1),D.h*.1/(y1-y0||1));sigDraw(x,sg.strokes,k,D.w-m-(x1-x0)*k-x0*k,D.h-m-(y1-y0)*k-y0*k)}return c}
-function exportPNG(sig){const c=picture(sig);c.toBlob(blob=>{const a=document.createElement('a'),t=new Date(),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(blob);
-a.download=`epil-${U.signed?'game-':''}${String(t.getFullYear()).slice(2)}${z(t.getMonth()+1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);msg('Signed PNG saved');U.unsaved=false;const f=U.afterSave;U.afterSave=null;f?.()},'image/png')}
+function exportPNG(src,done){const c=src instanceof HTMLCanvasElement?src:Papers.apply(picture(src),SV.paper);c.toBlob(blob=>{const a=document.createElement('a'),t=new Date(),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(blob);
+a.download=`epil-${U.signed?'game-':''}${String(t.getFullYear()).slice(2)}${z(t.getMonth()+1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);msg('Signed PNG saved');U.unsaved=false;if(done)return done();const f=U.afterSave;U.afterSave=null;f?.()},'image/png')}
 /* unsaved work: remembered after every change; leaving the picture (a game, closing the tab) offers to save it first */
 U.unsaved=false;E.hook(()=>{if(!U.signed)U.unsaved=true});const hasArt=()=>D.layers.some(l=>!l.paper&&E.has(l));
 U.leaveCanvas=(go,why)=>{if(!U.unsaved||!hasArt())return go();$('#lvp').textContent=why||'Your current picture will be replaced.';const d=$('#lvd');d.showModal();
-$('#lvx').onclick=()=>d.close();$('#lvn').onclick=()=>{d.close();U.unsaved=false;go()};$('#lvs').onclick=()=>{d.close();U.afterSave=go;$('#sv').click()}};
+$('#lvx').onclick=()=>d.close();$('#lvn').onclick=()=>{d.close();U.unsaved=false;go()};$('#lvs').onclick=()=>{d.close();U.afterSave=go;saveDlg()}};
 addEventListener('beforeunload',e=>{if(U.unsaved&&hasArt()){e.preventDefault();e.returnValue=''}});
 Object.assign(U,{sigDraw,PEN,ref,signedPicture:f=>{leaveTf();if(U.signed)return f(picture(false));U.sigThen=f;$('#sig').showModal();sigPad()},fresh:()=>{cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw');ref()},
 signFor(f,title,txt,ok){const h=$('#sig h3'),sm=$('#sig small'),b=$('#sigok'),x=$('#sigx'),old=[h.textContent,sm.textContent,b.textContent];h.textContent=title;sm.textContent=txt;b.textContent=ok;x.hidden=true;

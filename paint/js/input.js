@@ -15,7 +15,7 @@ const tch=()=>[...P.values()].filter(q=>q.t==='touch'),gs=T=>{const[a,b]=T;retur
 const flip=(ax='f')=>{const b=vw.getBoundingClientRect();View.set({[ax]:-View[ax]},b.left+b.width/2,b.top+b.height/2);UI.flipState()};
 vw.onpointerdown=e=>{if(e.target.closest('#gchat,#pu,#pupop,#ghud,#gpls,#panel,#dock,.win,input,textarea,select,button'))return;   /* cards floating on the canvas (chat, shop …) keep their clicks and typing */
 e.preventDefault();vw.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.pointerType});const T=tch();
-if(e.pointerType==='touch'&&T.length>=2){if(mode==='draw')Engine.cancel(),UI.dirty();mode='gest';g=gs(T);return}
+if(e.pointerType==='touch'&&T.length>=2){if(mode==='draw')Engine.cancel(),UI.dirty();if(mode!=='gest')tap={t:performance.now(),g0:gs(T),n:T.length,mv:0};else if(tap)tap.n=Math.max(tap.n,T.length);mode='gest';g=gs(T);return}
 if(mode)return;pid=e.pointerId;if(space||e.button===1){mode='pan';return}if(rot){mode='rot';const b=vw.getBoundingClientRect();rc=[b.left+b.width/2,b.top+b.height/2];ra=Math.atan2(e.clientY-rc[1],e.clientX-rc[0]);return}if(e.button>0)return;
 if(e.shiftKey||e.ctrlKey||e.metaKey){mode='dyn';UI.dyn(e,1);return}
 st={x:e.clientX,y:e.clientY,t:e.timeStamp,p:.45,v:0};const[x,y]=View.toDoc(e.clientX,e.clientY);
@@ -23,11 +23,13 @@ st={x:e.clientX,y:e.clientY,t:e.timeStamp,p:.45,v:0};const[x,y]=View.toDoc(e.cli
 const p0=pr(e,e.clientX,e.clientY,e.timeStamp),md=Input.mod;let o={...UI.opts(),tilt:tilt(e),lift:e.pointerType!=='pen'};if(md){o=md.begin(o,x,y,p0);if(!o)return;if(o.defer){mode='draw';return}}
 if(Engine.begin(x,y,p0,o))mode='draw';UI.dirtyStroke()};
 vw.onpointermove=e=>{const q=P.get(e.pointerId);if(!q)return;
-if(mode==='gest'){q.x=e.clientX;q.y=e.clientY;const T=tch();if(T.length>=2){const n=gs(T);View.set({s:cl(View.s*n.d/g.d,.05,16),r:View.r+(n.a-g.a)*180/Math.PI},g.cx,g.cy,n.cx,n.cy);g=n}return}
+if(mode==='gest'){q.x=e.clientX;q.y=e.clientY;const T=tch();if(T.length>=2){const n=gs(T);if(tap)tap.mv=Math.max(tap.mv,Math.hypot(n.cx-tap.g0.cx,n.cy-tap.g0.cy),Math.abs(n.d-tap.g0.d));View.set({s:cl(View.s*n.d/g.d,.05,16),r:View.r+(n.a-g.a)*180/Math.PI},g.cx,g.cy,n.cx,n.cy);g=n}return}
 if(e.pointerId===pid){if(mode==='pan'){View.x+=e.clientX-q.x;View.y+=e.clientY-q.y;View.apply()}else if(mode==='rot'){const a=Math.atan2(e.clientY-rc[1],e.clientX-rc[0]);View.set({r:View.r+(a-ra)*180/Math.PI},rc[0],rc[1]);ra=a}else if(mode==='dyn')UI.dyn(e);
 else if(mode==='draw'&&!RAW)drawMove(e)}
 q.x=e.clientX;q.y=e.clientY};
-const up=e=>{P.delete(e.pointerId);if(mode==='gest'){if(!P.size)mode=null;return}if(e.pointerId!==pid)return;
+/* a quick tap with two fingers (touch screens): Sketch → eraser, Shade → smudge, and back */
+let tap=null;
+const up=e=>{P.delete(e.pointerId);if(mode==='gest'){if(!P.size){mode=null;if(tap&&tap.n===2&&tap.mv<12&&performance.now()-tap.t<320)UI.swap?.();tap=null}return}if(e.pointerId!==pid)return;
 if(mode==='draw'){const md=Input.mod;if(e.type==='pointerup'){md?.end();Engine.end();md?.after()}else{Engine.cancel();md?.after(true)}UI.dirtyStroke();UI.layers()}if(mode==='dyn')UI.dyn(e,0,1);mode=null};
 /* the pen's points: every in-between point the device reported (coalesced). Where the browser offers it, points arrive
    the moment the pen moves (pointerrawupdate) instead of once per screen frame – less delay between hand and line */

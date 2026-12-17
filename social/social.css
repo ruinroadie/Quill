@@ -1,6 +1,6 @@
 /* Quill Social Hub – profile page. Same colours as the app: dark by default, light when Quill is set to light */
-:root{--bg:#141414;--pill:#1d1d1fe6;--pbd:#ffffff14;--hov:#ffffff12;--tx:#ececec;--mu:#8b8b8b;--ac:#e8762c;--onbg:#e8853a2e;--onfg:#ff9d55;--box:#ffffff0d;--card:#1b1b1d;--psh:0 10px 30px #0008}
-:root[data-theme=light]{--bg:#ebe7de;--pill:#fbfaf6f0;--pbd:#00000012;--hov:#0000000a;--tx:#1d1d1d;--mu:#6c665d;--onbg:#e8762c;--onfg:#fff;--box:#0000000a;--card:#f6f3ec;--psh:0 8px 26px #5a462c24}
+:root{--bg:#141414;--pill:#1d1d1fe6;--pbd:#ffffff14;--hov:#ffffff12;--tx:#ececec;--mu:#8b8b8b;--ac:#b14a44;--onbg:#b9524c2e;--onfg:#e8918b;--box:#ffffff0d;--card:#1b1b1d;--psh:0 10px 30px #0008}
+:root[data-theme=light]{--bg:#ebe7de;--pill:#fbfaf6f0;--pbd:#00000012;--hov:#0000000a;--tx:#1d1d1d;--mu:#6c665d;--onbg:#b14a44;--onfg:#fff;--box:#0000000a;--card:#f6f3ec;--psh:0 8px 26px #5a462c24}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,-apple-system,sans-serif}
 a{color:inherit}

@@ -5,7 +5,7 @@ const T={blur:false};let P={valMode:'gray',guides:false,set:{thirds:true},gridOp
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const IC={val:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',flip:'<path d="M12 3v18M9 7 4 17h5zM15 7l5 10h-5z"/>',
-guides:'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>',blur:'<circle cx="12" cy="12" r="8" stroke-dasharray="2.2 2.6"/><circle cx="12" cy="12" r="3.5"/>',
+guides:'<path d="M1.5 5.5h21v13h-21z" stroke-opacity=".35"/><path d="M1.5 18.5A13 13 0 0 1 14.5 5.5A8 8 0 0 1 22.5 13.5A5 5 0 0 1 17.5 18.5A3 3 0 0 1 14.5 15.5A2 2 0 0 1 16.5 13.5"/>',blur:'<circle cx="12" cy="12" r="8" stroke-dasharray="2.2 2.6"/><circle cx="12" cy="12" r="3.5"/>',
 nav:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><rect x="11" y="10" width="6.5" height="5.5"/>',adj:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',ref:'<rect x="3" y="4" width="18" height="16" rx="1.5"/><circle cx="9" cy="10" r="2"/><path d="m3 18 6-5 4 3 3-2 5 4"/>'};
 const GD=[['thirds','Rule of thirds'],['phi','Golden ratio'],['spiral','Golden spiral'],['diag','Diagonals'],['center','Center'],['grid','Notebook grid']];
 const el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k.startsWith('on')?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...c);return e};
@@ -14,28 +14,28 @@ const range=(lab,min,max,get,set)=>{const i=el('input',{type:'range',min,max}),o
 /* hold-to-peek: tap toggles, holding longer than 350 ms shows it only while held */
 const H={};const press=(k,down)=>{const h=H[k]||(H[k]={});if(down){if(h.t)return;h.t=performance.now();h.was=T[k];T[k]=!T[k]}else{if(!h.t)return;if(performance.now()-h.t>350)T[k]=h.was;h.t=0}sync()};
 const B={},pops=[];
-function tool(id,label,key,tip,popFn,{hold}={}){const b=el('button',{title:tip,'aria-label':label});b.innerHTML=`<svg viewBox="0 0 24 24">${IC[id]}</svg><span>${label}</span><kbd>${key}</kbd>`;
+function tool(id,label,key,tip,popFn,{hold}={}){const b=el('button',{title:tip,'aria-label':label});b.innerHTML=`<svg viewBox="0 0 24 24">${IC[id]}</svg><span>${label}</span>`;
 if(hold){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(id,true)};b.onpointerup=b.onpointercancel=()=>press(id,false)}else b.onclick=()=>act(id);
 const sb=el('div',{class:'sb'},b),g=el('div',{class:'sg'},sb);B[id]=b;
 if(popFn){const p=el('div',{class:'pop',hidden:''},...popFn());const m=el('button',{class:'more',title:label+' options','aria-label':label+' options',onclick:()=>{const h=p.hidden;pops.forEach(q=>q.hidden=true);p.hidden=!h}});sb.append(m);g.append(p);pops.push(p)}
 ($('#st-'+id)||document.body).append(g)}
 const act=id=>{if(id==='flip')Input.flip('f');else if(id==='guides'){P.guides=!P.guides;if(P.guides&&!GD.some(([k])=>P.set[k]))P.set.thirds=true;save();sync()}else if(id==='nav'){P.nav=!P.nav;save();sync()}else if(id==='ref'){P.ref=!P.ref;save();sync()}else if(id==='adj'){P.lutOpen=!P.lutOpen;save();sync()}};
-let flipSeg;tool('flip','Flip H','M','Flip (M or Ctrl/Cmd+F) – mirror the view to spot drawing mistakes with fresh eyes. Your painting is not changed.',
+let flipSeg;tool('flip','Flip H','M','Flip – mirror the view to spot drawing mistakes with fresh eyes. Your painting is not changed.',
 ()=>[el('h4',{},'Mirror'),flipSeg=seg([['f','Horizontal'],['fy','Vertical']],a=>View[a]<0,a=>Input.flip(a),1)]);
 let gSeg,colSeg,gxRows=[],adjHook=null;
 /* fine slider bound to an object key; double-click resets it */
 const DEF={r:0,s:100,x:0,y:0,ev:0,gamma:1,sat:1};
 const rf=(lab,min,max,step,o,k,fmt,after,endless)=>{const i=el('input',{type:'range',min,max,step}),out=el('output',{style:'width:42px'});const mid=()=>{const h=(max-min)/2;i.min=o[k]-h;i.max=+o[k]+h};
 const up=()=>{if(endless&&!i.matches(':active')&&(o[k]<+i.min+1||o[k]>+i.max-1))mid();i.value=o[k];out.textContent=fmt(+o[k])};if(endless)i.onchange=()=>{mid();up()};
-i.oninput=()=>{o[k]=+i.value;if(after)after();save();up();sync()};i.ondblclick=()=>{o[k]=DEF[k];save();up();sync()};up();const r=el('div',{class:'row',title:'Double-click to reset'},el('span',{},lab),i,out);r.up=up;return r};tool('guides','Guide','O','Guides (O) – composition overlays like the rule of thirds and golden ratio. Only shown on screen, never painted or exported.',
+i.oninput=()=>{o[k]=+i.value;if(after)after();save();up();sync()};i.ondblclick=()=>{o[k]=DEF[k];save();up();sync()};up();const r=el('div',{class:'row',title:'Double-click to reset'},el('span',{},lab),i,out);r.up=up;return r};tool('guides','Guide','O','Guides – composition overlays like the rule of thirds and golden ratio. Only shown on screen, never painted or exported.',
 ()=>[el('button',{class:'letter',title:'Turn on the notebook grid and write someone a letter',onclick:()=>{GD.forEach(([q])=>P.set[q]=q==='grid');P.guides=true;save();sync();UI.msg?.('Notebook grid on – write a letter to someone ✉')}},'✉ Write a letter'),el('h4',{},'Show'),gSeg=seg(GD,k=>!!P.set[k],k=>{P.set[k]=!P.set[k];P.guides=GD.some(([q])=>P.set[q]);save();sync()}),
 el('button',{title:'Turn the golden spiral to start in another corner',onclick:()=>{P.spiral=(P.spiral+1)%4;P.set.spiral=P.guides=true;save();sync()}},'↻ Spiral corner'),el('h4',{},'Own composition'),...(gxRows=[rf('Rotate',-180,180,1,P.gx,'r',v=>Math.round(v)+'°'),rf('Scale',25,300,1,P.gx,'s',v=>Math.round(v)+'%'),rf('Move X',-50,50,.5,P.gx,'x',v=>Math.round(v)+'%',0,1),rf('Move Y',-50,50,.5,P.gx,'y',v=>Math.round(v)+'%',0,1)]),el('button',{onclick:()=>{Object.assign(P.gx,{r:0,s:100,x:0,y:0});save();sync()}},'Reset position'),el('small',{},'Move as far as you like – keep sliding, the slider follows. Reset brings it back.'),
 range('Opacity',10,100,()=>P.gridOp,v=>{P.gridOp=v;save();sync()}),el('h4',{},'Line color'),colSeg=seg([['auto','Auto'],['light','Light'],['dark','Dark'],['accent','Accent']],v=>P.gridCol===v,v=>{P.gridCol=v;save();sync()})]);
-tool('blur','Blur','Q','Blur check (Q) – like squinting at your painting: shows whether the big shapes still read. Tap to toggle, hold to peek.',
+tool('blur','Blur','Q','Blur check – like squinting at your painting: shows whether the big shapes still read. Tap to toggle, hold to peek.',
 ()=>[range('Strength',2,20,()=>P.blurAmt,v=>{P.blurAmt=v;T.blur=true;sync()}),el('small',{},'Details disappear – what remains is your composition.')],{hold:1});
-tool('adj','Viewer','V','Viewer (V) – slides in a strip below the toolbar with exposure and gamma, like Nuke’s viewer. A preview only: your drawing and the export never change.');
-tool('nav','Navigator','N','Navigator (N) – opens a small window with the whole canvas. Click or drag in it to move the view; drag its title to move it, its corner to resize it.');
-tool('ref','Reference','P','Reference (P) – a window for reference pictures: load, paste or drop images, mirror them or check their values.');
+tool('adj','Viewer','V','Viewer – slides in a strip below the toolbar with exposure and gamma, like Nuke’s viewer. A preview only: your drawing and the export never change.');
+tool('nav','Navigator','N','Navigator – opens a small window with the whole canvas. Click or drag in it to move the view; drag its title to move it, its corner to resize it.');
+tool('ref','Reference','P','Reference – a window for reference pictures: load, paste or drop images, mirror them or check their values.');
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sg'))pops.forEach(p=>p.hidden=true)});
 /* golden spiral, built in a unit square from quarter arcs, then stretched/turned to the canvas */
 const spiralPath=()=>{const F=1.6180339887;let x=0,y=0,W=1,Hh=1,d='M0 1',l='';

@@ -7,9 +7,12 @@ $('#acc').onclick=async e=>{const u=Hub.user;if(!u){if(await Hub.signIn())U.msg(
   if(e.shiftKey){await Hub.signOut();U.msg('Signed out');return}window.open(Hub.profileUrl(u.name),'_blank','noopener')};
 Hub.me();   // refresh the name shown, and notice a login that has run out
 /* Share → Post to your profile */
+/* Sign & save → post: opens the title/text dialog for a finished picture; resolves when the dialog closes */
+U.post=async c=>{if(!Hub.user&&!await Hub.signIn())return;show(c);await new Promise(r=>d.addEventListener('close',r,{once:true}))};
 $('#pst').onclick=async()=>{if(!U.signedPicture)return U.msg('The app was just updated – please reload the page');if(!Hub.user&&!await Hub.signIn())return;
-  U.signedPicture(c=>{pic=c;$('#psti').src=c.toDataURL('image/jpeg',.6);$('#pste').textContent='';$('#psto').disabled=false;$('#psto').textContent='Publish';
-    $('#pstu').innerHTML=`Appears on <b>@${Hub.esc(Hub.user.name)}</b>’s profile. You can edit, hide or delete it there any time.`;d.showModal();$('#pstt').focus()})};
+  U.signedPicture(show)};
+function show(c){pic=c;$('#psti').src=c.toDataURL('image/jpeg',.6);$('#pste').textContent='';$('#psto').disabled=false;$('#psto').textContent='Publish';
+    $('#pstu').innerHTML=`Appears on <b>@${Hub.esc(Hub.user.name)}</b>’s profile. You can edit, hide or delete it there any time.`;d.showModal();$('#pstt').focus()}
 $('#pstx').onclick=()=>d.close();
 $('#psto').onclick=async()=>{if(!pic)return;const b=$('#psto');b.disabled=true;b.textContent='Publishing…';$('#pste').textContent='';
   try{const g=Game.get(),r=await Hub.post(pic,{title:$('#pstt').value.trim(),caption:$('#pstc').value.trim(),hidden:$('#psth').checked,game:g?.mode||''});

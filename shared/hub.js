@@ -26,10 +26,10 @@ const appUrl=(from='')=>`${from}../paint/index.html${GS?'?gs='+encodeURIComponen
 const css=`#hubd{width:min(380px,92vw);border:1px solid var(--pbd,#ffffff22);border-radius:18px;background:var(--pill,#1d1d1f);color:var(--tx,#e8e8e8);padding:22px 22px 18px;box-shadow:0 20px 60px #0009;font:14px/1.45 Inter,system-ui,sans-serif}
 #hubd::backdrop{background:#0008;backdrop-filter:blur(3px)}#hubd h3{margin:0 0 4px;font-size:18px}#hubd p{margin:0 0 14px;color:var(--mu,#999);font-size:12.5px}
 #hubd .tabs{display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--hov,#ffffff12);margin-bottom:16px}#hubd .tabs button{flex:1;border:0;border-radius:999px;padding:7px 0;background:none;color:inherit;font:inherit;cursor:pointer}
-#hubd .tabs button.on{background:var(--onbg,#e8853a33);color:var(--onfg,#ff9d55)}#hubd label{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu,#999);margin:10px 0 4px}
+#hubd .tabs button.on{background:var(--onbg,#b9524c33);color:var(--onfg,#e8918b)}#hubd label{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu,#999);margin:10px 0 4px}
 #hubd input{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:1px solid var(--pbd,#ffffff22);background:var(--box,#ffffff0d);color:inherit;font:inherit}
 #hubd .er{color:#ff7b6b;font-size:12.5px;min-height:18px;margin-top:10px}#hubd .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
-#hubd .row button{border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer;background:var(--hov,#ffffff14);color:inherit}#hubd .row .go{background:#e8762c;color:#fff;font-weight:600}
+#hubd .row button{border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer;background:var(--hov,#ffffff14);color:inherit}#hubd .row .go{background:#b14a44;color:#fff;font-weight:600}
 #hubd small{display:block;color:var(--mu,#999);font-size:11.5px;margin-top:12px}#hubd [hidden]{display:none}`;
 let dlg=null;
 function signIn(mode='in'){return new Promise(res=>{

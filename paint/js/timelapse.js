@@ -39,5 +39,6 @@ const ext=blob.type.includes('mp4')?'mp4':'webm',a=document.createElement('a'),t
 a.download=`epil-timelapse-${String(t.getFullYear()).slice(2)}${z(t.getMonth()+1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);
 U.msg(`Timelapse saved · ${(blob.size/1048576).toFixed(1)} MB`+(ext==='webm'?' · WebM – this browser cannot make MP4':''))}
 catch(e){console.error(e);U.msg('The timelapse could not be made')}finally{busy=false;if(d.open)d.close()}}
-q('#tl').onclick=make;q('#tlx').onclick=()=>stop=true;q('#tld').oncancel=e=>{e.preventDefault();stop=true};
+q('#tl').onclick=make;UI.timelapse=make;   /* used by Sign & save */
+q('#tlx').onclick=()=>stop=true;q('#tld').oncancel=e=>{e.preventDefault();stop=true};
 return{make,count:()=>fr.length}})();

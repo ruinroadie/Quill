@@ -4,7 +4,7 @@ Der Nutzer ist Einsteiger: Erklärungen auf Deutsch, kurz und ohne Fachjargon.
 
 ## Aufbau
 - `paint/` – Quill, die Mal-App. **Bauplan: `paint/VISION.md`** – vor jeder Paint-Arbeit lesen. Aufgeteilt, damit Malen und Spiele getrennt bearbeitet werden können – nur die Dateien lesen, die die Aufgabe betrifft:
-  - Malen: `index.html` (Grundgerüst), `css/quill.css`, `js/engine.js` (Pinsel, Ebenen, Striche), `js/input.js` (Ansicht, Stift/Maus), `js/studio.js` (Maler-Hilfen), `js/ui.js` (Bedienung, Speichern, Unterschrift), `js/timelapse.js`.
+  - Malen: `index.html` (Grundgerüst), `css/quill.css`, `js/engine.js` (Pinsel, Ebenen, Striche), `js/input.js` (Ansicht, Stift/Maus), `js/studio.js` (Maler-Hilfen), `js/ui.js` (Bedienung, Speichern, Unterschrift, New-/Sign-&-save-Dialoge), `js/papers.js` (Papier-Texturen beim Speichern), `js/timelapse.js`.
   - Spiele: `js/game.js` (bringt sein HTML selbst mit), `css/game.css`, Server in `game-server/`.
   - Power-ups (Speedpaint): `js/powerups.js` + `css/powerups.css` – hängt nur an `Game.listen/send` und den Malhaken `Input.mod` (Pinsel/Punkte eines Strichs ändern), `View.j` (Ansicht wackeln/zoomen) und `Studio.fx` (Ansichtsfilter).
   - Schnittstelle zwischen beiden (nur hier müssen Malen und Spiele zusammenpassen): `Engine.onStroke/replay/group/hook/lock/clear`, Strich-Format `{l,o,seed,pts}`, und die UI-Haken `UI.onClear/onWiped/leaveCanvas/signFor/fresh/msg`. Ändert eine Paint-Aufgabe nur das Aussehen der Pinsel, sind die Spiele nicht betroffen; ändert sie das Strich-Format oder diese Funktionen, kurz `game.js` prüfen.

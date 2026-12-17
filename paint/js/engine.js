@@ -11,11 +11,11 @@ const LIM=60;
 const BR=[{n:'Pencil',kind:'pencil',wr:.07,wa:.16,follow:1,flat:.82,h:.95,sp:.08,grain:1.15,ps:.8,po:.88,cv:1.75,sz:7,fl:.85,tooth:.78,tp:.5,rgb:[62,62,70]},
 {n:'Charcoal',kind:'coal',wr:.06,wa:.22,h:.4,sp:.1,grain:2,ps:.55,po:.82,cv:1.25,sz:30,fl:.6,tooth:.88,tp:.35,rgb:[30,28,28]},
 {n:'Nib Pen',kind:'ink',wr:.09,wa:.06,h:1,sp:.04,asp:.38,nib:-.6,ps:.92,po:.1,sz:12,fl:1,rgb:[14,14,20]},
-/* broad felt marker with a square chisel tip in 18 % grey; its layer is multiplied onto the picture, so the paper and the charcoal show through
-   and every stroke laid over another gets darker – like a real marker. Fast strokes run a little dry and streaky */
-{n:'Felt Marker',kind:'marker',wr:.03,wa:.12,h:1,sp:.04,asp:.32,nib:-.78,rect:1,ps:.12,po:.1,sz:46,fl:1,dry:.3,rgb:[118,118,118]}];
+/* broad felt marker with a square chisel tip in 75 % grey; its layer is multiplied onto the picture, so the charcoal shows through.
+   Strokes inside the marker layer do not stack: where two strokes overlap it stays at 75 % (no doubled shapes). Fast strokes run a little dry and streaky */
+{n:'Felt Marker',kind:'marker',wr:.03,wa:.12,h:1,sp:.04,asp:.32,nib:-.78,rect:1,ps:.12,po:.1,sz:46,fl:1,dry:.3,rgb:[64,64,64]}];
 const MUL=l=>l.key==='mark';   /* the marker layer's blend mode: multiply */
-const STAGES=[{k:'sketch',name:'Sketch',verb:'Sketch with the pencil',bi:0},{k:'shade',name:'Shade',verb:'Shade with charcoal',bi:1},{k:'mark',name:'Marker',verb:'Lay grey tones with the felt marker – they darken where they overlap',bi:3},{k:'ink',name:'Ink',verb:'Ink with the nib pen',bi:2}];
+const STAGES=[{k:'sketch',name:'Sketch',verb:'Sketch with the pencil',bi:0},{k:'shade',name:'Shade',verb:'Shade with charcoal',bi:1},{k:'mark',name:'Marker',verb:'Lay grey tones with the felt marker – overlaps stay even',bi:3},{k:'ink',name:'Ink',verb:'Ink with the nib pen',bi:2}];
 /* paper: one seamless 512 px tile, made once from seeded noise – color for the base layer, "tooth" for pencil and charcoal */
 const PAPER=(()=>{const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),h=new Float32Array(N*N);let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 for(const[cell,amp]of[[128,.35],[64,.3],[32,.45],[16,.6],[8,.75],[4,.6],[2,.45]]){const g=N/cell,G=Array.from({length:g*g},rnd),sm=t=>t*t*(3-2*t);
@@ -32,7 +32,7 @@ let rr=Math.random;const seeded=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^
 const dcv=cv(8,8),dcx=dcv.getContext('2d'),TP={};const buf=cv(1,1),scr=cv(1,1);let bx,sx,H=[],hi=0,S=null;const hooks=[],onCommit=()=>hooks.forEach(f=>f());
 /* steps: one medium after the other (kept for a future mode) – off: all four media are free from the start */
 let stepMode=false;
-const paper=l=>{l.x.save();l.x.fillStyle=l.x.createPattern(PAPER.color,'repeat');l.x.fillRect(0,0,D.w,D.h);l.x.restore()};
+const paper=l=>{l.x.fillStyle='#fff';l.x.fillRect(0,0,D.w,D.h)};   /* plain white sheet – a paper texture can be chosen when saving */
 const mk=(name,key)=>{const c=cv(D.w,D.h);return{c,x:c.getContext('2d'),name,key,vis:true,op:1}};
 function reset(w,h){D.w=w;D.h=h;buf.width=scr.width=w;buf.height=scr.height=h;bx=buf.getContext('2d');sx=scr.getContext('2d');D.sel=null;D.reached=stepMode?0:3;D.gclip=null;D.top=cv(w,h);D.groups=[];
 const pa=mk('Paper','paper');pa.paper=true;paper(pa);D.layers=[pa,...STAGES.map(t=>mk(t.name,t.k))];D.act=D.layers[1];H=[];hi=0}
@@ -99,16 +99,16 @@ function end(){const s=S;if(!s)return;if(s.lift&&!s.ex&&s.last&&(s.dist||0)>2)ta
 if(s.sm||s.rub){FR[0]=Math.min(FR[0],x);FR[1]=Math.min(FR[1],y);FR[2]=Math.max(FR[2],x+w);FR[3]=Math.max(FR[3],y+h);push([{k:'p',l:s.l,x,y,w,h,b:crop(s.before,x,y,w,h),a:crop(s.l.c,x,y,w,h)}]);onCommit();return}
 if(s.b.dry&&!s.er){const lv=Math.round(cl(s.b.dry+Math.min(.35,(s.vs||0)/(s.vn||1)*.15),0,.9)*10)/10,pt=TP['m'+lv]||(TP['m'+lv]=bx.createPattern(PAPER.tooth(lv),'repeat'));   /* felt on paper: the grain shows through, more when the marker runs fast and dry */
 pt.setTransform(new DOMMatrix());bx.save();bx.globalCompositeOperation='destination-in';bx.fillStyle=pt;bx.fillRect(x,y,w,h);bx.restore()}
-const c=s.l.x,bf=crop(s.l.c,x,y,w,h);FR[0]=Math.min(FR[0],x);FR[1]=Math.min(FR[1],y);FR[2]=Math.max(FR[2],x+w);FR[3]=Math.max(FR[3],y+h);c.save();c.globalAlpha=s.o;c.globalCompositeOperation=s.er?'destination-out':MUL(s.l)?'multiply':'source-over';c.drawImage(buf,x,y,w,h,x,y,w,h);c.restore();bx.clearRect(x,y,w,h);
+const c=s.l.x,bf=crop(s.l.c,x,y,w,h);FR[0]=Math.min(FR[0],x);FR[1]=Math.min(FR[1],y);FR[2]=Math.max(FR[2],x+w);FR[3]=Math.max(FR[3],y+h);c.save();c.globalAlpha=s.o;c.globalCompositeOperation=s.er?'destination-out':'source-over';c.drawImage(buf,x,y,w,h,x,y,w,h);c.restore();bx.clearRect(x,y,w,h);
 push([{k:'p',l:s.l,x,y,w,h,b:bf,a:crop(s.l.c,x,y,w,h)}]);onCommit()}
 function cancel(){if(!S)return;markAll();rr=Math.random;if(S.sm||S.rub){S.l.x.clearRect(0,0,D.w,D.h);S.l.x.drawImage(S.before,0,0)}bx.clearRect(0,0,D.w,D.h);S=null}
 function render(ctx){FR[0]=FR[1]=1e9;FR[2]=FR[3]=-1e9;ctx.clearRect(0,0,D.w,D.h);D.layers.forEach((l,i)=>{if(!l.vis)return;let src=l.c;
-if(S&&S.l===l){sx.globalCompositeOperation='copy';sx.drawImage(l.c,0,0);sx.globalCompositeOperation=S.er?'destination-out':MUL(l)?'multiply':'source-over';sx.globalAlpha=S.o;sx.drawImage(buf,0,0);sx.globalAlpha=1;sx.globalCompositeOperation='source-over';src=scr}
+if(S&&S.l===l){sx.globalCompositeOperation='copy';sx.drawImage(l.c,0,0);sx.globalCompositeOperation=S.er?'destination-out':'source-over';sx.globalAlpha=S.o;sx.drawImage(buf,0,0);sx.globalAlpha=1;sx.globalCompositeOperation='source-over';src=scr}
 ctx.globalAlpha=l.op;ctx.globalCompositeOperation=MUL(l)?'multiply':'source-over';ctx.drawImage(src,0,0);if(!l.paper)for(const g of D.groups)ctx.drawImage(g.layers[i].c,0,0)});ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if(D.top)ctx.drawImage(D.top,0,0)}
 /* while painting: draw again only the small area the brush touched since the last frame */
 function renderPart(ctx){if(FR[2]<FR[0])return;const x=Math.max(0,Math.floor(FR[0])-2),y=Math.max(0,Math.floor(FR[1])-2),w=Math.min(D.w,Math.ceil(FR[2])+2)-x,h=Math.min(D.h,Math.ceil(FR[3])+2)-y;FR[0]=FR[1]=1e9;FR[2]=FR[3]=-1e9;if(w<=0||h<=0)return;
 ctx.clearRect(x,y,w,h);D.layers.forEach((l,i)=>{if(!l.vis)return;let src=l.c;
-if(S&&S.l===l){sx.clearRect(x,y,w,h);sx.drawImage(l.c,x,y,w,h,x,y,w,h);sx.globalCompositeOperation=S.er?'destination-out':MUL(l)?'multiply':'source-over';sx.globalAlpha=S.o;sx.drawImage(buf,x,y,w,h,x,y,w,h);sx.globalAlpha=1;sx.globalCompositeOperation='source-over';src=scr}
+if(S&&S.l===l){sx.clearRect(x,y,w,h);sx.drawImage(l.c,x,y,w,h,x,y,w,h);sx.globalCompositeOperation=S.er?'destination-out':'source-over';sx.globalAlpha=S.o;sx.drawImage(buf,x,y,w,h,x,y,w,h);sx.globalAlpha=1;sx.globalCompositeOperation='source-over';src=scr}
 ctx.globalAlpha=l.op;ctx.globalCompositeOperation=MUL(l)?'multiply':'source-over';ctx.drawImage(src,x,y,w,h,x,y,w,h);if(!l.paper)for(const g of D.groups)ctx.drawImage(g.layers[i].c,x,y,w,h,x,y,w,h)});
 ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if(D.top)ctx.drawImage(D.top,x,y,w,h,x,y,w,h)}
 const markAll=()=>{FR[0]=0;FR[1]=0;FR[2]=D.w;FR[3]=D.h};
