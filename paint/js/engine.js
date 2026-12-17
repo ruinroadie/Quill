@@ -126,7 +126,7 @@ function preview(i,c,rgb){const W=c.width,H=c.height,sv=[bx,S],k=cv(W,H);bx=k.ge
 S={l:null,b,sz:cl(b.sz*.55,H*.14,H*.5),o:1,fl:b.fl||1,rgb,last:null,rem:0,bb:[0,0,0,0],load:1,v:.3,tilt:0};
 for(let j=0;j<=80;j++){const u=j/80;move(W*.06+u*W*.88,H/2+Math.sin(u*Math.PI*2)*H*.24,.25+.75*Math.sin(u*Math.PI),.3)}
 const x=c.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(k,0,0);[bx,S]=sv}
-const has=l=>{const t=cv(64,80),x=t.getContext('2d');x.drawImage(l.c,0,0,64,80);const d=x.getImageData(0,0,64,80).data;for(let i=3;i<d.length;i+=4)if(d[i]>8)return true;return false};
+const has=l=>{const t=cv(200,250),x=t.getContext("2d");x.drawImage(l.c,0,0,200,250);const d=x.getImageData(0,0,200,250).data;for(let i=3;i<d.length;i+=4)if(d[i]>1)return true;return false};   /* fine enough that a single thin pencil line counts */
 reset(1600,2000);
 /* multiplayer: redraw another player's stroke exactly, inside that player's strip */
 /* tf = {ox,oy,k}: place a panel somewhere else on the page and scale it (Sweepcomic) */

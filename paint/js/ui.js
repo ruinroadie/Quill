@@ -148,8 +148,10 @@ $('#rv').onclick=()=>View.fit();
 const wipe=v=>{leaveTf();const sc=U.onClear?.(v)||v;E.clear(sc);if(sc.startsWith('new')){U.unsaved=false;cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw')}else U.onWiped?.(sc==='all'?D.layers.map((l,i)=>i).filter(i=>i):[D.layers.indexOf(D.act)]);ref()};
 /* New: 1 keep this one? → 2 sign & save (optional) → 3 fresh sheet, 4:5 small or large – the same shape for everyone */
 const sheet=()=>$('#dg').showModal();
-$('#cl').onclick=()=>{leaveTf();if(!hasArt()||!U.unsaved&&!U.signed)return sheet();const c=picture(false),t=document.createElement('canvas'),k=240/c.width;t.width=240;t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);$('#nwi').src=t.toDataURL();$('#nwd').showModal()};
-$('#nwy').onclick=()=>{$('#nwd').close();U.afterSave=sheet;saveDlg()};$('#nwn').onclick=()=>{$('#nwd').close();sheet()};
+/* "Keep this one?" – asked before New and when you go into a game (there the lobby is already open behind it) */
+let nwGo=null;const keepAsk=(why,go)=>{const c=picture(false),t=document.createElement('canvas'),k=240/c.width;t.width=240;t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);$('#nwi').src=t.toDataURL();$('#nwp').textContent=why;nwGo=go;$('#nwd').showModal()};
+$('#cl').onclick=()=>{leaveTf();if(!hasArt()||!U.unsaved&&!U.signed)return sheet();keepAsk('You are starting a new sheet.',sheet)};
+$('#nwy').onclick=()=>{$('#nwd').close();U.afterSave=nwGo;saveDlg()};$('#nwn').onclick=()=>{$('#nwd').close();nwGo?.()};
 $('#dg').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{$('#dg').close();wipe(b.dataset.v)});$('#dc').onclick=()=>$('#dg').close();
 /* Sign & save: signature, a paper laid over the picture, and any mix of PNG, timelapse video and a post on your page */
 const SVK='epil.save',SV={paper:'Plain',out:{png:true,tl:false,post:false}};try{Object.assign(SV,JSON.parse(localStorage.getItem(SVK)||'{}'))}catch(e){}
@@ -196,8 +198,7 @@ function exportPNG(src,done){const c=src instanceof HTMLCanvasElement?src:Papers
 a.download=`epil-${U.signed?'game-':''}${String(t.getFullYear()).slice(2)}${z(t.getMonth()+1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);msg('Signed PNG saved');U.unsaved=false;if(done)return done();const f=U.afterSave;U.afterSave=null;f?.()},'image/png')}
 /* unsaved work: remembered after every change; leaving the picture (a game, closing the tab) offers to save it first */
 U.unsaved=false;E.hook(()=>{if(!U.signed)U.unsaved=true});const hasArt=()=>D.layers.some(l=>!l.paper&&E.has(l));
-U.leaveCanvas=(go,why)=>{if(!U.unsaved||!hasArt())return go();$('#lvp').textContent=why||'Your current picture will be replaced.';const d=$('#lvd');d.showModal();
-$('#lvx').onclick=()=>d.close();$('#lvn').onclick=()=>{d.close();U.unsaved=false;go()};$('#lvs').onclick=()=>{d.close();U.afterSave=go;saveDlg()}};
+U.leaveCanvas=(go,why)=>{if(!U.unsaved||!hasArt())return go();keepAsk(why||'Your current picture will be replaced.',go)};
 addEventListener('beforeunload',e=>{if(U.unsaved&&hasArt()){e.preventDefault();e.returnValue=''}});
 Object.assign(U,{sigDraw,PEN,ref,signedPicture:f=>{leaveTf();if(U.signed)return f(picture(false));U.sigThen=f;$('#sig').showModal();sigPad()},fresh:()=>{cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw');ref()},
 signFor(f,title,txt,ok){const h=$('#sig h3'),sm=$('#sig small'),b=$('#sigok'),x=$('#sigx'),old=[h.textContent,sm.textContent,b.textContent];h.textContent=title;sm.textContent=txt;b.textContent=ok;x.hidden=true;

@@ -7,9 +7,9 @@
 <script>/* dev phase: any error shows as a red box at the top left, so it can be reported */
 (()=>{const show=t=>{let b=document.getElementById("errbox");if(!b){b=document.createElement("div");b.id="errbox";b.style.cssText="position:fixed;left:10px;top:10px;z-index:2147483647;max-width:min(560px,90vw);background:#b3261e;color:#fff;font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px 30px 10px 12px;border-radius:8px;box-shadow:0 6px 20px #0008;white-space:pre-wrap;user-select:text";b.onclick=e=>{if(e.target===b.firstChild)b.remove()};b.innerHTML="<span style=\"position:absolute;right:8px;top:4px;cursor:pointer;font-size:16px\">×</span>";(document.body||document.documentElement).append(b)}b.append(t+"\n")};
 addEventListener("error",e=>show("Error: "+e.message+"  ("+(e.filename||"").split("/").pop()+":"+e.lineno+")"));addEventListener("unhandledrejection",e=>show("Error: "+(e.reason&&e.reason.message||e.reason)))})();</script>
-<link rel="stylesheet" href="css/quill.css?v=2612171615">
-<link rel="stylesheet" href="css/game.css?v=2612171615">
-<link rel="stylesheet" href="css/powerups.css?v=2612171615"></head><body>
+<link rel="stylesheet" href="css/quill.css?v=2612171644">
+<link rel="stylesheet" href="css/game.css?v=2612171644">
+<link rel="stylesheet" href="css/powerups.css?v=2612171644"></head><body>
 <div id="bar">
 <div class="pill" id="pl"><button class="logo" id="lgo" title="empty paper is lava"><span class="wm" aria-label="empty paper is lava"><i>empty paper</i><i>is <em>lava</em></i></span></span></button><button id="play" title="Modes – draw together with friends: Free roaming, Classic Speedpaint, Foldink Character, Sweepcomic"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.6"/><circle cx="16.5" cy="9.5" r="2.1"/><path d="M3.5 18.5c.6-3 2.4-4.5 4.5-4.5s3.9 1.5 4.5 4.5M14 14.3c2.3-.4 4.3.9 5 4.2"/></svg><span>Modes</span></button><button id="cl" title="New canvas – start a fresh sheet of paper"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12.5 11v6M9.5 14h6"/></svg><span>New</span></button><i class="sep"></i><button id="shr" class="ic" title="Save &amp; share – picture, timelapse video or a post on your page"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><small id="ver">EPIL · build <span id="build">local</span> · © 2026 Eike Oetjen</small><div id="who"><b id="nk" title="Your nickname – opens your profile"></b><div id="nkl"></div></div><div id="legacy" hidden><div class="mw"><button id="mnu" title="Menu – new canvas, layers, viewer, layout and settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
 <div class="pop menu" id="menu" hidden><div class="mh"><span class="wm" aria-label="empty paper is lava"><i>empty paper</i><i>is <em>lava</em></i></span><div><small>EPIL · draw · shade · ink</small></div></div>
@@ -47,7 +47,7 @@ addEventListener("error",e=>show("Error: "+e.message+"  ("+(e.filename||"").spli
 <filter id="nt3" color-interpolation-filters="sRGB"><feColorMatrix values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="discrete" tableValues="0 .5 1"/><feFuncG type="discrete" tableValues="0 .5 1"/><feFuncB type="discrete" tableValues="0 .5 1"/></feComponentTransfer></filter>
 <filter id="nt5" color-interpolation-filters="sRGB"><feColorMatrix values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="discrete" tableValues="0 .25 .5 .75 1"/><feFuncG type="discrete" tableValues="0 .25 .5 .75 1"/><feFuncB type="discrete" tableValues="0 .25 .5 .75 1"/></feComponentTransfer></filter>
 </svg>
-<dialog id="nwd" class="bold"><img id="nwi" class="tilt" alt=""><h2>Keep this one?</h2><p>You are starting a new sheet.</p><button id="nwy" class="pri">Save it</button><button id="nwn" class="gho">Let it go</button></dialog>
+<dialog id="nwd" class="bold"><img id="nwi" class="tilt" alt=""><h2>Keep this one?</h2><p id="nwp">You are starting a new sheet.</p><button id="nwy" class="pri">Save it</button><button id="nwn" class="gho">Let it go</button></dialog>
 <dialog id="dg" class="bold"><h2>Fresh sheet.</h2><p>Same shape for everyone.</p><div class="sheets"><button data-v="new1600x2000"><i style="width:74px;height:92px"></i><b>Small</b></button><button data-v="new2400x3000"><i style="width:96px;height:120px"></i><b>Large</b></button></div><button id="dc" class="gho">Cancel</button></dialog>
 <dialog id="svd" class="bold wide"><h2>Sign &amp; save.</h2><canvas id="svp"></canvas><button id="svs" class="lnk">✎ Change signature</button><div class="strip" id="svpp"></div>
 <div class="go"><button class="tg" data-o="png" title="PNG picture"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg></button><button class="tg" data-o="tl" title="Timelapse video"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg></button><button class="tg" data-o="post" title="Post to your page"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13v6h14v-6"/></svg></button><button id="svo" class="pri">Save</button></div><small id="svh"></small><button id="svx" class="gho">Back</button></dialog>
@@ -55,7 +55,7 @@ addEventListener("error",e=>show("Error: "+e.message+"  ("+(e.filename||"").spli
 
 
 <dialog id="tld"><h3>Timelapse</h3><p id="tlp">Getting ready…</p><progress id="tlb" max="1" value="0"></progress><div class="row end" style="margin-top:14px"><button id="tlx">Cancel</button></div></dialog>
-<dialog id="lvd"><h3>Leave your picture?</h3><p id="lvp"></p><small>Save it first as a signed PNG, or let it go.</small><div class="row end" style="margin-top:14px"><button id="lvx">Cancel</button><span style="flex:1"></span><button id="lvn">Don’t save</button><button id="lvs" class="on">Save PNG</button></div></dialog>
+
 <dialog id="ask"><h3 id="askt"></h3><p id="askp"></p><div class="row end" style="margin-top:14px"><button id="askn">Cancel</button><button id="asky" class="on">OK</button></div></dialog>
 <dialog id="pstd"><h3>Post to your profile</h3><div class="pstw"><img id="psti" alt=""><div class="pstf"><label>Title</label><input id="pstt" maxlength="80" placeholder="Give it a name"><label>Text</label><textarea id="pstc" rows="4" maxlength="1000" placeholder="What is it about? (optional)"></textarea>
 <label class="ck"><input type="checkbox" id="psth"> Only visible to me for now</label><small id="pstu"></small></div></div><div class="er" id="pste"></div>
@@ -68,13 +68,13 @@ addEventListener("error",e=>show("Error: "+e.message+"  ("+(e.filename||"").spli
 <dialog id="cal"><h3>Calibrate the centimeter grid</h3><small>Hold a bank card (85.6 × 54 mm) against the screen and move the slider until the orange outline matches the card exactly.</small>
 <div id="card"></div><div class="row"><span>1 cm =</span><input type="range" id="calr" min="20" max="90" step="0.1"><output id="calv" style="width:56px"></output></div>
 <div class="row end" style="margin-top:14px"><button id="calx">Reset</button><button id="calok" class="on">Done</button></div></dialog>
-<script src="js/engine.js?v=2612171615"></script>
-<script src="js/input.js?v=2612171615"></script>
-<script src="js/studio.js?v=2612171615"></script>
-<script src="js/papers.js?v=2612171615"></script>
-<script src="js/ui.js?v=2612171615"></script>
-<script src="js/timelapse.js?v=2612171615"></script>
-<script src="js/game.js?v=2612171615"></script><script src="js/powerups.js?v=2612171615"></script>
-<script src="../shared/hub.js?v=2612171615"></script>
-<script src="js/publish.js?v=2612171615"></script>
+<script src="js/engine.js?v=2612171644"></script>
+<script src="js/input.js?v=2612171644"></script>
+<script src="js/studio.js?v=2612171644"></script>
+<script src="js/papers.js?v=2612171644"></script>
+<script src="js/ui.js?v=2612171644"></script>
+<script src="js/timelapse.js?v=2612171644"></script>
+<script src="js/game.js?v=2612171644"></script><script src="js/powerups.js?v=2612171644"></script>
+<script src="../shared/hub.js?v=2612171644"></script>
+<script src="js/publish.js?v=2612171644"></script>
 </body></html>
