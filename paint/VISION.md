@@ -127,6 +127,7 @@ Stil: dunkles, sachliches Studio-Design angelehnt an Foundry Nuke (graue Fläche
 ### Stufe 4 – später
 - Perspektiv-Hilfen (1-/2-/3-Punkt) mit Einrasten, Symmetrie-Malen.
 - Erweiterte Pinsel, Druck-/Neigungskurven pro Stift.
+- ✅ **Hub-Knopf** (18.12.2026): oben neben Modes führt „Hub“ zur Hub-Vorschau (`social/hub.html`), vorher wie bei New „Keep this one?“. Paint bleibt immer der Startpunkt.
 - Verbindung zum **Social Hub** (Ideen: Referenzen/Paletten teilen, Challenges, Feedback-Overlays). Schnittstelle zuerst definieren, dann bauen.
 
 ## 5. Technische Weichen

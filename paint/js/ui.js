@@ -126,7 +126,7 @@ $('#tth').onclick=()=>{setQ('theme',Q.theme==='dark'?'light':'dark');brushUI()};
 $('#sgr').onchange=()=>setQ('grid',$('#sgr').checked);$('#bgr').onclick=()=>$('#sgr').click();$('#bam').onclick=()=>$('#samb').click();
 /* clock: the local time, top right */
 /* the wordmark pill is φ times as wide as its neighbour “Modes” – the text sits left, the rest is calm space */
-const gold=()=>{const b=$('#lgo'),m=$('#play').offsetWidth;b.style.width='';b.style.width=Math.max(b.scrollWidth+18,Math.round(m*1.618))+'px'};addEventListener('resize',gold);requestAnimationFrame(gold);document.fonts?.ready.then(gold);
+const gold=()=>{const b=$('#lgo'),m=$('#hub').offsetWidth;b.style.width='';b.style.width=Math.max(b.scrollWidth+18,Math.round(m*1.618))+'px'};addEventListener('resize',gold);requestAnimationFrame(gold);document.fonts?.ready.then(gold);
 const clk=()=>{const t=new Date();$('#clk').textContent=t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('#clk').dateTime=t.toISOString()};clk();setInterval(clk,10000);U.ambDirty=()=>ambDirty();$('#samb').onchange=()=>{setQ('amb',$('#samb').checked);amb()};
 /* Ambient light: soft orange blobs behind the canvas that waver slowly (pure CSS); here only their position follows the view */
 const amb=U.amb=()=>{},ambDirty=()=>{};
@@ -199,6 +199,8 @@ a.download=`epil-${U.signed?'game-':''}${String(t.getFullYear()).slice(2)}${z(t.
 /* unsaved work: remembered after every change; leaving the picture (a game, closing the tab) offers to save it first */
 U.unsaved=false;E.hook(()=>{if(!U.signed)U.unsaved=true});const hasArt=()=>D.layers.some(l=>!l.paper&&E.has(l));
 U.leaveCanvas=(go,why)=>{if(!U.unsaved||!hasArt())return go();keepAsk(why||'Your current picture will be replaced.',go)};
+/* Hub: the Social Hub opens in this tab – an unsaved picture gets the same "Keep this one?" first */
+$('#hub').onclick=()=>{leaveTf();const go=()=>{U.unsaved=false;location.href='../social/hub.html'};U.leaveCanvas(go,'You are going to the hub.')};
 addEventListener('beforeunload',e=>{if(U.unsaved&&hasArt()){e.preventDefault();e.returnValue=''}});
 Object.assign(U,{sigDraw,PEN,ref,signedPicture:f=>{leaveTf();if(U.signed)return f(picture(false));U.sigThen=f;$('#sig').showModal();sigPad()},fresh:()=>{cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw');ref()},
 signFor(f,title,txt,ok){const h=$('#sig h3'),sm=$('#sig small'),b=$('#sigok'),x=$('#sigx'),old=[h.textContent,sm.textContent,b.textContent];h.textContent=title;sm.textContent=txt;b.textContent=ok;x.hidden=true;
