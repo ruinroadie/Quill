@@ -117,7 +117,7 @@ body.focus #gchat{display:none!important}
 #dock{padding:8px 22px!important}
 
 /* game tiles */
-#gmc{width:min(680px,calc(100vw - 32px));box-sizing:border-box;border-radius:32px;padding:32px 30px 24px;background:#1c1c1e;color:#eee;border:1px solid #ffffff10;box-shadow:0 30px 80px #000c}
+#gmc{width:min(680px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;border-radius:32px;padding:32px 30px 24px;background:#1c1c1e;color:#eee;border:1px solid #ffffff10;box-shadow:0 30px 80px #000c}
 #gmc[open]{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #gmc::backdrop,#gmd::backdrop{background:#0b0b0bd0;backdrop-filter:blur(10px)}
 #gmc h3{grid-column:1/3;font:800 30px/1.05 "Segoe UI",system-ui,sans-serif;letter-spacing:-.03em;margin:0}
@@ -129,6 +129,13 @@ body.focus #gchat{display:none!important}
 #gmc .gm b{font:750 19px/1.1 "Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;color:#f2f2f2}
 #gmc .gm span{font-size:12.5px;line-height:1.4;color:#9a9a9a}
 #gmc .gm i{font-style:normal;margin-top:auto;font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:#ffffff0d;color:#bbb}
+#gmc .gm.dl{grid-column:1/3;min-height:0;cursor:default;background:linear-gradient(120deg,#3a1a16,#252527 60%)}
+#gmc .gm.dl:hover{transform:none}
+#gmc .dlt{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#gmc .dlb{display:flex;gap:8px;width:100%;margin-top:6px}
+#gmc .dlb button{flex:1;border-radius:999px;border:0;padding:12px 0;min-height:0;font:700 14px/1 "Segoe UI",system-ui,sans-serif;background:#ffffff14;color:#eee;box-shadow:none;cursor:pointer}
+#gmc .dlb button.on{background:var(--ac);color:#fff}
+#gmc .dlb button:hover{filter:brightness(1.15)}
 #gmc .row.end{grid-column:1/3;margin-top:4px!important;justify-content:center}
 #gmc #gmcx{background:none;border:0;box-shadow:none;color:#999;font-weight:600;font-size:14px}
 
