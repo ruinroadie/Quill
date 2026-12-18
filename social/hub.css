@@ -109,3 +109,36 @@ dialog::backdrop{background:#0b0b0bd0;backdrop-filter:blur(10px)}dialog h2{margi
 .paint{order:3;margin:-22px 4px 0;width:62px;height:62px;min-height:0;padding:0;border-radius:50%;background:#fff;color:#111!important;box-shadow:0 8px 24px #000a}.paint span{display:none}
 .side2{flex-direction:column}.prog .r{grid-template-columns:1fr}}
 @media(max-width:760px){#side a.nv:nth-of-type(n+4){order:4}}
+/* the red lava lamp from the paint app: soft red blobs rise and sink on both sides of the middle column and glow through the glassy panels */
+#amb{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:.72;transition:opacity 1s;--cx:50vw;--cy:50vh;--cw:640px;--ch:80vh}
+:root[data-theme=light] #amb{opacity:.45}
+html.noamb #amb{opacity:0}
+#amb:before{content:"";position:absolute;left:var(--cx);top:var(--cy);width:calc(var(--cw) + 260px);height:calc(var(--ch) + 200px);transform:translate(-50%,-50%);border-radius:30%;background:radial-gradient(closest-side,#d4141c55 60%,transparent);filter:blur(60px)}
+#amb i{--s:-1;--w:.55;--h:.6;position:absolute;left:calc(var(--cx) + var(--s)*var(--cw)*.5);top:var(--cy);width:calc(var(--cw)*var(--w));height:calc(var(--cw)*var(--h));margin:calc(var(--cw)*var(--h)/-2) 0 0 calc(var(--cw)*var(--w)/-2);border-radius:46% 54% 50% 50%/55% 45% 55% 45%;filter:blur(min(5vmin,44px));background:radial-gradient(circle at 45% 40%,#ff5a32,#e0161e 55%,#9c0a12);opacity:.95;will-change:transform;animation:lavaU 19s ease-in-out infinite alternate}
+#amb i:nth-child(2){--s:1;--w:.5;--h:.56;background:radial-gradient(circle at 45% 40%,#ff6a3a,#d8141c 60%);animation:lavaD 23s ease-in-out infinite alternate}
+#amb i:nth-child(3){--s:-1;--w:.42;--h:.38;background:radial-gradient(circle,#ff3a26,#b80d16 65%);animation:lavaD 15s ease-in-out -6s infinite alternate}
+#amb i:nth-child(4){--s:1;--w:.36;--h:.42;background:radial-gradient(circle,#ff5530,#c8121a 60%);animation:lavaU 13s ease-in-out -4s infinite alternate}
+#amb i:nth-child(5){--s:0;--w:.8;--h:.3;background:radial-gradient(circle,#ff3b26,#a00a13 65%);animation:lavaB 27s ease-in-out infinite alternate;opacity:.7}
+@keyframes lavaU{0%{transform:translate(-8%,calc(var(--ch)*.42)) scale(1,.85)}50%{transform:translate(10%,0) scale(.88,1.15)}100%{transform:translate(-5%,calc(var(--ch)*-.42)) scale(1.05,.95)}}
+@keyframes lavaD{0%{transform:translate(8%,calc(var(--ch)*-.42)) scale(.9,1.1)}50%{transform:translate(-10%,calc(var(--ch)*.05)) scale(1.12,.9)}100%{transform:translate(5%,calc(var(--ch)*.42)) scale(.95,1.05)}}
+@keyframes lavaB{0%{transform:translateY(calc(var(--ch)*.5)) scale(1,.8)}100%{transform:translateY(calc(var(--ch)*-.5)) scale(.85,1.1)}}
+@media(prefers-reduced-motion:reduce){#amb i{animation:none}}
+body{background:transparent!important}
+/* glassy panels so the glow shines through */
+html:not(.noamb){--s1:#1c1c1ec7}
+html:not(.noamb)[data-theme=light]{--s1:#fbfaf6cc}
+html:not(.noamb) :is(.box,.post,.ph,.tile,.kart .k,.vh,.thr,.rk,.tabs,.stg){-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2)}
+html:not(.noamb) dialog{--s1:#1c1c1e}
+html:not(.noamb)[data-theme=light] dialog{--s1:#fbfaf6}
+.lamp{display:flex;align-items:center;gap:8px;margin:4px 16px 0;font-size:12px;font-weight:600;color:var(--mu)}.lamp i{width:30px;height:18px;border-radius:999px;background:var(--s3);position:relative;transition:background .2s}.lamp i:after{content:"";position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .2s}html:not(.noamb) .lamp i{background:var(--ac)}html:not(.noamb) .lamp i:after{transform:translateX(12px)}
+/* the Stage */
+.stg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;background:var(--s1);border:1px solid var(--ln);border-radius:30px;overflow:hidden}
+.spot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:56px 24px 28px;background:radial-gradient(ellipse 55% 60% at 50% 38%,#ffffff14,transparent 70%),radial-gradient(ellipse at 50% 110%,#b9524c33,transparent 60%)}
+.spot>.lbl{position:absolute;left:22px;top:18px}
+.plaque{display:flex;gap:18px;align-items:center;background:var(--s2);border-radius:16px;padding:10px 16px;flex-wrap:wrap;justify-content:center}
+.vote2{display:flex;flex-direction:column;gap:14px;padding:26px 26px 24px;border-left:1px solid var(--ln)}
+.prov{display:flex;flex-direction:column;gap:10px}.prov>div{display:flex;gap:10px;font-size:13px}.prov i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--tx);margin-top:5px;box-sizing:border-box}
+.up{color:#ffd27a;font-weight:700;margin-top:2px}
+.rules3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.rules3>div{background:var(--s1);border:1px solid var(--ln);border-radius:22px;padding:16px 18px}.rules3 p{margin:6px 0 0;font-size:13px;color:var(--mu);line-height:1.55}
+@media(max-width:900px){.stg{grid-template-columns:1fr}.vote2{border-left:0;border-top:1px solid var(--ln)}.rules3{grid-template-columns:1fr}}
+@media(max-width:760px){#side a.nv[href="#ranks"],.lamp{display:none}}
