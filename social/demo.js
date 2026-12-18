@@ -101,4 +101,11 @@ const STAGE={week:51,need:2000,by:'v/ink-monsters',items:[
 {t:'Paper moths',art:'moth',tier:'uncommon',by:'noor',owner:'noor',kind:'book',votes:760},
 {t:'Dancing forest',art:'forest',tier:'ultra',by:'ava',owner:'kai',kind:'card',votes:1360}]};
 const LIVE=[['SPEED','Speedpaint · 4 playing','#ff8a6a'],['FREE','Free roaming · open','#7bd88f'],['FOLD','Foldink · 2 of 4','#d38cff'],['SWEEP','Sweepcomic · 3 of 8','#8fb8ff']];
-return{ART,U,RANKS,TIER,TORD,STAGE,POSTS,VULC,FL,THREADS,ME,LIVE};})();
+/* workspaces: what collectors and Lava Duel players see on the right */
+const WISH=[{t:'Dancing forest',by:'ava',tier:'ultra',art:'forest',trade:true},{t:'Paper moth III',by:'noor',tier:'uncommon',art:'moth',trade:true},{t:'Kite in the rain',by:'sam.k',tier:'rare',art:'kite',trade:false},{t:'Fox at dusk',by:'kai',tier:'rare',art:'fox',trade:true}];
+const COLL={common:42,uncommon:12,rare:6,ultra:2,lava:0};
+const DUEL={season:1,w:12,l:7,me:412,
+decks:[{n:'Wind & weather',k:'Sketchbook deck · bound',f:['#ff7a45','#c9d6e2'],wr:58},{n:'Kristallgarten',k:'Mappe · 40 cards',f:['#7cc6ff','#7fd68c'],wr:51},{n:'Night bus',k:'Sketchbook · still drawing',f:['#a596b5'],wr:null}],
+news:[['Event','Weekend cup – Saturday 18:00, best of 3. The top 8 get a Lava card back.','#ff8a5a'],['Balance','Lavaspucker now costs 5 ink instead of 4 – for every copy.','#8fb6ff'],['Meta','Kristall & Blüte is the most played pair this week (34 %).','#7fd68c']],
+top:[['noor',2410],['sam.k',2380],['ben_draws',2290],['jonas',2104],['kai',1990]]};
+return{ART,U,RANKS,TIER,TORD,STAGE,POSTS,VULC,FL,THREADS,ME,LIVE,WISH,COLL,DUEL};})();
