@@ -29,7 +29,7 @@ const FR=[1e9,1e9,-1e9,-1e9],grow=(a,b,c,d)=>{const q=S.bb;if(a<q[0])q[0]=a;if(b
 const D={w:1600,h:2000,layers:[],act:null,sel:null,reached:0},cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 /* strokes are recorded and use seeded randomness, so another player's screen can redraw them exactly (multiplayer) */
 let rr=Math.random;const seeded=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};let onStroke=null,lock=false;
-const dcv=cv(8,8),dcx=dcv.getContext('2d'),TP={};const buf=cv(1,1),scr=cv(1,1);let bx,sx,H=[],hi=0,S=null;const hooks=[],onCommit=()=>hooks.forEach(f=>f());
+const dcv=cv(8,8),dcx=dcv.getContext('2d'),TP={},TM=new DOMMatrix();const buf=cv(1,1),scr=cv(1,1);let bx,sx,H=[],hi=0,S=null;const hooks=[],onCommit=()=>hooks.forEach(f=>f());
 /* steps: one medium after the other (kept for a future mode) – off: all four media are free from the start */
 let stepMode=false;
 const paper=l=>{l.x.fillStyle='#fff';l.x.fillRect(0,0,D.w,D.h)};   /* plain white sheet – a paper texture can be chosen when saving */
@@ -54,7 +54,7 @@ const col=`rgb(${S.rgb})`,tt=!S.ex&&b.tooth&&Math.round(cl(b.tooth+(b.tp||0)*(.5
 if(b.grain&&!S.ex){c.fillStyle=col;for(let i=Math.round(cl(r*b.grain*2,3,90));i--;){const t=rr()*6.283,u=Math.sqrt(rr())*r;c.globalAlpha=a*(.25+rr()*.75);c.beginPath();c.arc(Math.cos(t)*u,Math.sin(t)*u,.6+rr()*r*.07,0,7);c.fill()}
 if(b.kind==='coal')for(let i=rr()*3|0;i--;){const t=rr()*6.283,u=r*(1.05+rr()*.7);c.globalAlpha=a*(.15+rr()*.35);c.beginPath();c.arc(Math.cos(t)*u,Math.sin(t)*u,.5+rr()*1.2,0,7);c.fill()}}
 else{c.globalAlpha=a;if(b.h>=1)c.fillStyle=col;else{const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,col);g.addColorStop(b.h,col);g.addColorStop(1,`rgba(${S.rgb},0)`);c.fillStyle=g}if(b.rect)c.fillRect(-r,-r,2*r,2*r);else{c.beginPath();c.arc(0,0,r,0,7);c.fill()}}
-c.restore();if(tt){const pt=TP[tt]||(TP[tt]=dcx.createPattern(PAPER.tooth(tt),'repeat'));pt.setTransform(new DOMMatrix().translate(-ox,-oy));c.globalCompositeOperation='destination-in';c.fillStyle=pt;c.fillRect(0,0,d,d);c.globalCompositeOperation='source-over';bx.save();if(S.clip)bx.clip(S.clip);bx.drawImage(dcv,0,0,d,d,ox,oy,d,d);bx.restore()}}
+c.restore();if(tt){const pt=TP[tt]||(TP[tt]=dcx.createPattern(PAPER.tooth(tt),'repeat'));TM.e=-ox;TM.f=-oy;pt.setTransform(TM);c.globalCompositeOperation='destination-in';c.fillStyle=pt;c.fillRect(0,0,d,d);c.globalCompositeOperation='source-over';if(S.clip){bx.save();bx.clip(S.clip);bx.drawImage(dcv,0,0,d,d,ox,oy,d,d);bx.restore()}else bx.drawImage(dcv,0,0,d,d,ox,oy,d,d)}}
 /* smudge: the eraser on charcoal works like a finger or a paper stump – it picks up pigment, carries it along and blends it into what is underneath */
 const smk=cv(8,8),smx=smk.getContext('2d'),smt=cv(8,8),stx=smt.getContext('2d');
 function smudge(x,y,p=.5){const l=S.l,r=Math.max(2,S.sz/2),d=Math.ceil(2*r)+2,ox=Math.round(x-d/2),oy=Math.round(y-d/2),q=S.bb;

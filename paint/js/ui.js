@@ -12,6 +12,8 @@ const msg=t=>{$('#st').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$(
 /* full: draw the whole picture again; while painting only the area the brush touched (see Engine.renderPart) */
 let full=true;const frame=()=>dr||(dr=requestAnimationFrame(()=>{dr=0;if(full){full=false;E.render(dx)}else E.renderPart(dx);Studio.paint();U.ambDirty?.()}));
 const dirty=U.dirty=()=>{full=true;frame()};U.dirtyStroke=frame;
+/* the pen moved: draw the touched area right away, in the same screen frame – waiting for the next frame would show the line one frame late (iPad/Safari report the pen once per frame) */
+U.strokeNow=()=>{if(full)return frame();E.renderPart(dx);Studio.paint()};
 function sl(label,min,max,fn,cls=''){const r=document.createElement('div');r.className='row '+cls;r.innerHTML=`<span>${label}</span><input type="range" min="${min}" max="${max}"><output></output>`;const i=r.children[1],o=r.children[2];i.oninput=()=>fn(+i.value);r.inp=i;r.set=v=>{i.value=v;o.textContent=Math.round(v)};return r}
 /* horizontal shimmer slider – absolute position, optional curve for finer control at small values, step, double-click resets */
 function hslider(el,{label,min,max,curve=1,step=1,def,get,set,fmt}){el.innerHTML=`<h4>${label}</h4><output></output><div class="tr"><div class="fl"></div><div class="th"></div></div>`;
