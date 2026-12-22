@@ -153,7 +153,7 @@ vw.addEventListener('pointerdown',()=>{if(compact()&&Q.panel)setQ('panel',false)
 let vb=vw.getBoundingClientRect();new ResizeObserver(()=>{const b=vw.getBoundingClientRect();View.x+=(b.width-vb.width)/2;View.y+=(b.height-vb.height)/2;vb=b;View.apply()}).observe(vw);
 /* toolbar */
 U.undo=()=>{E.undo();setTool(U.tool);ref()};U.redo=()=>{leaveTf();E.redo();setTool(U.tool);ref()};U.flipState=()=>Studio.sync();
-$('#rv').onclick=()=>View.fit();
+$('#rv').onclick=()=>View.toggle();
 const wipe=v=>{leaveTf();const sc=U.onClear?.(v)||v;E.clear(sc);if(sc.startsWith('new')){U.unsaved=false;cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw');if(!(typeof Game!=='undefined'&&Game.get()))Studio.newCanvas()}else U.onWiped?.(sc==='all'?D.layers.map((l,i)=>i).filter(i=>i):[D.layers.indexOf(D.act)]);ref()};
 /* New: 1 keep this one? → 2 sign & save (optional) → 3 fresh sheet, 4:5 small or large – the same shape for everyone */
 const sheet=()=>$('#dg').showModal();
