@@ -110,7 +110,7 @@ drag(el.querySelector('.wt'),(g,g0,mx,my)=>{g.x=g0.x+mx;g.y=g0.y+my});drag(el.qu
 el.addEventListener('pointerdown',()=>el.style.zIndex=++zTop,true);addEventListener('resize',()=>{if(!el.hidden)place()});return place}
 const placeNav=win(nav,'nw',()=>({w:280,h:230,x:innerWidth-310,y:innerHeight-320}),paint);
 nav.querySelector('.x').onclick=()=>act('nav');
-placeG=win(gwin,'gw',()=>({w:310,h:Math.min(660,innerHeight-110),x:innerWidth-330,y:80}),()=>{});gwin.querySelector('.x').onclick=()=>{gwin.hidden=true;guides()};new ResizeObserver(()=>paint()).observe(wb);
+placeG=win(gwin,'gw',()=>({w:310,h:Math.min(660,innerHeight-110),x:innerWidth-330,y:86}),()=>{});gwin.querySelector('.x').onclick=()=>{gwin.hidden=true;guides()};new ResizeObserver(()=>paint()).observe(wb);
 /* reference window – load, paste or drop pictures; mirror and value check per picture */
 const rw=$('#refw'),rb=rw.querySelector('.wb'),rcv=rb.querySelector('canvas'),rx=rcv.getContext('2d'),RF=[],kn={};let ri=0;
 rw.querySelectorAll('.knob').forEach(b=>kn[b.dataset.k]=b);
