@@ -50,18 +50,18 @@ if(m.t==='reroll'){g.desc=g.mode==='speed'?themeIdea():roll();send({t:'desc',tex
 if(m.t==='state'){g.cols=g.cols||{};g.names=g.names||{};for(const p of m.players){g.cols[p.id]=p.c;g.names[p.id]=p.name}Object.assign(g,{me:m.you,players:m.players,mode:m.mode,set:m.set,parts:m.parts,order:m.order||[],turn:m.turn,plot:m.plot,theme:m.theme,themeBy:m.themeBy,dur:m.dur,t0:m.t0,off:m.now-Date.now(),host:!!m.players.find(p=>p.id===m.you)?.host});U.players?.(m.players.filter(p=>p.id!==m.you&&!p.gone).map(p=>p.name));
 const mine=m.players.find(p=>p.id===m.you);if(mine?.desc)g.desc=mine.desc;if(g.keep&&g.host&&!g.baseSent)sendBase();if(mine?.signed)g.signed=true;
 if(g.mode==='free'){{const go=m.phase!=='lobby'&&!g.began;g.phase=m.phase;if(go)freeStart(m)}}else if(g.mode==='fold'){{const go=m.phase!=='lobby'&&!g.began;g.phase=m.phase;if(go)foldStart(m)}}else if(g.mode==='speed'){{const go=m.phase!=='lobby'&&!g.began;g.phase=m.phase;if(go)speedStart(m)}}else{g.phase=m.phase;sweep()}
-if(g.began&&m.phase==='sign'&&!g.signed&&!g.signing)timeUp();ui();list();return}
+if(g.began&&m.phase==='sign'&&!g.signed&&!g.signing)timeUp();if(g.began&&g.set.lava&&m.phase!=='done'&&!g.revealed)Lava.lock();ui();list();return}
 if(m.t==='chat'){chatAdd(m.list);return}
 if(m.t==='cur'){CUR[m.pid]={...m,at:Date.now()};drawCur();return}
 if(m.t==='base'){onBase(m);return}
 if(m.t==='note'){U.msg(m.text);list();return}
-if(m.t==='abort'){abortGame(m.name);return}
+if(m.t==='abort'){g.revealed=true;Lava.unlock();abortGame(m.name);return}
 if(m.t==='stroke'){if(m.s?.id){if(g.seen.has(m.s.id))return;g.seen.add(m.s.id)}   /* after a reconnect the server sends everything again */
 if(g.mode==='free'){g.log.push(m);(g.pend||(g.pend=[])).push(m);flush();return}
 if(g.mode==='sweep'){g.strokes.push(m);if(m.pid===g.me&&g.view==='turn'&&m.s.panel===g.turn&&!E.drawing())slotReplay(m.s,g.own);return}
 g.log.push(m);if(g.mode==='speed'){if(g.view){clearTimeout(g.rg);g.rg=setTimeout(()=>G===g&&speedShow(g.view),400)}else if(m.pid===g.me&&!E.drawing())E.replay(m.s,null);return}
 if(m.pid===g.me&&!E.drawing())apply(m);else g.queue.push(m);return}
-if(m.t==='reveal'){g.sigs=m.sigs||[];if(g.mode==='free')freeReveal(g.sigs);else if(g.mode==='fold')reveal(g.sigs);else if(g.mode==='sweep')compose();else speedShow('all')}}
+if(m.t==='reveal'){g.sigs=m.sigs||[];g.revealed=true;Lava.unlock();if(g.mode==='free')freeReveal(g.sigs);else if(g.mode==='fold')reveal(g.sigs);else if(g.mode==='sweep')compose();else speedShow('all')}}
 E.onStroke(st=>{const g=G;if(!g?.began||g.phase!=='draw')return;st.id=rid();if(g.mode==='sweep'){if(g.view==='turn')sendPanel(st);return}g.seen.add(st.id);g.log.push({pid:g.me,s:st});send({t:'stroke',s:st});if(g.mode==='free')setTimeout(flush)});
 /* the finished picture of a game is rebuilt from its strokes: {page, ops:[[stroke,clip,placement]], top: draws titles, frames and signatures}.
    The same recipe makes the timelapse – every stroke of every player in the order it was drawn */
@@ -247,7 +247,7 @@ U.ask('Game stopped',`${name} left the game, so it was stopped. Everything drawn
 q('#nk').insertAdjacentHTML('afterend','<button id="gshare" class="knob" title="Open this canvas for friends – your drawing stays, up to 3 friends join with a link and draw on layers of their own"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.6"/><circle cx="16.5" cy="9.5" r="2.1"/><path d="M3.5 18.5c.6-3 2.4-4.5 4.5-4.5s3.9 1.5 4.5 4.5M14 14.3c2.3-.4 4.3.9 5 4.2"/></svg></button>');
 q('#gshare').onclick=()=>{if(!G)join(newCode('free'),true,'free',true)};
 /* ---------- leaving ---------- */
-function leave(silent){const g=G;if(!g)return;U.players?.([]);g.left=true;send({t:'leave'});try{g.ws?.close()}catch(e){}G=null;chatOff();for(const k in CUR)delete CUR[k];curs.innerHTML='';meCur=null;clearInterval(tk);hud.hidden=true;pls.hidden=true;gov.innerHTML='';D.gclip=null;E.lock(false);U.signed=false;U.unsign?.();
+function leave(silent){const g=G;if(!g)return;U.players?.([]);g.left=true;send({t:'leave'});try{g.ws?.close()}catch(e){}G=null;Lava.unlock();chatOff();for(const k in CUR)delete CUR[k];curs.innerHTML='';meCur=null;clearInterval(tk);hud.hidden=true;pls.hidden=true;gov.innerHTML='';D.gclip=null;E.lock(false);U.signed=false;U.unsign?.();
 for(const d of['#gmd','#gpd','#ghat'])if(q(d).open)q(d).close();setUrl(null);ui();if(!silent)U.msg('You left the game')}
 /* ---------- lobby ---------- */
 const DUR=[[0,'Open end – everyone hands in'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[480,'8 min'],[600,'10 min']],TURN=[[0,'Open end – hand in when done'],[30,'30 s'],[45,'45 s'],[60,'1 min'],[90,'1.5 min'],[120,'2 min'],[180,'3 min'],[300,'5 min']];
@@ -261,6 +261,10 @@ q('#gch').hidden=sw||g.mode==='free';q('#gdesc').textContent=(hostT?g.theme:g.de
 q('#gchs').textContent=hatM?'Everybody puts one theme into the hat. When the game starts, one is drawn – everybody sees which.':hostT&&!g.host?'The host picks the theme.':'';
 const sec=x=>Math.round(x/1000);q('#gsets').innerHTML=g.mode==='free'?'<div>No time limit – everybody hands in when they are done.</div>':g.host?(sp?sel('Time',SDUR,sec(s.dur||300000),v=>fmt(v*1000),'dur')+sel('Theme',PICK,s.pick||'host',String,'pick')+sel('Power-ups',PUO,s.pu===false?0:1,String,'pu'):sw?sel('Time per panel',TURN,sec(s.turn??60000),v=>v+' s','turn')+sel('Panels',Array.from({length:13},(_,i)=>[4+i,String(4+i)]),s.panels||8,String,'panels')+layPick(s):sel('Time',DUR,sec(s.dur??300000),v=>v+' s','dur')):
 `<div>${sp?`Time: <b>${tl(s.dur||300000)}</b> · Theme: <b>${hatM?'drawn from the hat':'picked by the host'}</b> · Power-ups: <b>${s.pu===false?'off':'on'}</b>`:sw?`Time per panel: <b>${tl(s.turn)}</b> · Panels: <b>${s.panels||8}</b> · Layout: <b>${LAYOUTS[s.layout||0].n}</b>${s.manga?' · <b>Manga</b> (right to left)':''}`:`Time: <b>${tl(s.dur)}</b>`}</div><small>Only the host can change this.</small>`;
+/* Lava Mode for the round: the host has to find it first (Konami code in the lobby); once on there is no way back */
+if(s.lava)q('#gsets').insertAdjacentHTML('beforeend','<div class="lavaon">Lava Mode is on for this round – no way back</div>');
+else if(g.host&&g.lavaFound){q('#gsets').insertAdjacentHTML('beforeend','<button type="button" id="glavab">Lava Mode</button>');
+q('#glavab').onclick=()=>U.ask('Are you sure?','Lava Mode for everybody in this round: no flipping, no guides, no viewer, no blur, and the tools run out for good. It cannot be switched off again for this lobby.','Enter Lava Mode',()=>{if(G===g)send({t:'set',lava:true})})}
 q('#gsets').querySelectorAll('[data-lay]').forEach(b=>b.onclick=()=>send({t:'set',layout:+b.dataset.lay}));const mg=q('#gmanga');if(mg)mg.onchange=()=>send({t:'set',manga:mg.checked});
 q('#gsets').querySelectorAll('select').forEach(x=>x.onchange=()=>{const k=x.dataset.k,v=k==='pick'?x.value:+x.value;send({t:'set',[k]:k==='pu'?!!v:k==='panels'||k==='pick'?v:v*1000})});
 /* ready up: only with a character / a theme for the hat; the host can start when everybody is ready */
@@ -314,7 +318,7 @@ gc.querySelector('#gcfold').onclick=()=>{gc.classList.toggle('shut');gc.querySel
 const chatPut=U.float(gc,gc.querySelector('#gcth'),'chat');
 gc.addEventListener('keydown',e=>{if(e.key==='Escape')gc.querySelector('#gci').blur();e.stopPropagation()});
 const chatOff=()=>{gc.hidden=true;gcl.innerHTML='';chatRead()};
-return{get:()=>G,listen:f=>bus.push(f),send,now,col:id=>pcol(id),name:id=>pname(id),badge:null,tl:()=>G?.phase==='done'&&G.build?{...G.build,who:pid=>({name:pname(pid),col:pcol(pid)})}:null,
+return{lavaEgg(){const g=G;if(!g?.host||g.phase!=='lobby'||g.lavaFound||g.set.lava)return;g.lavaFound=true;ui();q('#glavab').scrollIntoView({block:'nearest'})},get:()=>G,listen:f=>bus.push(f),send,now,col:id=>pcol(id),name:id=>pname(id),badge:null,tl:()=>G?.phase==='done'&&G.build?{...G.build,who:pid=>({name:pname(pid),col:pcol(pid)})}:null,
 /* for the timelapse: where everybody's brush is right now */
 marks:()=>{const g=G;if(!g?.began||g.phase==='done')return[];const t=Date.now(),L=[];for(const[pid,c]of Object.entries(g.mode==='speed'?{}:CUR))if(!c.h&&t-c.at<1500)L.push({x:c.x,y:c.y,s:c.s,i:c.i,e:c.e,name:pname(pid),col:pcol(pid)});
 if(meCur&&t-meCur.at<1500)L.push({...meCur,name:pname(g.me),col:pcol(g.me)});return L}}})();

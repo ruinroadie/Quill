@@ -75,6 +75,7 @@ export class Room {
       const name = String(m.name || 'Guest').slice(0, 20), id = String(m.id || '').slice(0, 40);
       clearTimeout(this.rz);
       if (!this.players.length && this.phase !== 'lobby') this.reset();          // an old, abandoned game
+      if (!this.players.length) delete this.set.lava;                            // an empty lobby starts without Lava Mode
       const fixed = FIXED[this.name];
       if (fixed && this.phase !== 'lobby' && !this.players.some(q => q.id === id) && (this.phase === 'done' || !this.players.some(q => q.ws))) {   // nobody left in the old round: start fresh   // a fixed room after a finished round: the next one starts fresh
         for (const q of this.players) if (q.ws) try { q.ws.close(4001, 'new round') } catch (e) {}
@@ -117,6 +118,7 @@ export class Room {
       if ('layout' in m) s.layout = Math.round(clamp(m.layout, 0, 4, s.layout));      // Sweepcomic: page style
       if ('manga' in m) s.manga = !!m.manga;                                         // Sweepcomic: read from right to left
       if ('pick' in m) s.pick = m.pick === 'hat' ? 'hat' : 'host';
+      if (m.lava) s.lava = true;                                                     // Lava Mode: once on, it stays for this lobby
       if ('pu' in m) s.pu = !!m.pu;                                                  // Speedpaint power-ups on or off
       this.unready(); this.push();                                                   // new rules: everybody confirms again
     }

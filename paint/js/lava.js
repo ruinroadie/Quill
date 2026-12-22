@@ -5,7 +5,7 @@ const Lava=(()=>{const E=Engine,D=E.D,U=UI,q=s=>document.querySelector(s);
 /* reserve of each tool, in canvas widths of line drawn at the tool's usual size – tune the game here */
 const T=[{k:'sketch',n:'Pencil',b:60,gone:'Your pencil is worn down to the stub'},{k:'shade',n:'Charcoal',b:30,gone:'The charcoal has crumbled away'},{k:'mark',n:'Marker',b:35,gone:'The marker has run dry'},
 {k:'ink',n:'Nib ink',b:40,gone:'The inkwell is empty'},{k:'rub',n:'Eraser',b:12.5,gone:'The eraser is used up'}];
-let on=false,left={},cur=null,raf=0;
+let on=false,left={},cur=null,raf=0,locked=false;   /* locked: a game round in Lava Mode – new pages of the game do not end it */
 const bar=document.createElement('button');bar.id='lavamode';bar.title='Lava Mode – no flipping, no guides, and your tools run out';bar.setAttribute('aria-pressed','false');
 bar.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 4 6 5.500 6 11a6 6 0 0 1-12 0c0-2.500 1.200-4 2.500-5 .2 1.700 1 2.600 2 3C10 9 10.500 5.500 12 3z"/></svg><span>Lava Mode</span>';
 bar.hidden=true;q('#pc').append(bar);   /* stays secret until the Konami code */   /* hangs centred under the tool bar (css) */
@@ -26,10 +26,11 @@ if(t&&left[t.k]<=0){U.msg(t.gone);return false}
 if(!begin(x,y,p,o))return false;
 if(t){const usual=o.erase?40:E.BR[o.i].sz;cur={k:t.k,gone:t.gone,x,y,f:Math.min(6,Math.max(.35,o.size/usual))/(t.b*D.w)};spend(12)}return true};
 E.move=(x,y,p,...r)=>{if(!on||!cur)return move(x,y,p,...r);if(left[cur.k]<=0)return;move(x,y,p,...r);const d=Math.hypot(x-cur.x,y-cur.y);cur.x=x;cur.y=y;spend(d)};
-E.clear=s=>{if(on&&String(s).startsWith('new'))set(false);return clear(s)};
-U.fresh=()=>{if(on)set(false);return fresh()};
+E.clear=s=>{if(on&&!locked&&String(s).startsWith('new'))set(false);return clear(s)};
+U.fresh=()=>{if(on&&!locked)set(false);return fresh()};
 /* easter egg: the Konami code on the arrow keys brings out the button – until then there is no Lava Mode */
 const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight'];let typed=[];
-addEventListener('keydown',e=>{if(e.repeat)return;if(document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){typed=[];return}
-typed=[...typed,e.key].slice(-KONAMI.length);if(KONAMI.every((k,i)=>typed[i]===k)){typed=[];if(bar.hidden){bar.hidden=false;View.fit();U.msg('You found the Lava Mode')}}});
-return{get on(){return on},left:()=>({...left}),deny(what){U.msg('Lava mode: no '+what+' on this canvas')}}})();
+addEventListener('keydown',e=>{if(e.repeat)return;const d=document.querySelector('dialog[open]:not(#gmd)'),lob=document.querySelector('#gmd[open]');
+if(d||(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.target.readOnly)){typed=[];return}   /* in a game lobby the host can type the code too */
+typed=[...typed,e.key].slice(-KONAMI.length);if(KONAMI.every((k,i)=>typed[i]===k)){typed=[];if(lob)return Game.lavaEgg();if(bar.hidden){bar.hidden=false;View.fit();U.msg('You found the Lava Mode')}}});
+return{get on(){return on},lock(){if(!locked){locked=true;set(true)}},unlock(){if(locked){locked=false;set(false)}},left:()=>({...left}),deny(what){U.msg('Lava mode: no '+what+' on this canvas')}}})();
