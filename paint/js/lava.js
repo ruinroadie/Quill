@@ -11,14 +11,14 @@ bar.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 4 6 5.500 6 1
 bar.hidden=true;q('#pc').append(bar);   /* stays secret until the Konami code */   /* hangs centred under the tool bar (css) */
 const panel=document.createElement('div');panel.id='lavaui';panel.hidden=true;panel.setAttribute('aria-label','What is left of your tools');
 panel.innerHTML='<h4>Lava Mode</h4>'+T.map(t=>`<div class="st" data-k="${t.k}"><div class="art"><i></i></div><span><b>${t.n}</b><output></output></span></div>`).join('');
-document.body.append(panel);
+document.body.append(panel);U.float(panel,panel,'lava');
 const paint=()=>{raf=0;for(const t of T){const el=panel.querySelector(`[data-k="${t.k}"]`),f=Math.max(0,left[t.k]);el.style.setProperty('--f',f.toFixed(4));el.querySelector('output').textContent=f>0?Math.max(1,Math.round(f*100))+'%':'gone';el.classList.toggle('low',f<=.2);el.classList.toggle('use',t.k===cur?.k)}};
 const redraw=()=>{raf||(raf=requestAnimationFrame(paint))};
 function set(v){on=v;document.body.classList.toggle('lavamode',v);bar.classList.toggle('on',v);bar.setAttribute('aria-pressed',v);panel.hidden=!v;cur=null;
-if(v){T.forEach(t=>left[t.k]=1);document.querySelectorAll('#pr .pop').forEach(p=>p.hidden=true);View.f=View.fy=1;View.apply();paint()}U.flipState()}
+if(v){T.forEach(t=>left[t.k]=1);document.querySelectorAll('#pr .pop,#guidew').forEach(p=>p.hidden=true);View.f=View.fy=1;View.apply();paint()}U.flipState()}
 bar.onclick=()=>{if(on)return U.msg('No way back – Lava mode lasts until you start a new sheet');
 if(typeof Game!=='undefined'&&Game.get())return U.msg('Lava mode is for your own canvas, not for a game');
-U.ask('Are you sure?','Lava mode lasts for the rest of this canvas: no flipping, no guides, and pencil, charcoal, marker, ink and eraser run out for good. Undo does not refill them. Only a new sheet ends it.','Enter Lava Mode',()=>set(true))};
+U.ask('Are you sure?','Lava mode lasts for the rest of this canvas: no flipping, no guides, no viewer, no blur, and pencil, charcoal, marker, ink and eraser run out for good. Undo does not refill them. Only a new sheet ends it.','Enter Lava Mode',()=>set(true))};
 const spend=(px)=>{const k=cur.k;left[k]-=px*cur.f;if(left[k]<=0){left[k]=0;U.msg(cur.gone)}redraw()};
 const begin=E.begin,move=E.move,clear=E.clear,fresh=U.fresh;
 E.begin=(x,y,p,o)=>{cur=null;if(!on||o.replay)return begin(x,y,p,o);const key=o.erase?(D.act.key==='sketch'?'rub':null):D.act.key,t=T.find(t=>t.k===key);

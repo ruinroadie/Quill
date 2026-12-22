@@ -288,6 +288,7 @@ else if(g.mode==='speed')U.ask('Hand in your painting?','Your painting is locked
 else U.ask('Hand in your panel?','Your panel is locked and passed on to the next player.','Hand in',()=>{if(G!==g)return;g.handed=g.turn;E.lock(true);if(E.drawing()){E.end();U.dirty()}send({t:'done'});tick()})};
 /* open end: after 30 s without drawing a small red reminder asks whether the work is finished */
 hud.onpointerdown=e=>e.stopPropagation();
+U.float(hud,hud,'hud');U.float(pls,pls,'players');
 const touch=()=>{if(G)G.act=Date.now()};vw.addEventListener('pointerdown',touch);vw.addEventListener('pointermove',e=>{if(e.buttons)touch()});q('#gship').onclick=()=>{touch();q('#gdone').click()};
 /* clearing the canvas after a game brings back the normal Quill */
 U.onClear=sc=>{if(G&&(G.phase==='done'||G.view==='done')){leave(true);D.top.getContext('2d').clearRect(0,0,D.w,D.h);return}

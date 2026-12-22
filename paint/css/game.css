@@ -53,7 +53,7 @@
 #ghud{top:calc(70px + env(safe-area-inset-top,0px))}
 #gpls{top:calc(72px + env(safe-area-inset-top,0px));left:20px}
 /* the chat box – a small card at the bottom right while you play, a section inside the lobby window before the game */
-#gchat{position:absolute;left:20px;bottom:20px;z-index:7;width:min(300px,80vw);display:flex;flex-direction:column;background:var(--pill,#1c1c1c);border:1px solid var(--pbd,#333);border-radius:14px;box-shadow:0 8px 28px #0006;font-size:12.5px;overflow:hidden}
+#gchat{position:absolute;left:20px;bottom:128px;z-index:7;width:min(300px,80vw);display:flex;flex-direction:column;background:var(--pill,#1c1c1c);border:1px solid var(--pbd,#333);border-radius:14px;box-shadow:0 8px 28px #0006;font-size:12.5px;overflow:hidden}
 #gchat[hidden]{display:none}
 #gcth{cursor:grab;user-select:none;touch-action:none;gap:6px}#gcth:active{cursor:grabbing}#gcth .x{margin-left:auto;font-size:15px}
 #gcn{font-style:normal;background:var(--ac,#b14a44);color:#fff;border-radius:9px;padding:0 6px;font-size:10px;letter-spacing:0}

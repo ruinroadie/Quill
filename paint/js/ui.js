@@ -116,14 +116,14 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mw'))closeMen
 ['#cl','#shr','#tp','#scal','#acc'].forEach(s=>$(s).addEventListener('click',closeMenus));$('#tr').onclick=()=>setQ('rail',!Q.rail);
 /* floating cards (layers, chat): drag them by the title bar; where you put them is kept. The side switch swaps them back to their sides. */
 U.float=(el,h,key)=>{const par=()=>el.offsetParent||el.parentElement;
-const put=()=>{const g=Q.fl?.[key];if(!el.isConnected||!par())return;if(!g||getComputedStyle(el).position==='static'){el.style.left=el.style.top=el.style.right=el.style.bottom='';return}const p=par();
-Object.assign(el.style,{left:Math.max(6,Math.min(g.x,p.clientWidth-el.offsetWidth-6))+'px',top:Math.max(6,Math.min(g.y,p.clientHeight-48))+'px',right:'auto',bottom:'auto'})};
+const put=()=>{const g=Q.fl?.[key];if(!el.isConnected||!par())return;if(!g||getComputedStyle(el).position==='static'){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform='';return}const p=par();
+Object.assign(el.style,{left:Math.max(6,Math.min(g.x,p.clientWidth-el.offsetWidth-6))+'px',top:Math.max(6,Math.min(g.y,p.clientHeight-48))+'px',right:'auto',bottom:'auto',transform:'none'})};h.classList.add('dragh');
 let st=null;h.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button,input')||getComputedStyle(el).position==='static')return;const r=el.getBoundingClientRect(),pr=par().getBoundingClientRect();
-st={x:e.clientX,y:e.clientY,ox:r.left-pr.left,oy:r.top-pr.top};h.setPointerCapture(e.pointerId);e.preventDefault()});
+st={x:e.clientX,y:e.clientY,ox:r.left-pr.left,oy:r.top-pr.top};h.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()});
 h.addEventListener('pointermove',e=>{if(!st)return;(Q.fl||(Q.fl={}))[key]={x:st.ox+e.clientX-st.x,y:st.oy+e.clientY-st.y};put()});
 h.addEventListener('pointerup',()=>{if(st){st=null;save()}});h.addEventListener('pointercancel',()=>st=null);
 addEventListener('resize',put);FL.push(put);put();return put};
-U.float($('#panel'),$('#pwt'),'panel');$('#pwx').onclick=()=>setQ('panel',false);
+U.float($('#panel'),$('#pwt'),'panel');U.float($('#lut'),$('#lutg'),'viewer');$('#pwx').onclick=()=>setQ('panel',false);
 $('#tth').onclick=()=>{setQ('theme',Q.theme==='dark'?'light':'dark');brushUI()};$('#tlh').onclick=()=>{Q.fl={};setQ('lefty',!Q.lefty);FL.forEach(f=>f())};
 $('#sgr').onchange=()=>setQ('grid',$('#sgr').checked);$('#bgr').onclick=()=>$('#sgr').click();$('#bam').onclick=()=>$('#samb').click();
 /* clocks, bottom left: the local time, plus an optional world clock next to it */
@@ -154,7 +154,7 @@ let vb=vw.getBoundingClientRect();new ResizeObserver(()=>{const b=vw.getBounding
 /* toolbar */
 U.undo=()=>{E.undo();setTool(U.tool);ref()};U.redo=()=>{leaveTf();E.redo();setTool(U.tool);ref()};U.flipState=()=>Studio.sync();
 $('#rv').onclick=()=>View.fit();
-const wipe=v=>{leaveTf();const sc=U.onClear?.(v)||v;E.clear(sc);if(sc.startsWith('new')){U.unsaved=false;cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw')}else U.onWiped?.(sc==='all'?D.layers.map((l,i)=>i).filter(i=>i):[D.layers.indexOf(D.act)]);ref()};
+const wipe=v=>{leaveTf();const sc=U.onClear?.(v)||v;E.clear(sc);if(sc.startsWith('new')){U.unsaved=false;cvEl.width=D.w;cvEl.height=D.h;View.fit();Studio.sync();setTool('draw');if(!(typeof Game!=='undefined'&&Game.get()))Studio.newCanvas()}else U.onWiped?.(sc==='all'?D.layers.map((l,i)=>i).filter(i=>i):[D.layers.indexOf(D.act)]);ref()};
 /* New: 1 keep this one? → 2 sign & save (optional) → 3 fresh sheet, 4:5 small or large – the same shape for everyone */
 const sheet=()=>$('#dg').showModal();
 /* "Keep this one?" – asked before New and when you go into a game (there the lobby is already open behind it) */
