@@ -509,3 +509,5 @@ body.focus #clocks{display:none}
 #pl{z-index:2}
 @media(max-width:640px){#pl .mw{position:static}#pl .mw .menu{left:50%;right:auto;transform:translateX(-50%)}}
 #pl .menu #cl span{display:flex}
+/* the same crosshair and dot while space moves the canvas */
+#vw.pan #piv{display:block}
