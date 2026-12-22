@@ -6,9 +6,9 @@ const Lava=(()=>{const E=Engine,D=E.D,U=UI,q=s=>document.querySelector(s);
 const T=[{k:'sketch',n:'Pencil',b:120,gone:'Your pencil is worn down to the stub'},{k:'shade',n:'Charcoal',b:60,gone:'The charcoal has crumbled away'},{k:'mark',n:'Marker',b:70,gone:'The marker has run dry'},
 {k:'ink',n:'Nib ink',b:80,gone:'The inkwell is empty'},{k:'rub',n:'Eraser',b:25,gone:'The eraser is used up'}];
 let on=false,left={},cur=null,raf=0;
-const bar=document.createElement('button');bar.id='lavamode';bar.title='Lava mode (or ↑↑↓↓←→←→) – no flipping, no guides, and your tools run out';bar.setAttribute('aria-pressed','false');
+const bar=document.createElement('button');bar.id='lavamode';bar.title='Lava Mode – no flipping, no guides, and your tools run out';bar.setAttribute('aria-pressed','false');
 bar.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 4 6 5.500 6 11a6 6 0 0 1-12 0c0-2.500 1.200-4 2.500-5 .2 1.700 1 2.600 2 3C10 9 10.500 5.500 12 3z"/></svg><span>Lava Mode</span>';
-q('#pc').append(bar);   /* hangs centred under the tool bar (css) */
+bar.hidden=true;q('#pc').append(bar);   /* stays secret until the Konami code */   /* hangs centred under the tool bar (css) */
 const panel=document.createElement('div');panel.id='lavaui';panel.hidden=true;panel.setAttribute('aria-label','What is left of your tools');
 panel.innerHTML='<h4>Lava Mode</h4>'+T.map(t=>`<div class="st" data-k="${t.k}"><div class="art"><i></i></div><span><b>${t.n}</b><output></output></span></div>`).join('');
 document.body.append(panel);
@@ -28,9 +28,8 @@ if(t){const usual=o.erase?40:E.BR[o.i].sz;cur={k:t.k,gone:t.gone,x,y,f:Math.min(
 E.move=(x,y,p,...r)=>{if(!on||!cur)return move(x,y,p,...r);if(left[cur.k]<=0)return;move(x,y,p,...r);const d=Math.hypot(x-cur.x,y-cur.y);cur.x=x;cur.y=y;spend(d)};
 E.clear=s=>{if(on&&String(s).startsWith('new'))set(false);return clear(s)};
 U.fresh=()=>{if(on)set(false);return fresh()};
-/* easter egg: the Konami code on the arrow keys asks the same question */
+/* easter egg: the Konami code on the arrow keys brings out the button – until then there is no Lava Mode */
 const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight'];let typed=[];
 addEventListener('keydown',e=>{if(e.repeat)return;if(document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){typed=[];return}
-typed=[...typed,e.key].slice(-KONAMI.length);if(KONAMI.every((k,i)=>typed[i]===k)){typed=[];bar.onclick()}});
-requestAnimationFrame(()=>View.fit());   /* the sheet makes room for the button */
+typed=[...typed,e.key].slice(-KONAMI.length);if(KONAMI.every((k,i)=>typed[i]===k)){typed=[];if(bar.hidden){bar.hidden=false;View.fit();U.msg('You found the Lava Mode')}}});
 return{get on(){return on},left:()=>({...left}),deny(what){U.msg('Lava mode: no '+what+' on this canvas')}}})();

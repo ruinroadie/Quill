@@ -530,7 +530,7 @@ body.focus #clocks{display:none}
 #pc #lavamode{position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(-50%);height:40px;min-height:40px;padding:0 22px;gap:9px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:#fff;
 background:linear-gradient(100deg,#8f2a24,#d9493a 45%,#e8772f);border:1px solid #ffffff2e;box-shadow:0 0 0 4px color-mix(in srgb,#d9493a 22%,transparent),0 8px 26px #d9493a66}
 #pc #lavamode:hover{filter:brightness(1.12);background:linear-gradient(100deg,#8f2a24,#d9493a 45%,#e8772f)}#pc #lavamode.on{box-shadow:0 0 0 2px #ffd2b0,0 0 34px #ff6a3dcc}
-#lavamode .i{width:18px;height:18px}
+#lavamode .i{width:18px;height:18px}#pc #lavamode[hidden]{display:none}
 #bar:has(#play.on) #lavamode{display:none}
 #lut.open{top:calc(122px + env(safe-area-inset-top,0px))}@media(max-width:640px){#lut.open{top:174px}}
 body.lavamode #ov{display:none!important}

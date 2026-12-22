@@ -7,9 +7,9 @@
 <script>/* dev phase: any error shows as a red box at the top left, so it can be reported */
 (()=>{const show=t=>{let b=document.getElementById("errbox");if(!b){b=document.createElement("div");b.id="errbox";b.style.cssText="position:fixed;left:10px;top:10px;z-index:2147483647;max-width:min(560px,90vw);background:#b3261e;color:#fff;font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px 30px 10px 12px;border-radius:8px;box-shadow:0 6px 20px #0008;white-space:pre-wrap;user-select:text";b.onclick=e=>{if(e.target===b.firstChild)b.remove()};b.innerHTML="<span style=\"position:absolute;right:8px;top:4px;cursor:pointer;font-size:16px\">×</span>";(document.body||document.documentElement).append(b)}b.append(t+"\n")};
 addEventListener("error",e=>show("Error: "+e.message+"  ("+(e.filename||"").split("/").pop()+":"+e.lineno+")"));addEventListener("unhandledrejection",e=>show("Error: "+(e.reason&&e.reason.message||e.reason)))})();</script>
-<link rel="stylesheet" href="css/quill.css?v=2612221058">
-<link rel="stylesheet" href="css/game.css?v=2612221058">
-<link rel="stylesheet" href="css/powerups.css?v=2612221058"></head><body>
+<link rel="stylesheet" href="css/quill.css?v=2612221100">
+<link rel="stylesheet" href="css/game.css?v=2612221100">
+<link rel="stylesheet" href="css/powerups.css?v=2612221100"></head><body>
 <div id="bar">
 <div class="pill" id="pl"><button class="logo" id="lgo" title="empty paper is lava"><span class="wm" aria-label="empty paper is lava"><i>empty paper</i><i>is <em>lava</em></i></span></span></button><button id="hub" title="Hub – feed, vulcans, your profile, shelf and trades"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18L15 9l-2 3-2-4zM12 3v2M8 4l1 2M16 4l-1 2"/></svg><span>Hub</span></button><button id="play" title="Modes – draw together with friends: Free roaming, Classic Speedpaint, Foldink Character, Sweepcomic – or the card game Lava Duel"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.6"/><circle cx="16.5" cy="9.5" r="2.1"/><path d="M3.5 18.5c.6-3 2.4-4.5 4.5-4.5s3.9 1.5 4.5 4.5M14 14.3c2.3-.4 4.3.9 5 4.2"/></svg><span>Modes</span></button><div class="mw"><button id="ns" aria-haspopup="true" title="New sheet, or save and share this one"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12.5 11v6M9.5 14h6"/></svg><span>New · Share</span></button><div class="pop menu" id="nspop" hidden><button id="cl" class="mi" title="New canvas – start a fresh sheet of paper"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12.5 11v6M9.5 14h6"/></svg><span><b>New sheet</b><small>Start on fresh paper</small></span></button><button id="shr" class="mi" title="Save &amp; share – picture, timelapse video or a post on your page"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span><b>Save &amp; share</b><small>Picture, timelapse or post</small></span></button></div></div><small id="ver">EPIL · build <span id="build">local</span> · © 2026 Eike Oetjen</small><div id="who"><b id="nk" title="Your nickname – opens your profile"></b><div id="nkl"></div></div><div id="legacy" hidden><div class="mw"><button id="mnu" title="Menu – new canvas, layers, viewer, layout and settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
 <div class="pop menu" id="menu" hidden><div class="mh"><span class="wm" aria-label="empty paper is lava"><i>empty paper</i><i>is <em>lava</em></i></span><div><small>EPIL · draw · shade · ink</small></div></div>
@@ -69,15 +69,15 @@ addEventListener("error",e=>show("Error: "+e.message+"  ("+(e.filename||"").spli
 <dialog id="cal"><h3>Calibrate the centimeter grid</h3><small>Hold a bank card (85.6 × 54 mm) against the screen and move the slider until the orange outline matches the card exactly.</small>
 <div id="card"></div><div class="row"><span>1 cm =</span><input type="range" id="calr" min="20" max="90" step="0.1"><output id="calv" style="width:56px"></output></div>
 <div class="row end" style="margin-top:14px"><button id="calx">Reset</button><button id="calok" class="on">Done</button></div></dialog>
-<script src="js/engine.js?v=2612221058"></script>
-<script src="js/input.js?v=2612221058"></script>
-<script src="js/studio.js?v=2612221058"></script>
-<script src="js/papers.js?v=2612221058"></script>
-<script src="js/ui.js?v=2612221058"></script>
-<script src="js/timelapse.js?v=2612221058"></script>
-<script src="js/game.js?v=2612221058"></script><script src="js/powerups.js?v=2612221058"></script>
-<script src="../shared/hub.js?v=2612221058"></script>
-<script src="js/publish.js?v=2612221058"></script>
-<script src="js/lava.js?v=2612221058"></script>
-<script src="js/perf.js?v=2612221058"></script>
+<script src="js/engine.js?v=2612221100"></script>
+<script src="js/input.js?v=2612221100"></script>
+<script src="js/studio.js?v=2612221100"></script>
+<script src="js/papers.js?v=2612221100"></script>
+<script src="js/ui.js?v=2612221100"></script>
+<script src="js/timelapse.js?v=2612221100"></script>
+<script src="js/game.js?v=2612221100"></script><script src="js/powerups.js?v=2612221100"></script>
+<script src="../shared/hub.js?v=2612221100"></script>
+<script src="js/publish.js?v=2612221100"></script>
+<script src="js/lava.js?v=2612221100"></script>
+<script src="js/perf.js?v=2612221100"></script>
 </body></html>
