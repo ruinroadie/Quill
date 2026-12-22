@@ -167,3 +167,10 @@ body.focus #gchat{display:none!important}
 #gmd #gready,#gmd #gstart{background:var(--ac)!important;color:#fff;padding:0 30px;min-height:48px;font-size:15px}
 #gmd #gchat{border-radius:22px!important;background:#232325!important;border:1px solid #ffffff0a!important}
 @media(max-width:760px){#gmd[open],#gmc[open]{display:flex;flex-direction:column}}
+
+/* Sweepcomic: page styles and manga in the lobby */
+#gmd .lays{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 8px}
+#gmd .lays button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 3px;min-height:0;border-radius:12px!important;font-size:10.5px;font-weight:600;border:1px solid transparent!important}
+#gmd .lays button.on{border-color:var(--ac)!important;background:color-mix(in srgb,var(--ac) 22%,#2a2a2c)}
+#gmd .lays svg{width:100%;height:52px;fill:#fff;opacity:.85}
+#gmd .manga{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer}#gmd .manga input{accent-color:var(--ac);width:16px;height:16px;margin:0}

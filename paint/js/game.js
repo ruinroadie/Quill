@@ -104,20 +104,26 @@ function bake(sigs){const t=D.top.getContext('2d');t.clearRect(0,0,D.w,D.h);fold
 /* the page: rows of one to three panels of different sizes, some borders slanted – the same for everybody (seeded with the room code).
    A panel is drawn big (its own "turn size") and shrunk into its place on the page; strokes are kept in turn-size units */
 const PAGE='new1600x2500',CW=1600;
-function comicLayout(N,seed){let a=7;for(const c of String(seed))a=Math.imul(a,31)+c.charCodeAt(0)|0;const R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},rn=(x,y)=>x+R()*(y-x);
+/* five page styles the host can choose from: how many panels share a row (0 = drawn by lot) and whether borders may slant */
+const LAYOUTS=[{n:'Dynamic',slant:1},{n:'Grid',rows:[2]},{n:'Three-tier',rows:[3]},{n:'Splash',rows:[1,2,2,2]},{n:'Cinema',rows:[1,2]}];
+function comicLayout(N,seed,style=0,manga=false){const S=LAYOUTS[style]||LAYOUTS[0];let a=7;for(const c of String(seed))a=Math.imul(a,31)+c.charCodeAt(0)|0;const R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},rn=(x,y)=>x+R()*(y-x);
 const M=50,TOP=190,GC=26,GR=46,rows=[];let left=N,splash=false;
-while(left>0){let c;if(left<=3)c=left;else{const r=R();c=!splash&&r<.16?1:r<.62?2:3}if(c===1){if(splash&&rows.length&&rows[rows.length-1]<3){rows[rows.length-1]++;left--;continue}splash=true}rows.push(c);left-=c}
-const slant=(p,m)=>R()<p?(R()<.5?-1:1)*rn(m*.4,m):0,hor=y=>[[M,y],[CW-M,y]];let y=TOP;const lines=[hor(TOP)],ys=[TOP];
-rows.forEach((c,i)=>{y+=c===1?rn(430,540):c===2?rn(470,600):rn(400,500);ys.push(y);if(i<rows.length-1){const d=slant(.45,70);lines.push([[M,y+d],[CW-M,y-d]])}else lines.push(hor(y))});
+while(left>0){let c;if(S.rows)c=Math.min(left,S.rows[rows.length%S.rows.length]);else if(left<=3)c=left;else{const r=R();c=!splash&&r<.16?1:r<.62?2:3}if(c===1&&!S.rows){if(splash&&rows.length&&rows[rows.length-1]<3){rows[rows.length-1]++;left--;continue}splash=true}rows.push(c);left-=c}
+const slant=(p,m)=>S.slant&&R()<p?(R()<.5?-1:1)*rn(m*.4,m):0,hor=y=>[[M,y],[CW-M,y]];let y=TOP;const lines=[hor(TOP)],ys=[TOP];
+rows.forEach((c,i)=>{y+=S.slant?(c===1?rn(430,540):c===2?rn(470,600):rn(400,500)):c===1?500:c===2?540:420;ys.push(y);if(i<rows.length-1){const d=slant(.45,70);lines.push([[M,y+d],[CW-M,y-d]])}else lines.push(hor(y))});
 const X=(l1,l2)=>{const[[x1,y1],[x2,y2]]=l1,[[x3,y3],[x4,y4]]=l2,d=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4),t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/d;return[x1+t*(x2-x1),y1+t*(y2-y1)]};
 const off=(l,c,g)=>{if(!g)return l;const[[x1,y1],[x2,y2]]=l,L=Math.hypot(x2-x1,y2-y1);let nx=-(y2-y1)/L,ny=(x2-x1)/L;if((c[0]-x1)*nx+(c[1]-y1)*ny<0){nx=-nx;ny=-ny}return[[x1+nx*g,y1+ny*g],[x2+nx*g,y2+ny*g]]};
-const P=[];rows.forEach((c,r)=>{const T=lines[r],B=lines[r+1],y0=ys[r],y1=ys[r+1],cuts=c===2?[rn(.36,.64)]:c===3?(f=>[f,Math.min(.76,f+rn(.27,.4))])(rn(.26,.4)):[];
+const P=[];rows.forEach((c,r)=>{const T=lines[r],B=lines[r+1],y0=ys[r],y1=ys[r+1],cuts=!S.slant?Array.from({length:c-1},(_,j)=>(j+1)/c):c===2?[rn(.36,.64)]:c===3?(f=>[f,Math.min(.76,f+rn(.27,.4))])(rn(.26,.4)):[];
 const div=[[[M,y0],[M,y1]],...cuts.map(f=>{const x=M+f*(CW-2*M),t=slant(.55,90);return[[x+t,y0],[x-t,y1]]}),[[CW-M,y0],[CW-M,y1]]];
 for(let j=0;j<c;j++){const Lf=div[j],Rt=div[j+1],q=[X(T,Lf),X(T,Rt),X(B,Rt),X(B,Lf)],ct=[(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4];
 const e=[off(T,ct,r?GR/2:0),off(Rt,ct,j<c-1?GC/2:0),off(B,ct,r<rows.length-1?GR/2:0),off(Lf,ct,j?GC/2:0)],poly=[X(e[3],e[0]),X(e[0],e[1]),X(e[1],e[2]),X(e[2],e[3])];
 const xs=poly.map(p=>p[0]),yy=poly.map(p=>p[1]),bx=Math.min(...xs),by=Math.min(...yy),w=Math.max(...xs)-bx,h=Math.max(...yy)-by;P.push({poly,x:bx,y:by,w,h,ts:Math.min(1400/w,1250/h)})}});
+/* manga: the page mirrored, so it reads from right to left (corners stay top-left, top-right, bottom-right, bottom-left) */
+if(manga)for(const p of P){const m=p.poly.map(([x,y])=>[CW-x,y]);p.poly=[m[1],m[0],m[3],m[2]];p.x=CW-p.x-p.w}
 return{P,H:Math.round(y+150),TOP,M}}
-const LAY=()=>{const g=G;return g.L&&g.L.n===g.set.panels?g.L:(g.L={...comicLayout(g.set.panels,g.room),n:g.set.panels})};
+const LAY=()=>{const g=G,{panels:n,layout:st=0,manga:mg=false}=g.set,key=n+'/'+st+'/'+mg;return g.L&&g.L.key===key?g.L:(g.L={...comicLayout(n,g.room,st,mg),key})};
+/* small picture of a page style for the lobby */
+const thumb=(i,n,mg)=>{const L=comicLayout(Math.min(n,8),'x',i,mg);return`<svg viewBox="0 140 1600 ${L.H-260}" preserveAspectRatio="xMidYMin meet">${L.P.map(p=>`<polygon points="${p.poly.join(' ')}"/>`).join('')}</svg>`};
 const poly2D=pts=>{const p=new Path2D();pts.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p};
 /* a slot: where a panel sits on the turn page – origin, scale of its stroke units, its outline */
 const slotOf=(i,x,y,s)=>{const c=LAY().P[i],poly=c.poly.map(([px,py])=>[x+(px-c.x)*s,y+(py-c.y)*s]);return{x,y,k:s/c.ts,poly,clip:poly2D(poly),w:c.w*s,h:c.h*s}};
@@ -246,14 +252,16 @@ for(const d of['#gmd','#gpd','#ghat'])if(q(d).open)q(d).close();setUrl(null);ui(
 /* ---------- lobby ---------- */
 const DUR=[[0,'Open end – everyone hands in'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[480,'8 min'],[600,'10 min']],TURN=[[0,'Open end – hand in when done'],[30,'30 s'],[45,'45 s'],[60,'1 min'],[90,'1.5 min'],[120,'2 min'],[180,'3 min'],[300,'5 min']];
 const sel=(id,opts,val,lab,fn)=>{const o=opts.some(x=>x[0]===val)?opts:[...opts,[val,lab(val)]];return`<div class="row"><span>${id}</span><select data-k="${fn}">${o.map(([v,l])=>`<option value="${v}"${v===val?' selected':''}>${l}</option>`).join('')}</select></div>`};
+const layPick=s=>`<div class="lays" role="radiogroup" aria-label="Page layout">${LAYOUTS.map((l,i)=>`<button type="button" role="radio" aria-checked="${(s.layout||0)===i}" data-lay="${i}" class="${(s.layout||0)===i?'on':''}">${thumb(i,s.panels||8,!!s.manga)}<span>${l.n}</span></button>`).join('')}</div><label class="manga"><input type="checkbox" id="gmanga"${s.manga?' checked':''}><span>Manga mode – read from right to left</span></label>`;
 const tl=v=>v===0?'Open end':fmt(v??300000),SDUR=[...DUR.slice(1),[900,'15 min'],[1800,'30 min'],[2700,'45 min'],[3600,'60 min']],PICK=[['host','The host picks it'],['hat','Draw it from the hat – everybody adds one']],PUO=[[1,'On – earn ink, buy traps'],[0,'Off']];
 function ui(){const g=G;q('#play').classList.toggle('on',!!g);U.players?.(g?(g.players||[]).filter(p=>p.id!==g.me&&!p.gone).map(p=>p.name):[]);q('#gshare').hidden=!!g;if(!g)return;const sw=g.mode==='sweep',sp=g.mode==='speed',s=g.set||{},hatM=sp&&s.pick==='hat',hostT=sp&&!hatM;
 q('#gmt').textContent=NAME[g.mode];q('#gex').textContent=EXP[g.mode];q('#glink').value=link(g.room);q('#glb').textContent=g.host?'Invite – send this link to your friends':'Invite link – you can share it too';
 const pl=g.players.map(p=>`<li>${pn(p)}<small>${[p.host?'host':'',p.id===g.me?'you':'',p.online?'':'away'].filter(Boolean).join(' · ')}</small>${p.ready?'<i class="ok">ready ✓</i>':''}${g.mode==='fold'?`<em style="color:${pcol(p.id)}">${esc(p.desc||'…')}</em>`:hatM?`<em style="color:${pcol(p.id)}">“${esc(p.desc||'…')}”</em>`:''}</li>`);while(pl.length<MAX[g.mode])pl.push('<li class="open">open seat</li>');q('#gpl').innerHTML=pl.join('');
 q('#gch').hidden=sw||g.mode==='free';q('#gdesc').textContent=(hostT?g.theme:g.desc)||'…';q('#gchb').textContent=hatM?'Your theme for the hat':hostT?'Theme':'Your character';q('#gchr').hidden=hostT&&!g.host;
 q('#gchs').textContent=hatM?'Everybody puts one theme into the hat. When the game starts, one is drawn – everybody sees which.':hostT&&!g.host?'The host picks the theme.':'';
-const sec=x=>Math.round(x/1000);q('#gsets').innerHTML=g.mode==='free'?'<div>No time limit – everybody hands in when they are done.</div>':g.host?(sp?sel('Time',SDUR,sec(s.dur||300000),v=>fmt(v*1000),'dur')+sel('Theme',PICK,s.pick||'host',String,'pick')+sel('Power-ups',PUO,s.pu===false?0:1,String,'pu'):sw?sel('Time per panel',TURN,sec(s.turn??60000),v=>v+' s','turn')+sel('Panels',Array.from({length:13},(_,i)=>[4+i,String(4+i)]),s.panels||8,String,'panels'):sel('Time',DUR,sec(s.dur??300000),v=>v+' s','dur')):
-`<div>${sp?`Time: <b>${tl(s.dur||300000)}</b> · Theme: <b>${hatM?'drawn from the hat':'picked by the host'}</b> · Power-ups: <b>${s.pu===false?'off':'on'}</b>`:sw?`Time per panel: <b>${tl(s.turn)}</b> · Panels: <b>${s.panels||8}</b>`:`Time: <b>${tl(s.dur)}</b>`}</div><small>Only the host can change this.</small>`;
+const sec=x=>Math.round(x/1000);q('#gsets').innerHTML=g.mode==='free'?'<div>No time limit – everybody hands in when they are done.</div>':g.host?(sp?sel('Time',SDUR,sec(s.dur||300000),v=>fmt(v*1000),'dur')+sel('Theme',PICK,s.pick||'host',String,'pick')+sel('Power-ups',PUO,s.pu===false?0:1,String,'pu'):sw?sel('Time per panel',TURN,sec(s.turn??60000),v=>v+' s','turn')+sel('Panels',Array.from({length:13},(_,i)=>[4+i,String(4+i)]),s.panels||8,String,'panels')+layPick(s):sel('Time',DUR,sec(s.dur??300000),v=>v+' s','dur')):
+`<div>${sp?`Time: <b>${tl(s.dur||300000)}</b> · Theme: <b>${hatM?'drawn from the hat':'picked by the host'}</b> · Power-ups: <b>${s.pu===false?'off':'on'}</b>`:sw?`Time per panel: <b>${tl(s.turn)}</b> · Panels: <b>${s.panels||8}</b> · Layout: <b>${LAYOUTS[s.layout||0].n}</b>${s.manga?' · <b>Manga</b> (right to left)':''}`:`Time: <b>${tl(s.dur)}</b>`}</div><small>Only the host can change this.</small>`;
+q('#gsets').querySelectorAll('[data-lay]').forEach(b=>b.onclick=()=>send({t:'set',layout:+b.dataset.lay}));const mg=q('#gmanga');if(mg)mg.onchange=()=>send({t:'set',manga:mg.checked});
 q('#gsets').querySelectorAll('select').forEach(x=>x.onchange=()=>{const k=x.dataset.k,v=k==='pick'?x.value:+x.value;send({t:'set',[k]:k==='pu'?!!v:k==='panels'||k==='pick'?v:v*1000})});
 /* ready up: only with a character / a theme for the hat; the host can start when everybody is ready */
 const me=g.players.find(p=>p.id===g.me),rd=q('#gready'),need=g.mode==='fold'||hatM?!!g.desc:hostT?!!g.theme:true;

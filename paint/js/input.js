@@ -14,7 +14,7 @@ const pr=(e,x,y,t)=>{const v=Math.hypot(x-st.x,y-st.y)/Math.max(1,t-st.t);st.v+=
 /* while the pen paints, decorative animations (lava lamp, shimmering name) hold still, so the tablet spends its power on the line */
 const dw=v=>document.documentElement.classList.toggle('drawing',v);
 const tch=()=>[...P.values()].filter(q=>q.t==='touch'),gs=T=>{const[a,b]=T;return{cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1,a:Math.atan2(b.y-a.y,b.x-a.x)}};
-const flip=(ax='f')=>{const b=vw.getBoundingClientRect();View.set({[ax]:-View[ax]},b.left+b.width/2,b.top+b.height/2);UI.flipState()};
+const flip=(ax='f')=>{if(typeof Souls!=='undefined'&&Souls.on)return Souls.deny('flipping');const b=vw.getBoundingClientRect();View.set({[ax]:-View[ax]},b.left+b.width/2,b.top+b.height/2);UI.flipState()};
 vw.onpointerdown=e=>{if(e.target.closest('#gchat,#pu,#pupop,#ghud,#gpls,#panel,#dock,.win,input,textarea,select,button'))return;   /* cards floating on the canvas (chat, shop …) keep their clicks and typing */
 e.preventDefault();vw.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.pointerType});const T=tch();
 if(e.pointerType==='touch'&&T.length>=2){if(mode==='draw')Engine.cancel(),UI.dirty(),dw(false);if(mode!=='gest')tap={t:performance.now(),g0:gs(T),n:T.length,mv:0};else if(tap)tap.n=Math.max(tap.n,T.length);mode='gest';g=gs(T);return}

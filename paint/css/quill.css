@@ -511,3 +511,46 @@ body.focus #clocks{display:none}
 #pl .menu #cl span{display:flex}
 /* the same crosshair and dot while space moves the canvas */
 #vw.pan #piv{display:block}
+
+/* ===== guides: one row per guide – pick it to move it, lock it to keep it ===== */
+.glist{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:2px 0 6px}
+.glist .gr{display:flex;align-items:center;border-radius:999px;border:1px solid var(--pbd);opacity:.55}
+.glist .gr.shown{opacity:1}.glist .gr.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+#pr .glist button{min-height:28px;height:28px;border:0;background:none;box-shadow:none;padding:0 8px;font-size:11.5px;color:var(--tx)}
+#pr .glist .gn{flex:1;text-align:left;justify-content:flex-start;white-space:nowrap}
+#pr .glist .gl{width:28px;padding:0;display:grid;place-items:center;color:var(--mu)}
+#pr .glist .gl[aria-pressed=true]{color:var(--onfg);background:var(--onbg);border-radius:999px}
+.glist .gl svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.pop input[type=range]:disabled{opacity:.3}
+#ov .anc .hit{pointer-events:all;cursor:move}#ov .anc.locked{opacity:.45}#ov .anc.locked .hit{cursor:not-allowed}
+
+/* ===== Soulslike ===== */
+#soul .i{width:15px;height:15px}#pc #soul.on{background:var(--ac)!important;color:#fff!important}
+body.souls #ov{display:none!important}
+body.souls #st-flip,body.souls #st-guides{opacity:.32}body.souls #st-flip .more,body.souls #st-guides .more{pointer-events:none}
+#souls{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px;padding:14px 14px 12px;border-radius:22px;pointer-events:none;
+background:color-mix(in srgb,var(--pill) 45%,transparent);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);box-shadow:var(--psh);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#souls[hidden]{display:none}#souls h4{margin:0;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ac)}
+#souls .st{display:flex;align-items:flex-end;gap:10px;min-width:104px}
+#souls .art{width:24px;height:62px;display:flex;align-items:flex-end;justify-content:center;flex:none}
+#souls .art i{display:block;position:relative}
+#souls span{display:flex;flex-direction:column;gap:1px;font-size:11.5px;line-height:1.25;color:var(--tx)}#souls output{font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums}
+#souls .st.use b{color:var(--onfg)}:root[data-theme=light] #souls .st.use b{color:var(--ac)}
+#souls .st.low output{color:#e8574f;font-weight:700}
+/* pencil and charcoal get shorter, the eraser smaller; marker and inkwell are glass and show what is left inside */
+#souls [data-k=sketch] i{width:12px;height:calc(8px + 40px * var(--f));background:linear-gradient(90deg,#c9933c 33%,#eab556 33% 66%,#c9933c 66%);margin-top:14px}
+#souls [data-k=sketch] i:before{content:"";position:absolute;left:0;bottom:100%;width:12px;height:14px;background:linear-gradient(#333 35%,#e9c99a 35%);clip-path:polygon(50% 0,100% 100%,0 100%)}
+#souls [data-k=shade] i{width:14px;height:calc(3px + 55px * var(--f));background:linear-gradient(90deg,#222,#666 45%,#2b2b2b);clip-path:polygon(0 3px,30% 0,55% 4px,80% 1px,100% 5px,100% 100%,0 100%);border-radius:0 0 3px 3px;filter:drop-shadow(0 0 1px #fff8)}
+#souls [data-k=mark] i{width:16px;height:52px;border-radius:5px;border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent);background:linear-gradient(to top,#8a8f98 calc(100% * var(--f)),transparent 0);margin-top:8px}
+#souls [data-k=mark] i:before{content:"";position:absolute;left:3px;bottom:100%;width:7px;height:7px;background:color-mix(in srgb,var(--tx) 55%,transparent);border-radius:2px 2px 0 0}
+#souls [data-k=ink] i{width:24px;height:36px;border-radius:9px 9px 6px 6px;border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent);background:linear-gradient(to top,#3d5a9e calc(100% * var(--f)),transparent 0);margin-top:8px}
+#souls [data-k=ink] i:before{content:"";position:absolute;left:5px;bottom:100%;width:11px;height:6px;border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent);border-bottom:0}
+#souls [data-k=rub] i{width:22px;height:calc(3px + 27px * var(--f));border-radius:3px 3px 6px 6px;background:#e58c92}
+body.focus #souls{display:none}
+@media(max-width:1100px){#soul span{display:none}#pc #soul{width:34px;padding:0;justify-content:center}}
+@media(max-width:700px),(max-height:620px){#souls{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));left:8px;right:8px;transform:none;flex-direction:row;justify-content:space-around;padding:8px;gap:4px}#souls h4{display:none}#souls .st{flex-direction:column;align-items:center;min-width:0;gap:2px}#souls span{align-items:center;font-size:10px}}
+/* the guide options sit at the right edge, so the sheet and its red dot stay free */
+@media(min-width:900px){#st-guides .sg{position:static}#pr #st-guides .pop{left:auto;right:calc(50% - 50vw + 16px);transform:none;width:300px}}
+#st-guides .pop .seg{flex-wrap:wrap}#st-guides .pop .glist+*{margin-top:2px}
+#pr #st-guides .pop>.seg:first-of-type{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+@media(max-width:700px),(max-height:620px){#souls{background:color-mix(in srgb,var(--pn) 92%,transparent)}}

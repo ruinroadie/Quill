@@ -39,7 +39,7 @@ export class Room {
   constructor(state) { this.state = state; this.reset(); }
   reset() {
     clearTimeout(this.tm); clearTimeout(this.rz); for (const p of this.players || []) clearTimeout(p.gone);
-    Object.assign(this, { players: [], mode: 'fold', phase: 'lobby', set: { dur: 300000, turn: 60000, panels: 8, pick: 'host', pu: true }, t0: 0, dur: 0,
+    Object.assign(this, { players: [], mode: 'fold', phase: 'lobby', set: { dur: 300000, turn: 60000, panels: 8, layout: 0, manga: false, pick: 'host', pu: true }, t0: 0, dur: 0,
       strokes: [], sigs: {}, parts: null, order: [], turn: 0, plot: '', theme: '', themeBy: '', base: [], aborted: '', chat: [] });
   }
 
@@ -114,6 +114,8 @@ export class Room {
       if ('dur' in m) s.dur = +m.dur === 0 && this.mode !== 'speed' ? 0 : clamp(m.dur, 20000, this.mode === 'speed' ? 3600000 : 900000, s.dur);  // 0 = open end (not in Speedpaint)
       if ('turn' in m) s.turn = +m.turn === 0 ? 0 : clamp(m.turn, 15000, 600000, s.turn);
       if ('panels' in m) s.panels = Math.round(clamp(m.panels, 4, 16, s.panels));
+      if ('layout' in m) s.layout = Math.round(clamp(m.layout, 0, 4, s.layout));      // Sweepcomic: page style
+      if ('manga' in m) s.manga = !!m.manga;                                         // Sweepcomic: read from right to left
       if ('pick' in m) s.pick = m.pick === 'hat' ? 'hat' : 'host';
       if ('pu' in m) s.pu = !!m.pu;                                                  // Speedpaint power-ups on or off
       this.unready(); this.push();                                                   // new rules: everybody confirms again
