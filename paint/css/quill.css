@@ -124,7 +124,7 @@ dialog{background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-ra
 .sb .more{padding:0;min-width:30px;justify-content:center;border-left:1px solid var(--bd);color:var(--mu)}.sb .more:after{content:"";border:4px solid transparent;border-top-color:currentColor;margin-top:4px}
 .sb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .sb kbd{font:11px ui-monospace,Menlo,monospace;color:var(--mu);border:1px solid var(--bd);border-radius:3px;padding:0 4px}.sb .on kbd{color:var(--act);border-color:currentColor}
-#ov{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;overflow:visible}#ov path{fill:none;stroke:currentColor;stroke-width:1.25;vector-effect:non-scaling-stroke}#ov .thin{stroke-width:.75;stroke-dasharray:4 4}#ov .halo path{stroke:#000;stroke-opacity:.45;stroke-width:3}#ov .halo .thin{stroke-width:2.5}#ov .grid{stroke-width:.6;stroke-opacity:.55}#ov .halo .grid{display:none}#ov.auto .grid{stroke:#3d6fb0;stroke-opacity:.5;stroke-width:.9}
+#ov{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;overflow:hidden}#ov path{fill:none;stroke:currentColor;stroke-width:1.25;vector-effect:non-scaling-stroke}#ov .thin{stroke-width:.75;stroke-dasharray:4 4}#ov .halo path{stroke:#000;stroke-opacity:.45;stroke-width:3}#ov .halo .thin{stroke-width:2.5}#ov .grid{stroke-width:.6;stroke-opacity:.55}#ov .halo .grid{display:none}#ov.auto .grid{stroke:#3d6fb0;stroke-opacity:.5;stroke-width:.9}
 body.focus #bar,body.focus #dock,body.focus #lut,body.focus #panel,body.focus #studio{display:none}
 @media(max-width:1680px){.sb span{display:none}.sb button{padding:0 9px}}
 #dyn{position:absolute;pointer-events:none;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #000a,inset 0 0 0 1px #000a;transform:translate(-50%,-50%);z-index:4}#dyn[hidden]{display:none}
@@ -477,8 +477,9 @@ dialog.bold .go .tg.on{background:color-mix(in srgb,var(--ac) 30%,transparent);c
 .drawing #amb i,.drawing #nk{animation-play-state:paused}
 
 /* ===== Dec 22: slimmer top bar (the wordmark keeps its size), New · Share in one, Hub tinted, clocks bottom left ===== */
-#pl{padding:0 5px 0 0;gap:4px;height:42px;box-sizing:border-box}
-#pl #lgo{margin:0}
+#pl{padding:0 4px 0 0;gap:4px;height:36px;box-sizing:border-box}
+/* the wordmark as a letterhead: its own card, a little taller than the bar and laid over its left end */
+#pl #lgo{height:48px;min-height:48px;margin:0 2px 0 -10px;background:linear-gradient(var(--box,var(--el)),var(--box,var(--el))),var(--pn);border:1px solid var(--pbd);box-shadow:var(--psh)}
 #pl #hub,#pl #play,#pl #ns{min-height:30px;height:30px;padding:0 11px!important;font-size:12.5px;gap:6px}
 #pl #ns{background:var(--box,var(--el));color:var(--tx);border:0;font-weight:500}
 #pl #ns.on{background:var(--onbg);color:var(--onfg)}
@@ -487,8 +488,9 @@ dialog.bold .go .tg.on{background:color-mix(in srgb,var(--ac) 30%,transparent);c
 #pl .mw .menu{min-width:220px;top:calc(100% + 10px)}
 #pl .menu .mi{height:auto;min-height:40px;border-radius:9px;padding:6px 10px;gap:10px}
 #pc,#pz{padding:3px}
-#pc .sb button,#pc button,#pz button,#pz #tth{min-height:30px;height:30px;font-size:12.5px}
-#pz #tth{height:auto}#pz .tg{width:30px}
+#pc .sb button,#pc button,#pz button{min-height:30px;height:30px;font-size:12.5px}
+#pz .tg{width:30px;height:30px;min-height:30px}
+#pz #tth{box-sizing:border-box;height:30px;min-height:30px;padding:2px;align-items:center}#pz #tth i{width:28px;height:26px}
 #pc .i,#pz .i{width:15px;height:15px}
 #zl{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 #zl b,#zl i{font:inherit;font-style:normal;font-variant-numeric:tabular-nums;display:inline-block}

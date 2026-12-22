@@ -44,21 +44,23 @@ tool('nav','Navigator','N','Navigator – opens a small window with the whole ca
 tool('ref','Reference','P','Reference – a window for reference pictures: load, paste or drop images, mirror them or check their values.');
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sg')&&pops.some(p=>!p.hidden)){pops.forEach(p=>p.hidden=true);guides()}});
 /* golden spiral: true quarter circles in a golden rectangle of long side φ and short side 1 – never stretched to the canvas.
-   Turning a quarter and shrinking by φ around the pole maps the spiral onto itself, so it runs on inwards and outwards. */
-const PHI=1.6180339887,SP=(()=>{const P0=[1.1708204,.7236068],turnk=(p,k)=>{let x=p[0]-P0[0],y=p[1]-P0[1];for(let n=((k%4)+4)%4;n;n--)[x,y]=[-y,x];const s=PHI**-k;return[P0[0]+x*s,P0[1]+y*s]},f=p=>+p[0].toFixed(7)+' '+ +p[1].toFixed(7);
-let d='',l='';for(let k=-16;k<30;k++){const a=turnk([0,1],k),e=turnk([0,1],k+1),r=PHI**-k;d+=(d?'':'M'+f(a))+`A${r} ${r} 0 0 1 ${f(e)}`;l+=`M${f(e)}L${f(turnk([1,1],k))}`}return[d,l]})();
+   Turning a quarter and shrinking by φ around the pole maps the spiral onto itself; only the turns kFrom…kTo are built. */
+const PHI=1.6180339887,spiral=(kFrom,kTo)=>{const P0=[1.1708204,.7236068],at=(p,k)=>{let x=p[0]-P0[0],y=p[1]-P0[1];for(let n=((k%4)+4)%4;n;n--)[x,y]=[-y,x];const s=PHI**-k;return[P0[0]+x*s,P0[1]+y*s]},f=p=>+p[0].toFixed(7)+' '+ +p[1].toFixed(7);
+let d='',l='';for(let k=kFrom;k<kTo;k++){const e=at([0,1],k+1),r=PHI**-k;d+=(d?'':'M'+f(at([0,1],k)))+`A${r} ${r} 0 0 1 ${f(e)}`;l+=`M${f(e)}L${f(at([1,1],k))}`}return[d,l]};
 function guides(){const{w,h}=E.D;ov.setAttribute('width',w);ov.setAttribute('height',h);ov.setAttribute('viewBox',`0 0 ${w} ${h}`);
 const gp=B.guides?.closest('.sg')?.querySelector('.pop'),open=gp&&!gp.hidden;ov.style.display=P.guides||open?'':'none';if(!P.guides&&!open)return;const on=P.guides;
 ov.classList.toggle('auto',P.gridCol==='auto');ov.style.color=P.gridCol==='accent'?'var(--ac)':P.gridCol==='dark'?'#000':'#fff';ov.style.opacity=P.gridOp/100;
-const gt=P.gx,vb=vw.getBoundingClientRect(),far=Math.max(...[[0,0],[1,0],[0,1],[1,1]].map(([i,j])=>{const[x,y]=View.toDoc(vb.left+i*vb.width,vb.top+j*vb.height);return Math.hypot(x-w/2,y-h/2)})),L=(Math.abs(gt.x)/100*w+Math.abs(gt.y)/100*h+w+h+far)*100/gt.s,v=x=>`M${x} ${-L}V${h+L}`,hz=y=>`M${-L} ${y}H${w+L}`,g=.381966;let o='';
-if(on&&P.set.grid){let c=Math.max(4,Math.min(w,h)/36);while((Math.max(w,h)/2+L)/c>250)c*=2;const x0=w/2-Math.ceil((w/2+L)/c)*c,y0=h/2-Math.ceil((h/2+L)/c)*c;let d='';for(let x=x0;x<=w+L;x+=c)d+=v(+x.toFixed(2));for(let y=y0;y<=h+L;y+=c)d+=hz(+y.toFixed(2));o+=`<path class="grid" d="${d}"/>`}
+const gt=P.gx,sx=Math.abs(gt.x)/100*w,sy=Math.abs(gt.y)/100*h,R=Math.hypot(w/2+sx,h/2+sy)*100/gt.s,
+v=x=>`M${x} ${h/2-R}V${h/2+R}`,hz=y=>`M${w/2-R} ${y}H${w/2+R}`,g=.381966;let o='';
+if(on&&P.set.grid){let c=Math.max(4,Math.min(w,h)/36);while(R/c>80)c*=2;let d='';const n=Math.ceil(R/c);for(let i=-n;i<=n;i++)d+=v(+(w/2+i*c).toFixed(2))+hz(+(h/2+i*c).toFixed(2));o+=`<path class="grid" d="${d}"/>`}
 if(on&&P.set.thirds)o+=`<path d="${v(w/3)+v(2*w/3)+hz(h/3)+hz(2*h/3)}"/>`;
 if(on&&P.set.phi)o+=`<path d="${v(w*g)+v(w*(1-g))+hz(h*g)+hz(h*(1-g))}"/>`;
-if(on&&P.set.diag){const t=L/Math.min(w,h)+1;o+=`<path d="M${-t*w} ${-t*h}L${(1+t)*w} ${(1+t)*h}M${(1+t)*w} ${-t*h}L${-t*w} ${(1+t)*h}"/>`}
+if(on&&P.set.diag){const t=R/Math.min(w,h);o+=`<path d="M${-t*w} ${-t*h}L${(1+t)*w} ${(1+t)*h}M${(1+t)*w} ${-t*h}L${-t*w} ${(1+t)*h}"/>`}
 if(on&&P.set.center)o+=`<path d="${v(w/2)+hz(h/2)}"/>`;
 const cx=w/2+gt.x/100*w,cy=h/2+gt.y/100*h,inner=o;o='';
-if(on&&P.set.spiral){const fx=P.spiral&1?-1:1,fy=P.spiral&2?-1:1,pt=h>w,u=pt?Math.min(w,h/PHI):Math.min(h,w/PHI),rw=u*(pt?1:PHI),rh=u*(pt?PHI:1);
-o+=`<g transform="translate(${w/2} ${h/2}) scale(${fx} ${fy}) translate(${-rw/2} ${-rh/2}) matrix(${pt?`0 ${u} ${u} 0`:`${u} 0 0 ${u}`} 0 0)"><path d="${SP[0]}"/><path class="thin" d="${SP[1]}"/></g>`}
+if(on&&P.set.spiral){const fx=P.spiral&1?-1:1,fy=P.spiral&2?-1:1,pt=h>w,u=pt?Math.min(w,h/PHI):Math.min(h,w/PHI),rw=u*(pt?1:PHI),rh=u*(pt?PHI:1),
+sz=u*gt.s/100,far=Math.hypot(w,h)+Math.hypot(sx,sy)+sz,[d,l]=spiral(Math.floor(Math.log(sz/far/2)/Math.log(PHI)),Math.ceil(Math.log(Math.max(2,sz))/Math.log(PHI)));
+o+=`<g transform="translate(${w/2} ${h/2}) scale(${fx} ${fy}) translate(${-rw/2} ${-rh/2}) matrix(${pt?`0 ${u} ${u} 0`:`${u} 0 0 ${u}`} 0 0)"><path d="${d}"/><path class="thin" d="${l}"/></g>`}
 o=`<g transform="translate(${cx} ${cy}) rotate(${gt.r}) scale(${gt.s/100}) translate(${-w/2} ${-h/2})">${inner+o}</g>`;
 /* while the guide options are open: the anchor the guides turn and scale around – red dot and crosshair, turned with the guides */
 const k=1/(View.s||1),anc=open?`<g class="anc" style="--k:${1.3*k}" transform="translate(${cx} ${cy}) rotate(${gt.r})"><path d="M${-4*(w+h)} 0H${4*(w+h)}M0 ${-4*(w+h)}V${4*(w+h)}"/><circle r="${7*k}" fill="#d3473f" stroke="#fff" stroke-width="${2*k}"/></g>`:'';
@@ -113,13 +115,12 @@ rb.onpointermove=e=>{if(!rd)return;const v=RF[ri].v;v.x+=e.clientX-rd.x;v.y+=e.c
 rb.onpointerup=rb.onpointercancel=()=>{rd=null};
 rb.addEventListener('wheel',e=>{e.preventDefault();const r=RF[ri];if(!r)return;const[lx,ly]=rloc(e),v=r.v,ns=cl(v.s*Math.exp(-e.deltaY*.0015),.02,40);v.x=lx-(lx-v.x)*ns/v.s;v.y=ly-(ly-v.y)*ns/v.s;v.s=ns;drawRef()},{passive:false});
 rb.ondblclick=e=>{if(RF[ri]&&!e.target.closest('.knobs')){fitRef(RF[ri]);drawRef()}};new ResizeObserver(()=>drawRef()).observe(rb);
-addEventListener('resize',()=>{if(P.guides)guides()});
 addEventListener('dragover',e=>{e.preventDefault();rw.classList.add('drop')});addEventListener('dragleave',e=>{if(!e.relatedTarget)rw.classList.remove('drop')});
 addEventListener('drop',e=>{e.preventDefault();rw.classList.remove('drop');[...(e.dataTransfer?.files||[])].forEach(addImg)});
 addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));if(it.length){e.preventDefault();it.forEach(i=>addImg(i.getAsFile()))}});
 function sync(){B.blur.classList.toggle('on',T.blur);B.flip.classList.toggle('on',View.f<0||View.fy<0);B.guides.classList.toggle('on',P.guides);B.nav.classList.toggle('on',P.nav);B.ref.classList.toggle('on',P.ref);gxRows.forEach(r=>r.up());B.adj.classList.toggle('on',!!P.lutOpen);B.adj.classList.toggle('dot',!P.lutOpen&&adjOn());adjHook?.();
 flipSeg?.up();$('#nfl').classList.toggle('on',P.navFlip);gSeg?.up();colSeg?.up();nav.hidden=!P.nav;if(P.nav)placeNav();rw.hidden=!P.ref;if(P.ref){placeRef();refUI()}filters();guides();paint()}
-View.on.push(()=>{ov.style.transform=cvEl.style.transform;if(P.guides||B.guides?.closest('.sg')?.querySelector('.pop:not([hidden])'))guides();filters();paint()});
+View.on.push(()=>{ov.style.transform=cvEl.style.transform;if(B.guides?.closest('.sg')?.querySelector('.pop:not([hidden])'))guides();filters();paint()});
 const KEYS={q:'blur'};
 return{fx:'',sync,paint,adj:{v:()=>P.adj,open:()=>!!P.lutOpen,live:()=>adjOn(),set(k,v){P.adj[k]=v;P.adjOn=true;save();sync()},toggle(){act('adj')},reset(){Object.assign(P.adj,{ev:0,gamma:1,sat:1});P.adjOn=true;save();sync()},hook(f){adjHook=f;f()}},release(){Object.keys(H).forEach(k=>press(k,false))},
 key(k,down,e){if(KEYS[k]){if(!(down&&e.repeat))press(KEYS[k],down);return true}if(!down)return false;
