@@ -538,25 +538,8 @@ body.lavamode #st-flip,body.lavamode #st-guides,body.lavamode #st-adj,body.lavam
 #lavaui{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px;padding:14px 14px 12px;border-radius:22px;pointer-events:none;
 background:color-mix(in srgb,var(--pill) 45%,transparent);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);box-shadow:var(--psh);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #lavaui[hidden]{display:none}#lavaui h4{margin:0;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ac)}
-#lavaui .st{display:flex;align-items:flex-end;gap:10px;min-width:104px}
-#lavaui .art{width:24px;height:62px;display:flex;align-items:flex-end;justify-content:center;flex:none}
-#lavaui .art i{display:block;position:relative}
-#lavaui span{display:flex;flex-direction:column;gap:1px;font-size:11.5px;line-height:1.25;color:var(--tx)}#lavaui output{font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums}
-#lavaui .st.use b{color:var(--onfg)}:root[data-theme=light] #lavaui .st.use b{color:var(--ac)}
-#lavaui .st.low output{color:#e8574f;font-weight:700}
-/* pencil and charcoal get shorter, the eraser smaller; marker and inkwell are glass and show what is left inside */
-#lavaui [data-k=sketch] i{width:12px;height:calc(8px + 40px * var(--f));background:linear-gradient(90deg,#c9933c 33%,#eab556 33% 66%,#c9933c 66%);margin-top:14px}
-#lavaui [data-k=sketch] i:before{content:"";position:absolute;left:0;bottom:100%;width:12px;height:14px;background:linear-gradient(#333 35%,#e9c99a 35%);clip-path:polygon(50% 0,100% 100%,0 100%)}
-#lavaui [data-k=shade] i{width:14px;height:calc(3px + 55px * var(--f));background:linear-gradient(90deg,#222,#666 45%,#2b2b2b);clip-path:polygon(0 3px,30% 0,55% 4px,80% 1px,100% 5px,100% 100%,0 100%);border-radius:0 0 3px 3px;filter:drop-shadow(0 0 1px #fff8)}
-#lavaui [data-k=mark] i{width:16px;height:52px;border-radius:5px;border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent);background:linear-gradient(to top,#8a8f98 calc(100% * var(--f)),transparent 0);margin-top:8px}
-#lavaui [data-k=mark] i:before{content:"";position:absolute;left:3px;bottom:100%;width:7px;height:7px;background:color-mix(in srgb,var(--tx) 55%,transparent);border-radius:2px 2px 0 0}
-#lavaui [data-k=ink] i{width:24px;height:36px;border-radius:9px 9px 6px 6px;border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent);background:linear-gradient(to top,#3d5a9e calc(100% * var(--f)),transparent 0);margin-top:8px}
-#lavaui [data-k=ink] i:before{content:"";position:absolute;left:5px;bottom:100%;width:11px;height:6px;border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent);border-bottom:0}
-#lavaui [data-k=rub] i{width:22px;height:calc(3px + 27px * var(--f));border-radius:3px 3px 6px 6px;background:#e58c92}
 body.focus #lavaui{display:none}
-@media(max-width:700px),(max-height:620px){#lavaui{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));left:8px;right:8px;transform:none;flex-direction:row;justify-content:space-around;padding:8px;gap:4px}#lavaui h4{display:none}#lavaui .st{flex-direction:column;align-items:center;min-width:0;gap:2px}#lavaui span{align-items:center;font-size:10px}}
 
-@media(max-width:700px),(max-height:620px){#lavaui{background:color-mix(in srgb,var(--pn) 92%,transparent)}}
 
 /* ===== floating windows: guides, and the drag handles of the other cards ===== */
 #guidew .wb{display:block;overflow:auto;padding:4px 14px 12px}
@@ -605,12 +588,21 @@ body.focus #ver{display:none}
 #lut{top:calc(78px + env(safe-area-inset-top,0px))}#lut.open{top:calc(134px + env(safe-area-inset-top,0px))}
 @media(max-width:640px){#lut.open{top:190px}}
 
-/* Lava Mode: the percentages are the main thing to read */
-#lavaui{gap:12px;padding:16px 18px 14px}
-#lavaui .st{gap:12px;align-items:center;min-width:142px}
-#lavaui span{gap:2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}#lavaui span b{font-weight:600}
-#lavaui output{font:800 30px/1 "Segoe UI",system-ui,-apple-system,sans-serif;letter-spacing:-.02em;color:var(--tx);text-transform:none}
-#lavaui .st.use output{color:#ff7a45;text-shadow:0 0 16px #ff6a3d80}
-#lavaui .st.low output{color:#ff4a3d;animation:lavalow .9s ease-in-out infinite alternate}@keyframes lavalow{to{opacity:.45}}
-@media(prefers-reduced-motion:reduce){#lavaui .st.low output{animation:none}}
-@media(max-width:700px),(max-height:620px){#lavaui{gap:4px;padding:8px}#lavaui .st{min-width:0;gap:2px}#lavaui output{font-size:19px}#lavaui span{font-size:9px;letter-spacing:.02em}}
+/* Lava Mode: one glowing ring per tool, the percentage in its middle */
+#lavaui{gap:8px;padding:14px 16px 12px;align-items:center}
+#lavaui .st{--c:#ffc46b;--d:clamp(64px,10.5vh,100px);display:flex;flex-direction:column;align-items:center;gap:1px}
+#lavaui .st.mid{--c:#ff9a3d}#lavaui .st.low{--c:#ff4a3d}
+#lavaui svg{width:var(--d);height:var(--d);overflow:visible;fill:none;stroke-width:12}
+#lavaui .bg{stroke:color-mix(in srgb,var(--tx) 10%,transparent)}
+#lavaui .fg{stroke:var(--c);stroke-linecap:round;stroke-dasharray:calc(var(--f) * 100) 100;filter:drop-shadow(0 0 5px var(--c))}
+#lavaui text{stroke:none;fill:var(--tx);font:800 32px "Segoe UI",system-ui,-apple-system,sans-serif;letter-spacing:-.02em;text-anchor:middle;dominant-baseline:central}
+#lavaui .st.gone .fg{display:none}#lavaui .st.low text{fill:var(--c)}
+#lavaui .st.low svg{animation:lavalow .9s ease-in-out infinite alternate}@keyframes lavalow{to{opacity:.45}}
+#lavaui b{font-weight:600;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);white-space:nowrap}
+#lavaui .st.use b{color:var(--tx)}#lavaui .st.use .bg{stroke:color-mix(in srgb,var(--c) 28%,transparent)}
+:root[data-theme=light] #lavaui .st{--c:#e8952a}:root[data-theme=light] #lavaui .st.mid{--c:#e8772f}:root[data-theme=light] #lavaui .st.low{--c:#d92f22}
+@media(prefers-reduced-motion:reduce){#lavaui .st.low svg{animation:none}}
+@media(max-width:700px),(max-height:620px){#lavaui{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));left:8px;right:8px;transform:none;flex-direction:row;justify-content:space-around;padding:8px 6px;gap:4px;background:color-mix(in srgb,var(--pn) 92%,transparent)}#lavaui h4{display:none}#lavaui .st{--d:min(60px,14vw)}#lavaui b{font-size:8.5px;letter-spacing:.04em}}
+/* Lava Mode only: size and opacity glow orange-red */
+body.lavamode #dock .hs .fl{background:linear-gradient(90deg,#8f2a24,#d9493a 50%,#ff8a2f);box-shadow:0 0 10px #ff6a3d,0 0 22px #d9493a99}
+body.lavamode #dock .hs .th{background:#ffd9a8;box-shadow:0 0 8px #ff8a2f,0 0 16px #ff6a3d}

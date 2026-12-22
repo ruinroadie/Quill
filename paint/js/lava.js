@@ -10,9 +10,9 @@ const bar=document.createElement('button');bar.id='lavamode';bar.title='Lava Mod
 bar.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 4 6 5.500 6 11a6 6 0 0 1-12 0c0-2.500 1.200-4 2.500-5 .2 1.700 1 2.600 2 3C10 9 10.500 5.500 12 3z"/></svg><span>Lava Mode</span>';
 bar.hidden=true;q('#pc').append(bar);   /* stays secret until the Konami code */   /* hangs centred under the tool bar (css) */
 const panel=document.createElement('div');panel.id='lavaui';panel.hidden=true;panel.setAttribute('aria-label','What is left of your tools');
-panel.innerHTML='<h4>Lava Mode</h4>'+T.map(t=>`<div class="st" data-k="${t.k}"><div class="art"><i></i></div><span><b>${t.n}</b><output></output></span></div>`).join('');
+panel.innerHTML='<h4>Lava Mode</h4>'+T.map(t=>`<div class="st" data-k="${t.k}"><svg viewBox="0 0 120 120" role="img"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" pathLength="100" transform="rotate(-90 60 60)"/><text x="60" y="61"></text></svg><b>${t.n}</b></div>`).join('');
 document.body.append(panel);U.float(panel,panel,'lava');
-const paint=()=>{raf=0;for(const t of T){const el=panel.querySelector(`[data-k="${t.k}"]`),f=Math.max(0,left[t.k]);el.style.setProperty('--f',f.toFixed(4));el.querySelector('output').textContent=f>0?Math.max(1,Math.round(f*100))+'%':'gone';el.classList.toggle('low',f<=.2);el.classList.toggle('use',t.k===cur?.k)}};
+const paint=()=>{raf=0;for(const t of T){const el=panel.querySelector(`[data-k="${t.k}"]`),f=Math.max(0,left[t.k]);const pc=f>0?Math.max(1,Math.round(f*100))+'%':'gone';el.style.setProperty('--f',f.toFixed(4));el.querySelector('text').textContent=pc;el.querySelector('svg').setAttribute('aria-label',t.n+' '+pc);el.classList.toggle('mid',f<=.5&&f>.2);el.classList.toggle('low',f<=.2);el.classList.toggle('gone',f<=0);el.classList.toggle('use',t.k===cur?.k)}};
 const redraw=()=>{raf||(raf=requestAnimationFrame(paint))};
 function set(v){on=v;document.body.classList.toggle('lavamode',v);bar.classList.toggle('on',v);bar.setAttribute('aria-pressed',v);panel.hidden=!v;cur=null;
 if(v){T.forEach(t=>left[t.k]=1);document.querySelectorAll('#pr .pop,#guidew').forEach(p=>p.hidden=true);View.f=View.fy=1;View.apply();paint()}U.flipState()}
