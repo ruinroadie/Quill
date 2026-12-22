@@ -524,33 +524,39 @@ body.focus #clocks{display:none}
 .pop input[type=range]:disabled{opacity:.3}
 #ov .anc .hit{pointer-events:all;cursor:move}#ov .anc.locked{opacity:.45}#ov .anc.locked .hit{cursor:not-allowed}
 
-/* ===== Soulslike ===== */
-#soul .i{width:15px;height:15px}#pc #soul.on{background:var(--ac)!important;color:#fff!important}
-body.souls #ov{display:none!important}
-body.souls #st-flip,body.souls #st-guides{opacity:.32}body.souls #st-flip .more,body.souls #st-guides .more{pointer-events:none}
-#souls{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px;padding:14px 14px 12px;border-radius:22px;pointer-events:none;
+/* ===== Lava mode ===== */
+/* the Lava Mode button: its own, centred under the tool bar */
+#pc{position:relative}
+#pc #lavamode{position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(-50%);height:40px;min-height:40px;padding:0 22px;gap:9px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:#fff;
+background:linear-gradient(100deg,#8f2a24,#d9493a 45%,#e8772f);border:1px solid #ffffff2e;box-shadow:0 0 0 4px color-mix(in srgb,#d9493a 22%,transparent),0 8px 26px #d9493a66}
+#pc #lavamode:hover{filter:brightness(1.12);background:linear-gradient(100deg,#8f2a24,#d9493a 45%,#e8772f)}#pc #lavamode.on{box-shadow:0 0 0 2px #ffd2b0,0 0 34px #ff6a3dcc}
+#lavamode .i{width:18px;height:18px}
+#bar:has(#play.on) #lavamode{display:none}
+#lut.open{top:calc(122px + env(safe-area-inset-top,0px))}@media(max-width:640px){#lut.open{top:174px}}
+body.lavamode #ov{display:none!important}
+body.lavamode #st-flip,body.lavamode #st-guides{opacity:.32}body.lavamode #st-flip .more,body.lavamode #st-guides .more{pointer-events:none}
+#lavaui{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px;padding:14px 14px 12px;border-radius:22px;pointer-events:none;
 background:color-mix(in srgb,var(--pill) 45%,transparent);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);box-shadow:var(--psh);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#souls[hidden]{display:none}#souls h4{margin:0;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ac)}
-#souls .st{display:flex;align-items:flex-end;gap:10px;min-width:104px}
-#souls .art{width:24px;height:62px;display:flex;align-items:flex-end;justify-content:center;flex:none}
-#souls .art i{display:block;position:relative}
-#souls span{display:flex;flex-direction:column;gap:1px;font-size:11.5px;line-height:1.25;color:var(--tx)}#souls output{font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums}
-#souls .st.use b{color:var(--onfg)}:root[data-theme=light] #souls .st.use b{color:var(--ac)}
-#souls .st.low output{color:#e8574f;font-weight:700}
+#lavaui[hidden]{display:none}#lavaui h4{margin:0;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ac)}
+#lavaui .st{display:flex;align-items:flex-end;gap:10px;min-width:104px}
+#lavaui .art{width:24px;height:62px;display:flex;align-items:flex-end;justify-content:center;flex:none}
+#lavaui .art i{display:block;position:relative}
+#lavaui span{display:flex;flex-direction:column;gap:1px;font-size:11.5px;line-height:1.25;color:var(--tx)}#lavaui output{font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums}
+#lavaui .st.use b{color:var(--onfg)}:root[data-theme=light] #lavaui .st.use b{color:var(--ac)}
+#lavaui .st.low output{color:#e8574f;font-weight:700}
 /* pencil and charcoal get shorter, the eraser smaller; marker and inkwell are glass and show what is left inside */
-#souls [data-k=sketch] i{width:12px;height:calc(8px + 40px * var(--f));background:linear-gradient(90deg,#c9933c 33%,#eab556 33% 66%,#c9933c 66%);margin-top:14px}
-#souls [data-k=sketch] i:before{content:"";position:absolute;left:0;bottom:100%;width:12px;height:14px;background:linear-gradient(#333 35%,#e9c99a 35%);clip-path:polygon(50% 0,100% 100%,0 100%)}
-#souls [data-k=shade] i{width:14px;height:calc(3px + 55px * var(--f));background:linear-gradient(90deg,#222,#666 45%,#2b2b2b);clip-path:polygon(0 3px,30% 0,55% 4px,80% 1px,100% 5px,100% 100%,0 100%);border-radius:0 0 3px 3px;filter:drop-shadow(0 0 1px #fff8)}
-#souls [data-k=mark] i{width:16px;height:52px;border-radius:5px;border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent);background:linear-gradient(to top,#8a8f98 calc(100% * var(--f)),transparent 0);margin-top:8px}
-#souls [data-k=mark] i:before{content:"";position:absolute;left:3px;bottom:100%;width:7px;height:7px;background:color-mix(in srgb,var(--tx) 55%,transparent);border-radius:2px 2px 0 0}
-#souls [data-k=ink] i{width:24px;height:36px;border-radius:9px 9px 6px 6px;border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent);background:linear-gradient(to top,#3d5a9e calc(100% * var(--f)),transparent 0);margin-top:8px}
-#souls [data-k=ink] i:before{content:"";position:absolute;left:5px;bottom:100%;width:11px;height:6px;border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent);border-bottom:0}
-#souls [data-k=rub] i{width:22px;height:calc(3px + 27px * var(--f));border-radius:3px 3px 6px 6px;background:#e58c92}
-body.focus #souls{display:none}
-@media(max-width:1100px){#soul span{display:none}#pc #soul{width:34px;padding:0;justify-content:center}}
-@media(max-width:700px),(max-height:620px){#souls{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));left:8px;right:8px;transform:none;flex-direction:row;justify-content:space-around;padding:8px;gap:4px}#souls h4{display:none}#souls .st{flex-direction:column;align-items:center;min-width:0;gap:2px}#souls span{align-items:center;font-size:10px}}
+#lavaui [data-k=sketch] i{width:12px;height:calc(8px + 40px * var(--f));background:linear-gradient(90deg,#c9933c 33%,#eab556 33% 66%,#c9933c 66%);margin-top:14px}
+#lavaui [data-k=sketch] i:before{content:"";position:absolute;left:0;bottom:100%;width:12px;height:14px;background:linear-gradient(#333 35%,#e9c99a 35%);clip-path:polygon(50% 0,100% 100%,0 100%)}
+#lavaui [data-k=shade] i{width:14px;height:calc(3px + 55px * var(--f));background:linear-gradient(90deg,#222,#666 45%,#2b2b2b);clip-path:polygon(0 3px,30% 0,55% 4px,80% 1px,100% 5px,100% 100%,0 100%);border-radius:0 0 3px 3px;filter:drop-shadow(0 0 1px #fff8)}
+#lavaui [data-k=mark] i{width:16px;height:52px;border-radius:5px;border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent);background:linear-gradient(to top,#8a8f98 calc(100% * var(--f)),transparent 0);margin-top:8px}
+#lavaui [data-k=mark] i:before{content:"";position:absolute;left:3px;bottom:100%;width:7px;height:7px;background:color-mix(in srgb,var(--tx) 55%,transparent);border-radius:2px 2px 0 0}
+#lavaui [data-k=ink] i{width:24px;height:36px;border-radius:9px 9px 6px 6px;border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent);background:linear-gradient(to top,#3d5a9e calc(100% * var(--f)),transparent 0);margin-top:8px}
+#lavaui [data-k=ink] i:before{content:"";position:absolute;left:5px;bottom:100%;width:11px;height:6px;border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent);border-bottom:0}
+#lavaui [data-k=rub] i{width:22px;height:calc(3px + 27px * var(--f));border-radius:3px 3px 6px 6px;background:#e58c92}
+body.focus #lavaui{display:none}
+@media(max-width:700px),(max-height:620px){#lavaui{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));left:8px;right:8px;transform:none;flex-direction:row;justify-content:space-around;padding:8px;gap:4px}#lavaui h4{display:none}#lavaui .st{flex-direction:column;align-items:center;min-width:0;gap:2px}#lavaui span{align-items:center;font-size:10px}}
 /* the guide options sit at the right edge, so the sheet and its red dot stay free */
 @media(min-width:900px){#st-guides .sg{position:static}#pr #st-guides .pop{left:auto;right:calc(50% - 50vw + 16px);transform:none;width:300px}}
 #st-guides .pop .seg{flex-wrap:wrap}#st-guides .pop .glist+*{margin-top:2px}
 #pr #st-guides .pop>.seg:first-of-type{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-@media(max-width:700px),(max-height:620px){#souls{background:color-mix(in srgb,var(--pn) 92%,transparent)}}
+@media(max-width:700px),(max-height:620px){#lavaui{background:color-mix(in srgb,var(--pn) 92%,transparent)}}
