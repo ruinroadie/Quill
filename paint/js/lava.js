@@ -3,8 +3,8 @@
    Hangs only on Engine.begin/move/clear and UI.fresh; redraws of strokes (replay) never cost anything. ================= */
 const Lava=(()=>{const E=Engine,D=E.D,U=UI,q=s=>document.querySelector(s);
 /* reserve of each tool, in canvas widths of line drawn at the tool's usual size – tune the game here */
-const T=[{k:'sketch',n:'Pencil',b:120,gone:'Your pencil is worn down to the stub'},{k:'shade',n:'Charcoal',b:60,gone:'The charcoal has crumbled away'},{k:'mark',n:'Marker',b:70,gone:'The marker has run dry'},
-{k:'ink',n:'Nib ink',b:80,gone:'The inkwell is empty'},{k:'rub',n:'Eraser',b:25,gone:'The eraser is used up'}];
+const T=[{k:'sketch',n:'Pencil',b:60,gone:'Your pencil is worn down to the stub'},{k:'shade',n:'Charcoal',b:30,gone:'The charcoal has crumbled away'},{k:'mark',n:'Marker',b:35,gone:'The marker has run dry'},
+{k:'ink',n:'Nib ink',b:40,gone:'The inkwell is empty'},{k:'rub',n:'Eraser',b:12.5,gone:'The eraser is used up'}];
 let on=false,left={},cur=null,raf=0;
 const bar=document.createElement('button');bar.id='lavamode';bar.title='Lava Mode – no flipping, no guides, and your tools run out';bar.setAttribute('aria-pressed','false');
 bar.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 4 6 5.500 6 11a6 6 0 0 1-12 0c0-2.500 1.200-4 2.500-5 .2 1.700 1 2.600 2 3C10 9 10.500 5.500 12 3z"/></svg><span>Lava Mode</span>';

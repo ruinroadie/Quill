@@ -604,3 +604,13 @@ body.focus #ver{display:none}
 @media(max-width:640px){#ver{display:none}}
 #lut{top:calc(78px + env(safe-area-inset-top,0px))}#lut.open{top:calc(134px + env(safe-area-inset-top,0px))}
 @media(max-width:640px){#lut.open{top:190px}}
+
+/* Lava Mode: the percentages are the main thing to read */
+#lavaui{gap:12px;padding:16px 18px 14px}
+#lavaui .st{gap:12px;align-items:center;min-width:142px}
+#lavaui span{gap:2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}#lavaui span b{font-weight:600}
+#lavaui output{font:800 30px/1 "Segoe UI",system-ui,-apple-system,sans-serif;letter-spacing:-.02em;color:var(--tx);text-transform:none}
+#lavaui .st.use output{color:#ff7a45;text-shadow:0 0 16px #ff6a3d80}
+#lavaui .st.low output{color:#ff4a3d;animation:lavalow .9s ease-in-out infinite alternate}@keyframes lavalow{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){#lavaui .st.low output{animation:none}}
+@media(max-width:700px),(max-height:620px){#lavaui{gap:4px;padding:8px}#lavaui .st{min-width:0;gap:2px}#lavaui output{font-size:19px}#lavaui span{font-size:9px;letter-spacing:.02em}}
