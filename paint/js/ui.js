@@ -116,9 +116,9 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mw'))closeMen
 ['#cl','#shr','#tp','#scal','#acc'].forEach(s=>$(s).addEventListener('click',closeMenus));$('#tr').onclick=()=>setQ('rail',!Q.rail);
 /* floating cards (layers, chat): drag them by the title bar; where you put them is kept. The side switch swaps them back to their sides. */
 U.float=(el,h,key)=>{const par=()=>el.offsetParent||el.parentElement;
-const put=()=>{const g=Q.fl?.[key];if(!el.isConnected||!par())return;if(!g||getComputedStyle(el).position==='static'){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform='';return}const p=par();
+const put=()=>{const g=Q.fl?.[key];if(!el.isConnected||!par())return;if(!g||el.classList.contains('inl')||getComputedStyle(el).position==='static'){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform='';return}const p=par();
 Object.assign(el.style,{left:Math.max(6,Math.min(g.x,p.clientWidth-el.offsetWidth-6))+'px',top:Math.max(6,Math.min(g.y,p.clientHeight-48))+'px',right:'auto',bottom:'auto',transform:'none'})};h.classList.add('dragh');
-let st=null;h.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button,input')||getComputedStyle(el).position==='static')return;const r=el.getBoundingClientRect(),pr=par().getBoundingClientRect();
+let st=null;h.addEventListener('pointerdown',e=>{if(e.button||el.classList.contains('inl')||e.target.closest('button,input')||getComputedStyle(el).position==='static')return;const r=el.getBoundingClientRect(),pr=par().getBoundingClientRect();
 st={x:e.clientX,y:e.clientY,ox:r.left-pr.left,oy:r.top-pr.top};h.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()});
 h.addEventListener('pointermove',e=>{if(!st)return;(Q.fl||(Q.fl={}))[key]={x:st.ox+e.clientX-st.x,y:st.oy+e.clientY-st.y};put()});
 h.addEventListener('pointerup',()=>{if(st){st=null;save()}});h.addEventListener('pointercancel',()=>st=null);

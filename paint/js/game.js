@@ -320,6 +320,9 @@ const gc=document.createElement('div');gc.id='gchat';gc.hidden=true;gc.innerHTML
 const gcl=gc.querySelector('#gcl'),gcn=gc.querySelector('#gcn');let unread=0;
 const chatTo=inLobby=>{if(inLobby)dlg.lastElementChild.before(gc);else document.getElementById('vw').append(gc);gc.classList.toggle('inl',inLobby);gc.hidden=!G;chatPut();if(inLobby)chatRead()};
 const chatRead=()=>{unread=0;gcn.hidden=true};
+/* wide screens: in the lobby the chat stands beside the window, exactly as tall (css reads these) */
+const chatSide=()=>{if(!dlg.open)return;const r=dlg.getBoundingClientRect();gc.style.setProperty('--cx',r.right+12+'px');gc.style.setProperty('--cy',r.top+'px');gc.style.setProperty('--ch',r.height+'px');gcl.scrollTop=gcl.scrollHeight};
+new ResizeObserver(chatSide).observe(dlg);addEventListener('resize',chatSide);
 const sm=dlg.showModal.bind(dlg);dlg.showModal=()=>{chatTo(true);sm()};dlg.addEventListener('close',()=>chatTo(false));
 /* one line per message: a round badge in the player's colour, the name as a coloured label, the time on the right, the text below */
 const hm=t=>{const d=new Date(t||Date.now());return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
