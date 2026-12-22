@@ -4,7 +4,7 @@ const vw=$('#vw'),cvEl=$('#cv'),dx=cvEl.getContext('2d');
 const View={x:0,y:0,s:1,r:0,f:1,fy:1,on:[],
 /* j: an extra screen-space move on top of the view (a game effect shakes or zooms it) – drawing follows it */
 m(){const{w,h}=Engine.D,M=new DOMMatrix().translate(this.x,this.y).rotate(this.r).scale(this.s).translate(w/2,h/2).scale(this.f,this.fy).translate(-w/2,-h/2);return this.j?this.j.multiply(M):M},
-apply(){cvEl.style.transform=this.m().toString();$('#zl').textContent=Math.round(this.s*100)+'% · '+(r=>(r>0?'+':'')+r)(Math.round((((this.r+180)%360)+360)%360-180))+'°';this.on.forEach(f=>f())},
+apply(){cvEl.style.transform=this.m().toString();const zl=$('#zl');if(!zl.firstChild?.tagName)zl.innerHTML='<b></b><i></i>';zl.firstChild.textContent=Math.round(this.s*100)+'%';zl.lastChild.textContent=(r=>(r>0?'+':'')+r)(Math.round((((this.r+180)%360)+360)%360-180))+'°';this.on.forEach(f=>f())},
 toDoc(cx,cy){const b=vw.getBoundingClientRect(),p=this.m().inverse().transformPoint({x:cx-b.left,y:cy-b.top});return[p.x,p.y]},
 set(ch,ax,ay,bx=ax,by=ay){const b=vw.getBoundingClientRect(),[px,py]=this.toDoc(ax,ay);Object.assign(this,ch);const q=this.m().transformPoint({x:px,y:py});this.x+=bx-b.left-q.x;this.y+=by-b.top-q.y;this.apply()},
 fit(){const b=vw.getBoundingClientRect(),{w,h}=Engine.D,hh=id=>{const e=document.getElementById(id);return e&&e.offsetParent?e.offsetHeight+16:8},tb=document.getElementById('bar'),t=tb&&getComputedStyle(tb).position==='fixed'?Math.max(8,tb.getBoundingClientRect().bottom-b.top+10):8,u=hh('dock')+(tb?14:0),H=Math.max(60,b.height-t-u);Object.assign(this,{s:Math.min(b.width*.94/w,H*.96/h),r:0,x:0,y:0});const q=this.m().transformPoint({x:w/2,y:h/2});this.x=b.width/2-q.x;this.y=t+H/2-q.y;this.apply()}};

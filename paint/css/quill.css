@@ -475,3 +475,35 @@ dialog.bold .go .tg.on{background:color-mix(in srgb,var(--ac) 30%,transparent);c
 @media(max-width:1100px){#hub span{display:none}#hub{padding:0 10px!important}}
 /* while the pen paints: the lava lamp and the shimmering name hold still (less work for tablets, see js/input.js) */
 .drawing #amb i,.drawing #nk{animation-play-state:paused}
+
+/* ===== Dec 22: slimmer top bar (the wordmark keeps its size), New · Share in one, Hub tinted, clocks bottom left ===== */
+#pl{padding:0 5px 0 0;gap:4px;height:42px;box-sizing:border-box}
+#pl #lgo{margin:0}
+#pl #hub,#pl #play,#pl #ns{min-height:30px;height:30px;padding:0 11px!important;font-size:12.5px;gap:6px}
+#pl #ns{background:var(--box,var(--el));color:var(--tx);border:0;font-weight:500}
+#pl #ns.on{background:var(--onbg);color:var(--onfg)}
+#pl #hub{background:color-mix(in srgb,var(--ac) 30%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 75%,transparent)}
+#pl .i{width:15px;height:15px}
+#pl .mw .menu{min-width:220px;top:calc(100% + 10px)}
+#pl .menu .mi{height:auto;min-height:40px;border-radius:9px;padding:6px 10px;gap:10px}
+#pc,#pz{padding:3px}
+#pc .sb button,#pc button,#pz button,#pz #tth{min-height:30px;height:30px;font-size:12.5px}
+#pz #tth{height:auto}#pz .tg{width:30px}
+#pc .i,#pz .i{width:15px;height:15px}
+#zl{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#zl b,#zl i{font:inherit;font-style:normal;font-variant-numeric:tabular-nums;display:inline-block}
+#zl b{width:5ch;text-align:right}#zl i{width:5ch;text-align:left}
+#clocks{position:fixed;left:22px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6}
+#clkb{display:flex;align-items:flex-end;gap:16px;background:none;border:0;box-shadow:none;padding:4px 6px;min-height:0;height:auto;color:var(--tx);cursor:pointer;opacity:.75;font:300 20px/1 "Helvetica Neue","Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#clkb:hover{opacity:1;background:none}
+#clk{position:static;opacity:1;font:inherit;top:auto;right:auto}
+#clk2{display:flex;flex-direction:column;gap:3px;padding-left:16px;border-left:1px solid color-mix(in srgb,var(--tx) 25%,transparent);text-align:left}
+#clk2[hidden]{display:none}#clk2 small{font-size:10px;line-height:1;color:var(--mu)}
+#clkpop{top:auto;bottom:calc(100% + 8px);left:0;min-width:180px}#clkpop select{width:100%}
+body.focus #clocks{display:none}
+@media(max-width:1340px){#clkb{font-size:15px}#clk{top:auto;right:auto;font-size:inherit}#clocks{left:12px}}
+@media(max-width:1100px){#clocks{bottom:auto;top:76px;left:auto;right:12px}#clkpop{top:calc(100% + 8px);bottom:auto;left:auto;right:0}#pl #hub,#pl #play,#pl #ns{padding:0 9px!important}#pl #ns span{display:none}}
+@media(max-width:640px){#clocks{display:none}}
+#pl{z-index:2}
+@media(max-width:640px){#pl .mw{position:static}#pl .mw .menu{left:50%;right:auto;transform:translateX(-50%)}}
+#pl .menu #cl span{display:flex}

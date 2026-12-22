@@ -110,10 +110,10 @@ document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('closed',!!Q.sec
 const setQ=(k,v)=>{Q[k]=v;save();layout();FL.forEach(f=>f())};
 $('#tp').onclick=()=>setQ('panel',!Q.panel);
 /* the menu and the share menu: open on click, close when you click anywhere else or pick something */
-for(const[b,m]of[['#mnu','#menu']])$(b).onclick=()=>{const h=$(m).hidden;$('#menu').hidden=$('#shpop').hidden=true;$(m).hidden=!h;$(b).classList.toggle('on',h)};
-const closeMenus=()=>{$('#menu').hidden=$('#shpop').hidden=true;$('#mnu').classList.remove('on');$('#shr').classList.remove('on')};
+for(const[b,m]of[['#mnu','#menu'],['#ns','#nspop']])$(b).onclick=()=>{const h=$(m).hidden;closeMenus();$(m).hidden=!h;$(b).classList.toggle('on',h)};
+const closeMenus=()=>{$('#menu').hidden=$('#shpop').hidden=$('#nspop').hidden=true;$('#mnu').classList.remove('on');$('#ns').classList.remove('on')};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mw'))closeMenus()});$('#shpop').addEventListener('click',e=>{if(e.target.closest('.mi'))closeMenus()});
-['#cl','#tp','#scal','#acc'].forEach(s=>$(s).addEventListener('click',closeMenus));$('#tr').onclick=()=>setQ('rail',!Q.rail);
+['#cl','#shr','#tp','#scal','#acc'].forEach(s=>$(s).addEventListener('click',closeMenus));$('#tr').onclick=()=>setQ('rail',!Q.rail);
 /* floating cards (layers, chat): drag them by the title bar; where you put them is kept. The side switch swaps them back to their sides. */
 U.float=(el,h,key)=>{const par=()=>el.offsetParent||el.parentElement;
 const put=()=>{const g=Q.fl?.[key];if(!el.isConnected||!par())return;if(!g||getComputedStyle(el).position==='static'){el.style.left=el.style.top=el.style.right=el.style.bottom='';return}const p=par();
@@ -126,10 +126,17 @@ addEventListener('resize',put);FL.push(put);put();return put};
 U.float($('#panel'),$('#pwt'),'panel');$('#pwx').onclick=()=>setQ('panel',false);
 $('#tth').onclick=()=>{setQ('theme',Q.theme==='dark'?'light':'dark');brushUI()};$('#tlh').onclick=()=>{Q.fl={};setQ('lefty',!Q.lefty);FL.forEach(f=>f())};
 $('#sgr').onchange=()=>setQ('grid',$('#sgr').checked);$('#bgr').onclick=()=>$('#sgr').click();$('#bam').onclick=()=>$('#samb').click();
-/* clock: the local time, top right */
+/* clocks, bottom left: the local time, plus an optional world clock next to it */
 /* the wordmark pill is φ times as wide as its neighbour “Modes” – the text sits left, the rest is calm space */
-const gold=()=>{const b=$('#lgo'),m=$('#hub').offsetWidth;b.style.width='';b.style.width=Math.max(b.scrollWidth+18,Math.round(m*1.618))+'px'};addEventListener('resize',gold);requestAnimationFrame(gold);document.fonts?.ready.then(gold);
-const clk=()=>{const t=new Date();$('#clk').textContent=t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('#clk').dateTime=t.toISOString()};clk();setInterval(clk,10000);U.ambDirty=()=>ambDirty();$('#samb').onchange=()=>{setQ('amb',$('#samb').checked);amb()};
+const gold=()=>{const b=$('#lgo');b.style.width='';b.style.width=Math.max(b.scrollWidth+18,innerWidth>1100?126:114)+'px'};addEventListener('resize',gold);requestAnimationFrame(gold);document.fonts?.ready.then(gold);
+const ZONES=[['','Off'],['Pacific/Honolulu','Honolulu'],['America/Los_Angeles','Los Angeles'],['America/Denver','Denver'],['America/Chicago','Chicago'],['America/New_York','New York'],['America/Sao_Paulo','São Paulo'],['UTC','UTC'],['Europe/London','London'],['Europe/Berlin','Berlin'],['Africa/Cairo','Cairo'],['Africa/Johannesburg','Johannesburg'],['Europe/Istanbul','Istanbul'],['Asia/Dubai','Dubai'],['Asia/Kolkata','Mumbai'],['Asia/Bangkok','Bangkok'],['Asia/Shanghai','Shanghai'],['Asia/Tokyo','Tokyo'],['Australia/Sydney','Sydney'],['Pacific/Auckland','Auckland']];
+const tzs=$('#tzs'),hm={hour:'2-digit',minute:'2-digit'};let tz='';try{tz=localStorage.getItem('quill.tz')||''}catch(e){}
+ZONES.forEach(([v,l])=>tzs.add(new Option(l,v)));tzs.value=tz;tz=tzs.value;
+const clk=()=>{const t=new Date(),w=$('#clk2');$('#clk').textContent=t.toLocaleTimeString([],hm);$('#clk').dateTime=t.toISOString();w.hidden=!tz;if(!tz)return;
+w.querySelector('small').textContent=ZONES.find(z=>z[0]===tz)[1];w.querySelector('time').textContent=t.toLocaleTimeString([],{...hm,timeZone:tz})};clk();setInterval(clk,5000);
+$('#clkb').onclick=()=>{$('#clkpop').hidden=!$('#clkpop').hidden};tzs.onchange=()=>{tz=tzs.value;try{localStorage.setItem('quill.tz',tz)}catch(e){}clk();$('#clkpop').hidden=true};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#clocks'))$('#clkpop').hidden=true});
+U.ambDirty=()=>ambDirty();$('#samb').onchange=()=>{setQ('amb',$('#samb').checked);amb()};
 /* Ambient light: soft orange blobs behind the canvas that waver slowly (pure CSS); here only their position follows the view */
 const amb=U.amb=()=>{},ambDirty=()=>{};
 const ambPos=()=>{const{w,h}=E.D,m=View.m(),p=[[0,0],[w,0],[0,h],[w,h]].map(([x,y])=>m.transformPoint({x,y})),xs=p.map(q=>q.x),ys=p.map(q=>q.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),st=$('#amb').style;
