@@ -104,26 +104,40 @@ function bake(sigs){const t=D.top.getContext('2d');t.clearRect(0,0,D.w,D.h);fold
 /* the page: rows of one to three panels of different sizes, some borders slanted – the same for everybody (seeded with the room code).
    A panel is drawn big (its own "turn size") and shrunk into its place on the page; strokes are kept in turn-size units */
 const PAGE='new1600x2500',CW=1600;
-/* five page styles the host can choose from: how many panels share a row (0 = drawn by lot) and whether borders may slant */
-const LAYOUTS=[{n:'Dynamic',slant:1},{n:'Grid',rows:[2]},{n:'Three-tier',rows:[3]},{n:'Splash',rows:[1,2,2,2]},{n:'Cinema',rows:[1,2]}];
-function comicLayout(N,seed,style=0,manga=false){const S=LAYOUTS[style]||LAYOUTS[0];let a=7;for(const c of String(seed))a=Math.imul(a,31)+c.charCodeAt(0)|0;const R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},rn=(x,y)=>x+R()*(y-x);
-const M=50,TOP=190,GC=26,GR=46,rows=[];let left=N,splash=false;
-while(left>0){let c;if(S.rows)c=Math.min(left,S.rows[rows.length%S.rows.length]);else if(left<=3)c=left;else{const r=R();c=!splash&&r<.16?1:r<.62?2:3}if(c===1&&!S.rows){if(splash&&rows.length&&rows[rows.length-1]<3){rows[rows.length-1]++;left--;continue}splash=true}rows.push(c);left-=c}
-const slant=(p,m)=>S.slant&&R()<p?(R()<.5?-1:1)*rn(m*.4,m):0,hor=y=>[[M,y],[CW-M,y]];let y=TOP;const lines=[hor(TOP)],ys=[TOP];
-rows.forEach((c,i)=>{y+=S.slant?(c===1?rn(430,540):c===2?rn(470,600):rn(400,500)):c===1?500:c===2?540:420;ys.push(y);if(i<rows.length-1){const d=slant(.45,70);lines.push([[M,y+d],[CW-M,y-d]])}else lines.push(hor(y))});
+/* five page styles the host can choose from, after real comic pages:
+   Nine Grid – the classic American 3×3 grid, every beat the same size · Shonen – manga action: slanted borders, panels bleeding off the page, wide gaps between rows
+   Splash – superhero pages: a huge picture edge to edge, then three slim ones · Yonkoma – four equal panels downwards under a title box, strip after strip
+   Boardstory – a storyboard sheet: 16:9 frames with lines for notes */
+const LAYOUTS=[{n:'Nine Grid'},{n:'Shonen'},{n:'Splash'},{n:'Yonkoma'},{n:'Boardstory'}];
+function comicLayout(N,seed,style=0,manga=false){let a=7;for(const c of String(seed))a=Math.imul(a,31)+c.charCodeAt(0)|0;const R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},rn=(x,y)=>x+R()*(y-x);
+const M=50,TOP=190,W=CW-2*M,P=[],deco=[];let y=TOP;   /* deco: title boxes and note lines, printed on the page but nobody's to draw in */
+const add=poly=>{const xs=poly.map(p=>p[0]),yy=poly.map(p=>p[1]),x=Math.min(...xs),py=Math.min(...yy),w=Math.max(...xs)-x,h=Math.max(...yy)-py;P.push({poly,x,y:py,w,h,ts:Math.min(1400/w,1250/h)})},box=(x,y,w,h)=>add([[x,y],[x+w,y],[x+w,y+h],[x,y+h]]);
+/* a row of n equal panels between x0 and x1 */
+const row=(n,h,gap,x0=M,x1=CW-M)=>{const w=(x1-x0-gap*(n-1))/n;for(let j=0;j<n;j++)box(x0+j*(w+gap),y,w,h)};
+if(style===1){   /* Shonen */
+const hor=y=>[[M,y],[CW-M,y]],rows=[];for(let left=N,i=0;left>0;i++){const c=Math.min(left,[2,3,1,2,3][i%5]);rows.push(c);left-=c}
+const slant=(p,m)=>R()<p?(R()<.5?-1:1)*rn(m*.5,m):0,lines=[hor(TOP)],ys=[TOP];
+rows.forEach((c,i)=>{y+=c===1?rn(480,580):c===2?rn(500,640):rn(420,500);ys.push(y);if(i<rows.length-1){const d=slant(.65,80);lines.push([[M,y+d],[CW-M,y-d]])}else lines.push(hor(y))});
 const X=(l1,l2)=>{const[[x1,y1],[x2,y2]]=l1,[[x3,y3],[x4,y4]]=l2,d=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4),t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/d;return[x1+t*(x2-x1),y1+t*(y2-y1)]};
 const off=(l,c,g)=>{if(!g)return l;const[[x1,y1],[x2,y2]]=l,L=Math.hypot(x2-x1,y2-y1);let nx=-(y2-y1)/L,ny=(x2-x1)/L;if((c[0]-x1)*nx+(c[1]-y1)*ny<0){nx=-nx;ny=-ny}return[[x1+nx*g,y1+ny*g],[x2+nx*g,y2+ny*g]]};
-const P=[];rows.forEach((c,r)=>{const T=lines[r],B=lines[r+1],y0=ys[r],y1=ys[r+1],cuts=!S.slant?Array.from({length:c-1},(_,j)=>(j+1)/c):c===2?[rn(.36,.64)]:c===3?(f=>[f,Math.min(.76,f+rn(.27,.4))])(rn(.26,.4)):[];
-const div=[[[M,y0],[M,y1]],...cuts.map(f=>{const x=M+f*(CW-2*M),t=slant(.55,90);return[[x+t,y0],[x-t,y1]]}),[[CW-M,y0],[CW-M,y1]]];
+const GC=18,GR=56;rows.forEach((c,r)=>{const T=lines[r],B=lines[r+1],y0=ys[r],y1=ys[r+1],cuts=c===2?[rn(.34,.66)]:c===3?(f=>[f,Math.min(.74,f+rn(.3,.4))])(rn(.27,.38)):[];
+const bl=R()<.35?0:M,br=R()<.35?CW:CW-M,div=[[[bl,y0],[bl,y1]],...cuts.map(f=>{const x=M+f*W,t=slant(.8,100);return[[x+t,y0],[x-t,y1]]}),[[br,y0],[br,y1]]];
 for(let j=0;j<c;j++){const Lf=div[j],Rt=div[j+1],q=[X(T,Lf),X(T,Rt),X(B,Rt),X(B,Lf)],ct=[(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4];
-const e=[off(T,ct,r?GR/2:0),off(Rt,ct,j<c-1?GC/2:0),off(B,ct,r<rows.length-1?GR/2:0),off(Lf,ct,j?GC/2:0)],poly=[X(e[3],e[0]),X(e[0],e[1]),X(e[1],e[2]),X(e[2],e[3])];
-const xs=poly.map(p=>p[0]),yy=poly.map(p=>p[1]),bx=Math.min(...xs),by=Math.min(...yy),w=Math.max(...xs)-bx,h=Math.max(...yy)-by;P.push({poly,x:bx,y:by,w,h,ts:Math.min(1400/w,1250/h)})}});
+const e=[off(T,ct,r?GR/2:0),off(Rt,ct,j<c-1?GC/2:0),off(B,ct,r<rows.length-1?GR/2:0),off(Lf,ct,j?GC/2:0)];add([X(e[3],e[0]),X(e[0],e[1]),X(e[1],e[2]),X(e[2],e[3])])}})}
+else if(style===2){   /* Splash */
+for(let left=N,i=0;left>0;i++){const big=i%2===0,c=big?1:Math.min(left,3),h=big?860:700;if(big)box(0,y,CW,h);else row(c,h,22);left-=c;y+=h+(left>0?44:0)}}
+else if(style===3){   /* Yonkoma: two strips side by side, read downwards; more panels start a new band */
+const GS=80,w=(W-GS)/2,h=500,G=38,HD=74;for(let i=0;i<N;i++){const st=i>>2,k=i%4,x=M+(st%2)*(w+GS),y0=TOP+(st>>1)*(HD+4*(h+G)+50);if(!k)deco.push({t:'title',x,y:y0,w,h:HD-18,no:st+1});box(x,y0+HD+k*(h+G),w,h);y=Math.max(y,y0+HD+k*(h+G)+h)}}
+else if(style===4){   /* Boardstory */
+const gap=60,w=(W-gap)/2,h=w*9/16;for(let i=0;i<N;i++){const x=M+(i%2)*(w+gap),y0=TOP+(i>>1)*(h+150);box(x,y0,w,h);for(const d of[68,108])deco.push({t:'line',x,y:y0+h+d,w});y=y0+h+120}}
+else{   /* Nine Grid */
+for(let left=N;left>0;){const c=Math.min(left,3),h=660;row(c,h,30);left-=c;y+=h+(left>0?38:0)}}
 /* manga: the page mirrored, so it reads from right to left (corners stay top-left, top-right, bottom-right, bottom-left) */
-if(manga)for(const p of P){const m=p.poly.map(([x,y])=>[CW-x,y]);p.poly=[m[1],m[0],m[3],m[2]];p.x=CW-p.x-p.w}
-return{P,H:Math.round(y+150),TOP,M}}
+if(manga){for(const p of P){const m=p.poly.map(([x,y])=>[CW-x,y]);p.poly=[m[1],m[0],m[3],m[2]];p.x=CW-p.x-p.w}for(const d of deco)d.x=CW-d.x-d.w}
+return{P,deco,H:Math.round(y+150),TOP,M}}
 const LAY=()=>{const g=G,{panels:n,layout:st=0,manga:mg=false}=g.set,key=n+'/'+st+'/'+mg;return g.L&&g.L.key===key?g.L:(g.L={...comicLayout(n,g.room,st,mg),key})};
 /* small picture of a page style for the lobby */
-const thumb=(i,n,mg)=>{const L=comicLayout(Math.min(n,8),'x',i,mg);return`<svg viewBox="0 140 1600 ${L.H-260}" preserveAspectRatio="xMidYMin meet">${L.P.map(p=>`<polygon points="${p.poly.join(' ')}"/>`).join('')}</svg>`};
+const thumb=(i,n,mg)=>{const L=comicLayout(Math.min(n,8),'x',i,mg);return`<svg viewBox="0 140 1600 ${L.H-260}" preserveAspectRatio="xMidYMin meet">${L.P.map(p=>`<polygon points="${p.poly.join(' ')}"/>`).join('')}${L.deco.map(d=>`<rect x="${d.x}" y="${d.y-(d.t==='line'?7:0)}" width="${d.w}" height="${d.t==='line'?14:d.h}" opacity=".5"/>`).join('')}</svg>`};
 const poly2D=pts=>{const p=new Path2D();pts.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p};
 /* a slot: where a panel sits on the turn page – origin, scale of its stroke units, its outline */
 const slotOf=(i,x,y,s)=>{const c=LAY().P[i],poly=c.poly.map(([px,py])=>[x+(px-c.x)*s,y+(py-c.y)*s]);return{x,y,k:s/c.ts,poly,clip:poly2D(poly),w:c.w*s,h:c.h*s}};
@@ -151,7 +165,8 @@ function comicBuild(){const g=G,N=g.set.panels,L=LAY(),sigs=g.sigs||[],m=L.M;
 const ops=g.strokes.filter(z=>z.s.panel<N).map(z=>{const c=L.P[z.s.panel];return[z.s,poly2D(c.poly),{ox:c.x,oy:c.y,k:1/c.ts},null,z.pid]});
 return{page:'new'+CW+'x'+L.H,ops,top:async t=>{t.fillStyle='#222';t.font='600 44px system-ui,sans-serif';wrap(g.plot||'Sweepcomic',58).slice(0,2).forEach((l,i)=>t.fillText(l,m,70+i*54));
 t.font='22px system-ui,sans-serif';t.fillStyle='#777';t.fillText('Sweepcomic by '+g.order.map(pname).join(', '),m,L.TOP-34);t.lineJoin='round';
-for(let i=0;i<N;i++){const c=L.P[i],bl=c.poly[3];t.lineWidth=7;t.strokeStyle='#111';t.stroke(poly2D(c.poly));t.fillStyle='#777';t.font='18px system-ui,sans-serif';t.fillText(`${i+1} · ${pname(g.order[i%g.order.length])}`,bl[0]+2,bl[1]+28)}
+for(const d of L.deco){t.strokeStyle=d.t==='line'?'#bbb':'#111';t.lineWidth=d.t==='line'?2:5;if(d.t==='line'){t.beginPath();t.moveTo(d.x,d.y);t.lineTo(d.x+d.w,d.y);t.stroke()}else{t.strokeRect(d.x,d.y,d.w,d.h);t.fillStyle='#777';t.font='22px system-ui,sans-serif';t.fillText('No. '+d.no,d.x+14,d.y+d.h/2+8)}}
+for(let i=0;i<N;i++){const c=L.P[i],bl=c.poly[3];t.lineWidth=7;t.strokeStyle='#111';t.stroke(poly2D(c.poly));t.fillStyle='#777';t.font='18px system-ui,sans-serif';t.fillText(`${i+1} · ${pname(g.order[i%g.order.length])}`,Math.max(8,bl[0]+2),bl[1]+28)}
 await sigRow(t,g.order.map(id=>sigs.find(s=>s.id===id)).filter(Boolean),CW-m,L.H-m,64,1100)}}}
 function compose(){const g=G;g.view='done';gov.innerHTML='';show(comicBuild()).then(()=>{if(G===g){tick();U.msg('The comic is finished – save it with “Save PNG” or “Timelapse”')}})}
 /* ---------- Free roaming: one shared canvas, everybody on layers of their own, no time limit ---------- */
