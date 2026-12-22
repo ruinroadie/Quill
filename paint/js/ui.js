@@ -128,7 +128,7 @@ $('#tth').onclick=()=>{setQ('theme',Q.theme==='dark'?'light':'dark');brushUI()};
 $('#sgr').onchange=()=>setQ('grid',$('#sgr').checked);$('#bgr').onclick=()=>$('#sgr').click();$('#bam').onclick=()=>$('#samb').click();
 /* clocks, bottom left: the local time, plus an optional world clock next to it */
 /* the wordmark pill is φ times as wide as its neighbour “Modes” – the text sits left, the rest is calm space */
-const gold=()=>{const b=$('#lgo');b.style.width='';b.style.width=Math.max(b.scrollWidth+18,innerWidth>1100?144:126)+'px'};addEventListener('resize',gold);requestAnimationFrame(gold);document.fonts?.ready.then(gold);
+const gold=()=>{const b=$('#lgo');b.style.width='';b.style.width=Math.max(b.scrollWidth+18,innerWidth>1100?126:114)+'px'};addEventListener('resize',gold);requestAnimationFrame(gold);document.fonts?.ready.then(gold);
 const ZONES=[['','Off'],['Pacific/Honolulu','Honolulu'],['America/Los_Angeles','Los Angeles'],['America/Denver','Denver'],['America/Chicago','Chicago'],['America/New_York','New York'],['America/Sao_Paulo','São Paulo'],['UTC','UTC'],['Europe/London','London'],['Europe/Berlin','Berlin'],['Africa/Cairo','Cairo'],['Africa/Johannesburg','Johannesburg'],['Europe/Istanbul','Istanbul'],['Asia/Dubai','Dubai'],['Asia/Kolkata','Mumbai'],['Asia/Bangkok','Bangkok'],['Asia/Shanghai','Shanghai'],['Asia/Tokyo','Tokyo'],['Australia/Sydney','Sydney'],['Pacific/Auckland','Auckland']];
 const tzs=$('#tzs'),hm={hour:'2-digit',minute:'2-digit'};let tz='';try{tz=localStorage.getItem('quill.tz')||''}catch(e){}
 ZONES.forEach(([v,l])=>tzs.add(new Option(l,v)));tzs.value=tz;tz=tzs.value;

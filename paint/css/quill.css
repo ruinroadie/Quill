@@ -567,19 +567,17 @@ body.focus #who{display:none}
 @media(max-width:1340px){#who{left:18px;bottom:calc(140px + env(safe-area-inset-bottom))}}
 @media(max-width:640px){#who{background:var(--pill);border:1px solid var(--pbd);border-radius:999px;padding:4px 6px 4px 12px}}
 
-/* ===== bigger top bar (wordmark grows with it, outlines stay flush); the chosen tool glows like Lava Mode; version bottom right ===== */
-#pl{height:56px}#pl #lgo{height:56px;min-height:56px}#pl #lgo .wm{font-size:15px}
-#pc,#pz{height:56px;padding:4px}
-#pl #hub,#pl #play,#pl #ns{height:46px;min-height:46px;padding:0 17px!important;font-size:15px;gap:8px}
-#pc .sb button,#pc button,#pz button{height:46px;min-height:46px;font-size:15px;padding:0 14px}
-#pl .i,#pc .i,#pz .i{width:21px;height:21px}
+/* ===== only the tool bar in the middle is bigger; the outer bars keep their size. The chosen tool glows like Lava Mode; version bottom right ===== */
+#bar{align-items:center}
+#pc{height:56px;padding:4px}
+#pc .sb button,#pc button{height:46px;min-height:46px;font-size:15px;padding:0 14px}
+#pc .i{width:21px;height:21px}
 #pc #steps button{gap:8px}
 #pc #steps button.on,#pc #steps button.on:hover{background:linear-gradient(100deg,#8f2a24,#d9493a 45%,#e8772f);color:#fff;border:1px solid #ffffff2e;box-shadow:0 0 0 3px color-mix(in srgb,#d9493a 22%,transparent),0 6px 22px #d9493a66;filter:none}
-#pz .tg{width:46px;height:46px;min-height:46px}#pz #tth{height:42px;min-height:42px}#pz #tth i{width:36px;height:34px}
 #pc #lavamode{height:42px;min-height:42px;font-size:13px}
-@media(max-width:1340px){#pl #hub,#pl #play,#pl #ns{padding:0 12px!important}#pc button,#pz button{padding:0 10px}}
-@media(max-width:1100px){#pl #hub,#pl #play,#pl #ns{padding:0 11px!important}#pc #steps button{width:44px;padding:0;justify-content:center}#pz #rv{padding:0 8px}}
-@media(max-width:640px){#pl,#pc,#pz{height:52px}#pl #lgo{height:52px;min-height:52px}#pl #lgo .wm{font-size:13px}#pl #hub,#pl #play,#pl #ns,#pc button,#pz button,#pz .tg{height:42px;min-height:42px}#pz .tg{width:42px}}
+@media(max-width:1340px){#pc button{padding:0 10px}}
+@media(max-width:1100px){#pc #steps button{width:44px;padding:0;justify-content:center}}
+@media(max-width:640px){#pc{height:52px}#pc button{height:42px;min-height:42px}}
 #ver{position:fixed;left:auto;top:auto;right:28px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;margin:0;font-size:10px;opacity:.55;pointer-events:none;white-space:nowrap}
 body.focus #ver{display:none}
 @media(max-width:1340px){#ver{right:14px;font-size:9px}}
